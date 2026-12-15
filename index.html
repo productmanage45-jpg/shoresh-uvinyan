@@ -1306,18 +1306,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,
 #savefail{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:300;background:#B3261E;color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;box-shadow:0 6px 20px #0005;cursor:pointer;max-width:92vw}
 
 /* ===================== GAME ART ===================== */
-body[data-game]:not([data-game=""])::after{content:"";position:fixed;inset:0;z-index:-1;
-  background:var(--gbg) center/cover no-repeat;}
-body[data-game]:not([data-game=""]){background:#F5E8CF}
-body[data-game="shelf"]{--gbg:linear-gradient(#f5e8cfb3,#f5e8cfd9),url(cover_family.webp)}
-body[data-game="shelf"]::after{background:linear-gradient(#f7eedcd9,#f7eedcf2),url(bg_family.webp) center/cover}
-body[data-game="catch"]{--gbg:url(bg_catch.webp)}
-body[data-game="clock"]{--gbg:url(bg_clock.webp)}
-body[data-game="match"]{--gbg:url(bg_match.webp)}
-body[data-game="family"]{--gbg:url(bg_family.webp)}
-body[data-game="build"]{--gbg:url(bg_build.webp)}
-body[data-game="sort"]{--gbg:url(bg_sort.webp)}
-body[data-game="pasuk"]{--gbg:url(bg_pasuk.webp)}
+/* full-screen scenery removed at Moses's request - too strong behind the games */
 /* cards float on the scene like wooden signboards */
 body[data-game]:not([data-game=""]):not([data-game="shelf"]) .hostsec .card{
   background:#FFF8EAee;border:3px solid #C9955A;border-radius:22px;
