@@ -434,9 +434,9 @@ body.insec .brand span{display:none}
 /* The row used to wrap, so the last button - the cog - dropped to a line of
    its own with space still to spare beside it. Nothing wraps now: the tab
    strip gives up width first (it scrolls), and the buttons hold their size. */
-.ctrls{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;min-width:0;max-width:100%}
+.ctrls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0;max-width:100%}
 .ctrls>.sndbtn,.ctrls>.lang{flex:0 0 auto}
-.tabs{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px;flex-wrap:nowrap;overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px;flex-wrap:wrap;row-gap:3px;overflow-x:visible;max-width:100%;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 /* The strip stays on one line and scrolls if it must. To buy that line room,
    the title block shrinks away above tablet width - see .topin below. */
 @media (min-width:900px){.tabs{flex:1 1 auto}}
@@ -455,14 +455,22 @@ body.insec .brand span{display:none}
 .tab[aria-selected="true"] .ti{width:34px;height:34px;border-radius:12px;
   box-shadow:0 0 0 3px var(--tabt),0 3px 0 rgba(0,0,0,.16)}
 .tab[aria-selected="true"] .ti svg{width:22px;height:22px}
-.tab .tl{display:inline}
-@media (max-width:1259px){.tab{padding:4px}
-  .tab[aria-selected="true"]{padding:4px 11px 4px 4px}
-  .tab .tl{display:none}
-  .tab[aria-selected="true"] .tl{display:inline}}
+/* i90, his call: THE STRIP IS TILES AT EVERY WIDTH - only the open tab says its
+   name. Nine names on one line needed about 1500px of strip and clipped below
+   that, and wrapping to a second row he did not want: "i don't like the wrap to
+   2 rows. it's messy." Tiles fit one row everywhere above a phone, so the strip
+   looks the same on his screen and on a boy's, and nothing is ever cut off.
+   These four lines lived in @media (max-width:1259px) until seq 327. */
+.tab{padding:4px}
+.tab[aria-selected="true"]{padding:4px 11px 4px 4px}
+.tab .tl{display:none}
+.tab[aria-selected="true"] .tl{display:inline}
 /* on a phone nine names will not fit on one line, so the strip is all tiles -
    the coloured band under it says which section is open */
-@media (max-width:519px){.tab .tl,.tab[aria-selected="true"] .tl{display:none}
+/* i90: below 640px even the open tab's name pushes the strip onto a second row -
+   it is the two long ones that do it, תחיליות און סופיות and וואָס איך קען. Measured:
+   two rows at 520, 560 and 600, none at 640 and up. So the name waits for room. */
+@media (max-width:639px){.tab .tl,.tab[aria-selected="true"] .tl{display:none}
   .tab,.tab[aria-selected="true"]{padding:3px}}
 /* on a phone the nine icons have to fit without a sideways scroll */
 @media (max-width:430px){.tabs{gap:2px;padding:3px}
@@ -673,22 +681,27 @@ body.welcoming .ctrls .tabs{display:none}
 .bstrip{display:flex;direction:rtl;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;
   background:var(--panel2);border:2px dashed var(--line);border-radius:18px;padding:18px 16px;min-height:112px;width:100%}
 .bslotw{display:flex;flex-direction:column;align-items:center;gap:4px}
-.bcap{font-family:var(--f-heb);font-size:.78rem;color:var(--muted);white-space:nowrap}
-/* .bstrip is direction:rtl, and it must be - the slots are a Hebrew word and
-   run right to left. But .bcap inherited it, and the English captions are
-   MIXED ("שימוש letter"), so the Hebrew run was placed rightmost and an
-   English reader read "letter שימוש". Measured, not eyeballed: the Hebrew run
-   sat at x=609 and the Latin at x=579, and at x=577 / x=612 after. The
-   caption reads in the page's own direction now; the slots are untouched.
-   Same shape as the .srow fault at seq 276 and .lhbox at seq 260 - a box
-   styled for one script needs its [dir="ltr"] counterpart, and only the
-   mixed strings show it. */
-[dir="ltr"] .bcap{font-family:var(--f-en);font-size:.72rem;direction:ltr}
+/* .bcap is gone - 2026-12-15, his call. It captioned each empty box with the
+   name of the piece that belonged in it (אות השימוש / סופית / דער וואָרט),
+   which with one shared tray simply printed the answer above the tray. The
+   rule it carried is kept here because it will be wanted again the next time
+   a mixed Hebrew-and-English label sits inside a direction:rtl box: such a
+   label needs its own [dir="ltr"] rule, or an English reader gets the Hebrew
+   run placed rightmost and reads "letter שימוש". Same shape as .srow at seq
+   276 and .lhbox at seq 260. */
 .bslot{min-width:74px;height:74px;border-radius:14px;border:2px dashed var(--line);
   display:flex;align-items:center;justify-content:center;font-family:var(--f-heb);
   font-size:clamp(1.55rem,6vw,2.1rem);background:var(--panel);cursor:pointer;
   transition:border-color .18s ease,box-shadow .18s ease,transform .18s var(--pop)}
-.bslot.on{border-style:solid;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+/* THE BOX HE IS FILLING NEXT, and it must not be mistaken for a role colour.
+   It used to be drawn in --accent (#5B3DF5), which is a hair from --extra
+   (#7C4DD4), the violet of a סופית. That did no harm while every empty box
+   carried its own role class - the ring sat on a box that had already said
+   what it was. Now the boxes are blank, so the highlighted one is the only
+   coloured empty box on the board, and a boy who reads by colour would read
+   it as "an ending goes here". Drawn in the ink colour instead: it says
+   HERE, and says nothing about the piece. */
+.bslot.on{border-style:solid;border-color:var(--ink);box-shadow:0 0 0 3px var(--line)}
 .bslot.full{border-style:solid;transform:scale(1.04)}
 .bslot.full.s{border-color:var(--shimush);color:var(--shimush);background:var(--shimush-bg)}
 /* An EISAN piece in a filled slot is GOLD, not orange. These two used to share
@@ -712,12 +725,75 @@ body.welcoming .ctrls .tabs{display:none}
   min-height:56px;display:inline-flex;align-items:center;justify-content:center;
   border:2px solid var(--line);background:var(--panel);cursor:pointer;min-width:62px;color:var(--ink)}
 .bopt[disabled]{opacity:.3}
-/* DELIBERATELY one colour for both: a tray button is painted BEFORE he
-   chooses, so an eisan piece in its own colour would be the only gold button
-   on the row and answerable without reading. The slot above is where the
-   eisan colour is told truthfully, after the choice is made. */
-.bopt.s,.bopt.a{color:var(--shimush);border-color:var(--shimush)}
-.bopt.k{color:var(--extra);border-color:var(--extra)}
+/* A TRAY BUTTON CARRIES NO ROLE COLOUR AT ALL - 2026-12-15.
+   i75 had already taken the eisan gold off the tray, for the reason written
+   above the slot rules: a tray button is painted BEFORE he chooses, so a gold
+   button would be the only gold thing on the row and tappable without
+   reading. Both halves of that argument now apply to the whole tray, because
+   the trays have been merged into one and a piece may go in any box. A violet
+   סופית button standing among orange תחילית ones would say "I belong in the
+   last box" before he has read a letter - the same giveaway in the same game,
+   one row lower. So the tray is neutral and the COLOUR CODE IS TOLD IN THE
+   SLOT, where it teaches as feedback on a choice he has already made.
+   The code itself is untouched: shimush orange, eisan gold, added violet, in
+   .bslot.full.s / .a / .k above, and everywhere else in the program. */
+/* ---- וואו געהערט עס?: three blots and a shoresh to collect ----
+   HIS WORDS 2026-12-15: "there's no game to it. I can easily click on each
+   box... what do I lose from clicking the wrong things? What is pushing me
+   to get it right and use my brain?" So a wrong box costs something, and
+   something is worth collecting on the way.
+   The STAKE is drawn as what it is on a worksheet - an ink blot. Not a
+   heart: כאַפּ has hearts, and he asked for the games not to all look the
+   same. The blot sits grey until it is spent and goes dark ink when it is.
+   The PICKUP is a שורש, built one letter at a time in the shoresh green -
+   chumash-connected, which is what he asked for, and it teaches while it
+   rewards: he watches a root come together letter by letter. */
+.sblots{display:flex;gap:7px;justify-content:center;align-items:center;margin:2px 0 10px}
+.sblot{width:26px;height:26px;color:var(--line);transition:color .25s ease,transform .25s var(--pop)}
+.sblot svg{width:100%;height:100%;display:block}
+.sblot.spent{color:#2E2A4A;transform:scale(1.12) rotate(-8deg)}
+.sblothint{font-size:.78rem;color:var(--muted);text-align:center;margin:-6px 0 8px}
+.sroot{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.srootlab{font-size:.8rem;color:var(--muted)}
+.srl{min-width:34px;height:38px;border-radius:9px;border:2px dashed var(--line);
+  display:flex;align-items:center;justify-content:center;font-family:var(--f-heb);
+  font-size:1.15rem;color:var(--line);background:var(--panel);
+  transition:border-color .2s ease,color .2s ease,transform .25s var(--pop)}
+.srl.got{border-style:solid;border-color:var(--root);color:var(--root);
+  background:var(--root-bg);transform:scale(1.06)}
+.srootdone{text-align:center;color:var(--root);font-size:.92rem;min-height:1.3em;margin:-4px 0 8px}
+.goverwhy{font-size:.95rem;color:var(--muted);margin-top:4px;text-align:center}
+/* ---- בוי דעם וואָרט: three keys, and a bonus lock ----
+   HIS WORDS: "what do I lose from clicking the wrong things?" - and "it's
+   lame if all the games look the same. So it has to have different features,
+   has to look different."
+   The stake is drawn out of this game's OWN story: the teitch is a locked
+   door and the word is the key that opens it, so the thing he spends is a
+   KEY. Not hearts (that is כאַפּ) and not blots (that is וואו געהערט עס).
+   The second feature is not a collection at all - it is a BONUS LOCK, earned
+   by three right builds in a row, worth triple and worth a key back. A
+   collection rewards patience; this rewards a run of clean work, which is a
+   different thing to feel.
+   The bonus lock is drawn in --accent, not in gold: gold is the eisan colour
+   and the code does not lend itself out. */
+.bkeys{display:flex;gap:8px;justify-content:center;align-items:center;margin:4px 0 2px}
+/* STEEL, not gold. A key is not a letter, so the colour code is not
+   broken by a gold key - but this is the one game where the eisan
+   distinction IS the lesson, and a placed eisan letter is gold two
+   inches below. Two gold things on one screen meaning different things
+   is how a boy who reads by colour gets taught the wrong thing. The
+   same reason the bonus lock is drawn in --accent. */
+.bkey{width:26px;height:26px;color:#5A6B8C;transition:color .25s ease,transform .3s var(--pop),opacity .25s ease}
+.bkey svg{width:100%;height:100%;display:block}
+.bkey.gone{color:var(--line);opacity:.5;transform:rotate(-34deg) scale(.86)}
+.bkeyhint{font-size:.78rem;color:var(--muted);text-align:center;margin:2px 0 6px}
+.bsay{text-align:center;color:var(--accent);font-size:.95rem;min-height:1.3em;margin:4px 0 0}
+.blockw.bonus .lkbody,.blockw.bonus .lkshackle{stroke:var(--accent)}
+.blockw.bonus .lkbody{fill:var(--accent-soft)}
+.blockw.bonus{animation:bpulse 1.1s ease-in-out infinite}
+@keyframes bpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.bact{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.bact .btn[disabled]{opacity:.4;cursor:default}
 .bstrip.good{border-style:solid;border-color:var(--good);background:var(--good-bg)}
 .bstrip.bad{border-style:solid;border-color:var(--bad);background:var(--bad-bg);animation:shk .34s}
 .bwhole{font-family:var(--f-heb);font-size:clamp(1.35rem,5.2vw,1.8rem);color:var(--good);text-align:center;min-height:1.6em}
@@ -1914,10 +1990,21 @@ button.gtask:focus-visible{outline:2px solid var(--eitan);outline-offset:2px}
    the hidden ones.
    The row is real now. Below 460px the tiles tighten so all nine sit on it,
    and if a phone is narrower still the strip wraps to a second row rather
-   than hiding anything. Nothing is ever out of reach. */
+   than hiding anything.
+
+   AND THE SAME FAULT LIVED ABOVE 719px UNTIL 2026-12-14, because this fix was
+   written inside a max-width media query and the sentence that used to end
+   this comment - "Nothing is ever out of reach" - was only ever true of
+   phones. On a DESKTOP the strip stayed nowrap + overflow-x:auto, which is a
+   horizontal scroller with its scrollbar hidden two lines below. Measured at
+   seq 323, every tab opened in turn, both languages: כללים unreachable at
+   1280, 1440, 1600 AND 1868px; בנינים gone from 1440 down; גוף און זמן too at
+   1280. He found it by trying to click כללים on his own screen.
+   wrap and overflow-x:visible are the BASE now, not a phone exception. A strip
+   that must show nine tabs wraps whenever they do not fit, at any width -
+   which is shell rule 4, and this file is where that rule came from. */
 @media (max-width:719px){
-  .ctrls{flex-wrap:wrap}
-  .tabs{flex-wrap:wrap;justify-content:center;row-gap:3px;overflow-x:visible}
+  .tabs{justify-content:center}
 }
 @media (max-width:459px){
   .tabs{gap:1px;padding:2px;border-radius:20px}
@@ -2291,14 +2378,6 @@ haysa:{t:"הָיְתָה",tt:"איז געווען",te:"was",r:"rrxx",sh:"ה-י-�
  lh:"מִשֹּׁרֶשׁ ה-י-ה. הָאוֹת הַשְּׁלִישִׁית שֶׁל הַשֹּׁרֶשׁ נֶעֱלֶמֶת, וְהַתָּי\"ו הִיא סִימַן הַנְּקֵבָה.",
  yi:"פונעם שֹׁרֶשׁ ה-י-ה. די דריטע אות השֹׁרֶשׁ ווערט נעלם, און דער ת׳ איז דער סימן פון נְקֵבָה.",
  en:"Root ה-י-ה. The third root letter drops out; the ת is the feminine ending."},
-tohu:{t:"תֹהוּ",tt:"וויסט",te:"formless",r:"xxx",k:"noun",g:"שֵׁם עֶצֶם",
- lh:"שְׁמָמָה וְרֵיקָנוּת — דָּבָר שֶׁאֵין בּוֹ צוּרָה.",
- yi:"וויסטקייט און ליידיקייט — אַ זאַך אָן קיין צורה.",
- en:"Emptiness and desolation — something with no form."},
-vavohu:{t:"וָבֹהוּ",tt:"און ליידיק",te:"and void",r:"sxxx",k:"noun",g:"ו׳ הַחִבּוּר",
- lh:"וָי\"ו הַחִבּוּר בְּקָמָץ. 'בֹּהוּ' — רֵיקוּת, כְּמוֹ תֹּהוּ.",
- yi:"ו׳ הַחִבּוּר מיט אַ קָמָץ. 'בֹּהוּ' מיינט ליידיק, אַזוי ווי תֹּהוּ.",
- en:"ו of connection, here vowelled with a kamatz. בהו means void, like תהו."},
 vechoshech:{t:"וְחֹשֶׁךְ",tt:"און פינסטערניש",te:"and darkness",r:"srrr",sh:"ח-שׁ-ך",k:"noun",g:"ו׳ הַחִבּוּר + שֵׁם עֶצֶם",
  lh:"וָי\"ו הַחִבּוּר + חֹשֶׁךְ, מִשֹּׁרֶשׁ ח-שׁ-ך.",
  yi:"ו׳ הַחִבּוּר + חֹשֶׁךְ, פונעם שֹׁרֶשׁ ח-שׁ-ך.",
@@ -2644,7 +2723,7 @@ c_laasos:{t:"לַעֲשׂוֹת",r:"srrxx",sh:"ע-שׂ-ה",k:"verb",b:"קל",g:"
 /* pesukim: [key, maqaf?] */
 const P = [
  {n:"א", w:[["breishis"],["bara"],["elokim"],["es"],["hashamayim"],["vees"],["haaretz"]]},
- {n:"ב", w:[["vehaaretz"],["haysa"],["tohu"],["vavohu"],["vechoshech"],["al",1],["pnei"],["tehom"],["veruach"],["elokim"],["merachefes"],["al",1],["pnei"],["hamayim2"]]},
+ {n:"ב", w:[["vehaaretz"],["haysa"],["vechoshech"],["al",1],["pnei"],["tehom"],["veruach"],["elokim"],["merachefes"],["al",1],["pnei"],["hamayim2"]]},
  {n:"ג", w:[["vayomer"],["elokim"],["yehi"],["or"],["vayhi",1],["or"]]},
  {n:"ד", w:[["vayar"],["elokim"],["es2",1],["haor"],["ki",1],["tov"],["vayavdel"],["elokim"],["bein"],["haor"],["uvein"],["hachoshech"]]},
  {n:"ה", w:[["vayikra"],["elokim"],["laor"],["yom"],["velachoshech"],["kara"],["layla"],["vayhi",1],["erev"],["vayhi",1],["boker"],["yom"],["echad"]]},
@@ -2691,13 +2770,17 @@ const P = [
    their open form, so every option has the shape of a real word. */
 const SH_FIN={"\u05db":"\u05da","\u05de":"\u05dd","\u05e0":"\u05df","\u05e4":"\u05e3","\u05e6":"\u05e5"};
 const SH_OPN={"\u05da":"\u05db","\u05dd":"\u05de","\u05df":"\u05e0","\u05e3":"\u05e4","\u05e5":"\u05e6"};
-function shTxt(r){
+/* the root's letters one at a time, so a game can hand them over one at a
+   time - the final form belongs to the last letter of the WHOLE root, which
+   is why this cannot be done by splitting shTxt's output */
+function shLetters(r){
   const P=String(r||"").split("-").filter(x=>x.length);
   return P.map((c,i)=>{
     const head=SH_OPN[c.charAt(0)]||c.charAt(0), rest=c.slice(1);
     return (i===P.length-1?(SH_FIN[head]||head):head)+rest;
-  }).join("");
+  });
 }
+function shTxt(r){return shLetters(r).join("");}
 /* Two short clauses read better one above the other than as a paragraph that
    leaves "ריכטיגן." alone on the second line. Break at the writer's own
    punctuation - a full stop, a dash or a comma - nearest the middle. */
@@ -2814,7 +2897,7 @@ const SKMAP={}; SKILLS.forEach(s=>SKMAP[s.id]=s);
 /* which שימוש skill each word trains */
 const SK={
  breishis:["s_bet"],besoch:["s_bet"],
- vees:["s_vav_hib"],vavohu:["s_vav_hib"],vechoshech:["s_vav_hib"],veruach:["s_vav_hib"],veseraeh:["s_vav_hib"],
+ vees:["s_vav_hib"],vechoshech:["s_vav_hib"],veruach:["s_vav_hib"],veseraeh:["s_vav_hib"],
  vehaaretz:["s_vav_hib","s_hey_yed"],velachoshech:["s_vav_hib","s_lamed","s_hey_nivla"],
  uvein:["s_vav_shuruk"],ulemikveh:["s_vav_shuruk","s_lamed"],vihi:["s_vav_chirik"],
  /* His call, 2026-12-11, on Prizes' finding: the ו' החיבור with a shuruk had
@@ -2835,7 +2918,7 @@ const SK={
  laor:["s_lamed","s_hey_nivla"],larakia:["s_lamed","s_hey_nivla"],layabasha:["s_lamed","s_hey_nivla"],
  lamayim:["s_lamed"],mitachas:["s_mem"],meal:["s_mem"],
  bein:["s_none"],ki:["s_none"],layla:["s_none"],boker:["s_none"],mayim:["s_none"],ken:["s_none"],
- makom:["s_none"],merachefes:["s_none"],mavdil:["s_none"],yamim:["s_none"],tohu:["s_none"],shamayim:["s_none"]
+ makom:["s_none"],merachefes:["s_none"],mavdil:["s_none"],yamim:["s_none"],shamayim:["s_none"]
 };
 
 /* ---------------- the chumash word list ----------------
@@ -2879,7 +2962,7 @@ const VWORDS=[
  {k:"bni",t:"בְּנִי",yi:"מיין זון",en:"my son"},
  {k:"beinw",t:"בֵּין",yi:"צווישן",en:"between",note:'בֵּן וּבֵין — יוֹ"ד אַחַת מַבְדִּילָה בֵּינֵיהֶן.'},
  {k:"zeh",t:"זֶה",yi:"דאָס (זָכָר)",en:"this (male)"},
- {k:"hazeh",t:"הַזֶּה",yi:"די דאָזיגע",en:"this",d:{r:"sxx",sk:["s_hey_yed"],lh:'הֵ"א הַיְדִיעָה + זֶה.'}},
+ {k:"veim",t:"וְאִם",yi:"און אויב",en:"and if",d:{r:"sxx",sk:["s_vav_hib"],lh:'וָ"ו הַחִבּוּר + אִם.'}},
  {k:"zos",t:"זֹאת",yi:"דאָס (נְקֵבָה)",en:"this (female)"},
  {k:"az",t:"אָז",yi:"דעמאָלט",en:"then"},
  {k:"etz",t:"עֵץ",yi:"בוים",en:"tree"},
@@ -3082,7 +3165,11 @@ const VWORDS=[
  {k:"chalav",t:"חָלָב",yi:"מילך",en:"milk"},
  {k:"dvash",t:"דְּבַשׁ",yi:"האָניק",en:"honey"},
 
- {k:"kamohu",t:"כָּמֹהוּ",yi:"ווי ער",en:"like him",d:{r:"sxkk",sk:["s_kaf"],lh:'כַּ"ף הַשִּׁמּוּשׁ (כְּמוֹ) + כִּנּוּי הַגּוּף.'}},
+ /* HIS CALL 2026-12-15: "the word kamohu - it should be azoi vi im, as in
+     the affixes section." The chart already reads כ = אַזוי ווי and הוּ = זיין /
+     אים, so the word teitched ווי ער was telling him something else two tabs
+     away from where it teaches the pieces. */
+  {k:"kamohu",t:"כָּמֹהוּ",yi:"אַזוי ווי אים",en:"like him",d:{r:"sxkk",sk:["s_kaf"],lh:'כַּ"ף הַשִּׁמּוּשׁ (כְּמוֹ) + כִּנּוּי הַגּוּף.'}},
  {k:"chatzer",t:"חָצֵר",yi:"הויף",en:"courtyard"},
  {k:"zecher",t:"זֵכֶר",yi:"אָנדענק",en:"remembrance"},
  {k:"hineni",t:"הִנְנִי",yi:"אָט בין איך",en:"here I am"},
@@ -3292,7 +3379,10 @@ const AFFIX=[
  {g:"pre",k:"pre_vav",c:"s",t:"ו",yi:"און",en:"and",ex:["וְאֵת","וְהָאָרֶץ"]},
  {g:"pre",k:"pre_kaf",c:"s",t:"כ",yi:"אַזוי ווי",en:"like",ex:["כָּמֹהוּ","כַּאֲשֶׁר","כִּדְבַר","כַּדָּבָר","כַּמִּשְׁפָּט","כִּימֵי","כְּבוֹא"]},
  {g:"pre",k:"pre_lamed",c:"s",t:"ל",yi:"צו / פאַר",en:"to / for",ex:["לָאוֹר","לֵאמֹר"]},
- {g:"pre",k:"pre_bet",c:"s",t:"ב",yi:"אין / מיט",en:"in / with",ex:["בְּרֵאשִׁית","בְּתוֹךְ"]},
+ /* same fault as sy_hu, found by looking rather than by being told: the gloss
+   says אין / מיט and both examples were אין. בַּמַּטֶּה is the clear מיט - מַכֶּה
+   בַּמַּטֶּה, striking WITH the staff (וארא 6:17, and again at 6:20). */
+ {g:"pre",k:"pre_bet",c:"s",t:"ב",yi:"אין / מיט",en:"in / with",ex:["בְּרֵאשִׁית","בְּתוֹךְ","בַּמַּטֶּה"]},
 /* The four אית"ן letters were four rows, each claiming one גוף: ת "she / you",
    י "he", נ "we", א "I". Two of those were wrong - י is also "they", and ת is
    the whole of גוף שני AND גוף שלישי נקבה, six of the ten forms. The one place
@@ -3308,15 +3398,58 @@ const AFFIX=[
  {g:"pre",k:"e_asid",c:"a",t:'א י ת נ',forms:["א","י","ת","נ"],
   yi:"אַ פּועל אין עתיד",en:"a verb in the future",
   ex:["אֶזְכֹּר","יִהְיֶה","יְהִי","תִּזְכֹּר","נַעֲשֶׂה"]},
- {g:"sy",k:"sy_yud",c:"x",t:"י",yi:"מיר / מיין",en:"me / my",ex:["מִמֶּנִּי","אֵלַי","לַאדֹנִי","לְפָנַי","בְּרִיתִי","שְׁמָעֵנִי","מִמֶּנִּי"]},
+ {g:"sy",k:"sy_yud",c:"x",t:"י",yi:"מיר / מיין",en:"me / my",ex:["מִמֶּנִּי","אֵלַי","לַאדֹנִי","לְפָנַי","בְּרִיתִי","שְׁמָעֵנִי"]},
  {g:"sy",k:"sy_kaf",c:"x",t:"ךָ",yi:"דיר / דיין",en:"you / your (singular)",ex:["עִמְּךָ","אֵלֶיךָ","עַבְדְּךָ","לְפָנֶיךָ","אָבִיךָ","אֱלֹקֶיךָ"]},
  {g:"sy",k:"sy_vav",c:"x",t:"וֹ",yi:"זיין / אים",en:"his / him",ex:["בּוֹ","לְבַדּוֹ","אִשְׁתּוֹ","בְּיָדוֹ","בְּשָׂרוֹ","קֹמָתוֹ","רַגְלוֹ","שָׁמְעוֹ"]},
  {g:"sy",k:"sy_hey",c:"x",t:"הּ",yi:"איר",en:"her",ex:["בָּהּ","עִמָּהּ","נַפְשָׁהּ","לְרִשְׁתָּהּ","אִישָׁהּ","מִדָּמָהּ","רָחְבָּהּ","בְּקִרְבָּהּ"]},
- {g:"sy",k:"sy_hu",c:"x",t:"הוּ",yi:"אים",en:"him",ex:["כָּמֹהוּ","כָּמֹהוּ","אֲכָלָתְהוּ","וַיִּזְרְקֵהוּ","וְהִכָּהוּ"]},
+ /* His call, 2026-12-14, on לְמִינֵהוּ: הוּ on a VERB is the object - 
+    וַיִּזְרְקֵהוּ, he threw HIM - but on a noun it is possessive, and
+    לְמִינֵהוּ is 'to ITS kind'. The row said אים only, so a boy tapping
+    the הו of a noun was being shown half of what it means. Taken off וֹ,
+    its exact counterpart, which has read זיין / אים all along - grepped,
+    not invented, so the two cannot drift apart. That closes the set: every
+    object/possessive ending now says both sides, י מיר/מיין, ךָ דיר/דיין,
+    וֹ and הוּ זיין/אים, נוּ מיר/אונז/אונזער, ם and הֶם/הֶן זיי/זייער,
+    כֶם/כֶן אייך/אייער. הּ stays איר, which already carries both. */
+ /* His find, 2026-12-15: every example here meant "him" and none meant "his",
+   under a gloss that promises both. הוּ really is both - רֵעֵהוּ is his fellow,
+   שָׂדֵהוּ his field, מַטֵּהוּ his staff - so the gloss was right and the examples
+   were telling him otherwise. Four possessive ones first, then the object
+   ones. The duplicate he spotted went with them - the two כָּמֹהוּ differed only
+   in the ORDER of their marks, so they were two strings and one word. */
+ {g:"sy",k:"sy_hu",c:"x",t:"הוּ",yi:"זיין / אים",en:"his / him",
+  ex:["רֵעֵהוּ","שָׂדֵהוּ","מַטֵּהוּ","מִקְנֵהוּ","כָּמֹהוּ","וְהִכָּהוּ","וַיִּזְרְקֵהוּ","אֲכָלָתְהוּ"]},
  {g:"sy",k:"sy_tav",c:"x",t:"תָּ / תְּ",forms:["תָּ","תְּ"],yi:"דו",en:"you",ex:["צָחָקְתְּ","הִתְעַלַּלְתְּ","כָּתַבְתָּ","וְאָמַרְתָּ","וְנָתַתָּ","וְלָקַחְתָּ","יָדַעְתָּ","דִּבַּרְתָּ","וְאָסַפְתָּ"]},
- {g:"sr",k:"sr_mem",c:"x",t:"ם",yi:"זיי",en:"them",ex:["אֹתָם","וּנְתָנָם","בְּתוֹכָם","מִיָּדָם","אַדְמָתָם"]},
+ /* His call, 2026-12-14: on a noun ־ָם is THEIR - לְצִבְאֹתָם, their hosts;
+    חַטֹּאתָם, their sin; סוּסָם, their horse. On a verb or a preposition it is
+    THEM, as in שְׁמָרָם and אֹתָם. The row said זיי only, so half of what it
+    means was missing. It now reads exactly like הֶם / הֶן, which says both - his
+    words, 'the same as הֶם / הֶן'. Taken off that row rather than written
+    fresh, so the two cannot drift apart. The feminine ־ָן works the same way.
+    He also gave the pair that shows why the nekudos matter: חַטֹּאתָם is
+    'their sin', חֲטָאתֶם is 'you sinned' - same letters, two words. */
+ /* His call, 2026-12-14. A vov with the dot INSIDE at the end of a word is the
+   plural ending, and its twin with the dot ON TOP is sy_vav, "his" - same
+   letter, two dots, two meanings. It is not always זיי: with a ת in front it
+   is איר (תַּעֲשׂוּ, 35 times in the chumash) and so is a command (לְכוּ, קְחוּ).
+   What decides is the letter at the FRONT, which is the אית"ן teaching, so
+   the row names both and the cards do the rest. */
+ {g:"sr",k:"sr_vav",c:"x",t:"וּ",yi:"זיי / איר",en:"they / you (plural)",
+  /* Hand-checked, and every one is a verb whose final vov IS the plural
+     ending. Words ending נוּ or הוּ are deliberately left out, even the ones
+     that are right - וַיַּחֲנוּ and וְלִינוּ carry a root נ - because the drill
+     must not have to tell those apart from לָנוּ by the letters, which is the
+     very thing that cannot be done. */
+  ex:["וַיֹּאמְרוּ","וַיַּעֲשׂוּ","הָיוּ","בָּאוּ","שָׁמְעוּ","תַּעֲשׂוּ","לְכוּ",
+      "וְיָלְדוּ","וַיָּבֹאוּ","וַיֵּלְכוּ","וּסְעוּ","נִקְּבוּ","צָבְאוּ","וַיָּשֻׁבוּ",
+      "תִּשְׁלְחוּ","שִׁמְעוּ","תִּשְׁמֹרוּ","וַיִּשְׁמְעוּ","וַיְדַבֵּרוּ","וַיִּמְצְאוּ",
+      "וַיִּרְבּוּ","וַיִּפְרוּ","וַיַּעֲלוּ","וַיִּקְרְבוּ","וַיִּשְׁאֲלוּ","וַיֵּצְאוּ",
+      "תַּעֲבֹרוּ","יִרְאוּ","מָכְרוּ","יָכְלוּ","יִקָּווּ","וְהָיוּ","יִשְׁרְצוּ",
+      "שָׁרְצוּ","פְּרוּ","וּרְבוּ","וּמִלְאוּ","וְיִרְדּוּ","וּרְדוּ","וַיְכֻלּוּ",
+      "וַיִּסְעוּ","וַיִּבְכּוּ"]},
+ {g:"sr",k:"sr_mem",c:"x",t:"ם",yi:"זיי / זייער",en:"them / their",ex:["אֹתָם","וּנְתָנָם","בְּתוֹכָם","מִיָּדָם","אַדְמָתָם"]},
  {g:"sr",k:"sr_nun",c:"x",t:"נוּ",yi:"מיר / אונז / אונזער",en:"us / our",ex:["אָבִינוּ","אָחִינוּ","כַּסְפֵּנוּ","רָאִינוּ","בָּאנוּ","מָצָאנוּ","עִמָּנוּ","כֻּלָּנוּ","עָלֵינוּ","אִתָּנוּ","אֵלֵינוּ"]},
- {g:"sr",k:"sr_kaf",c:"x",t:"כֶם / כֶן",yi:"אייך / אייער",en:"you / your (plural)",ex:["עִמָּכֶם","אֲלֵיכֶם","לִפְנֵיכֶם","לַאֲבֹתֵיכֶם","עִמָּכֶם","לְדֹרֹתֵיכֶם","אֱלֹקֵיכֶם"]},
+ {g:"sr",k:"sr_kaf",c:"x",t:"כֶם / כֶן",yi:"אייך / אייער",en:"you / your (plural)",ex:["עִמָּכֶם","אֲלֵיכֶם","לִפְנֵיכֶם","לַאֲבֹתֵיכֶם","לְדֹרֹתֵיכֶם","אֱלֹקֵיכֶם"]},
  {g:"sr",k:"sr_hey",c:"x",t:"הֶם / הֶן",yi:"זיי / זייער",en:"them / their",ex:["שְׁנֵיהֶם","וְאַדְנֵיהֶם","עֲלֵיהֶם","וַחֲשֻׁקֵיהֶם","עַמֻּדֵיהֶם"]},
  /* the plural of the tav ending: one boy did it, or they all did. It is the
     only ending in the plural group that names who DID something rather than
@@ -3451,9 +3584,9 @@ const T={
   gCatch:"כאַפּ דעם ריכטיגן וואָרט",gCatchT:"פיר דעם קאָרב. כאַפּ דעם ריכטיגן.",gClockT:"דער זאַמד פאַלט. ענטפער ריכטיג און קריג נאָך צייט.",gMatchT:"פאַרבינד אַלע פּאָרן, איינס נאָך אַנאַנדערן.",gBuildT:"נעם די ריכטיגע תחילית און סופית.",gFamilyT:"קלאַפּ אַלע ווערטער פון איין שורש.",gCatchSub:"פיר דעם קאָרב מיטן פינגער. כאַפּ דעם ריכטיגן, און לאָז די אַנדערע דורכפאַלן. אַ רויט האַרץ גיט דיר אַ לעבן צוריק.",gTarget:"כאַפּ",gWhatWord:"וועלכעס וואָרט?",gWhatT:"וועלכער טייטש?",gLife:"אַ לעבן!",
   gClock:"שלאָג דעם זייגער",gClockSub:"טרעף דריי נאָכאַנאַנד און קריג נאָך מער צייט. ווי ווייטער דו גייסט, אַלץ ווייניגער גיט דער זאַמד.",
   gPlay:"שפּיל",gAgain:"נאָך אַ מאָל",gBack:"צוריק צו די שפּילן",gBackP:"צוריק צום פסוק",gBest:"דיין בעסטער",gScore:"פּונקטן",
-  gOver:"פאַרטיק!",gNewBest:"אַ נייער רעקאָרד!",gRight:"ריכטיק",gTime:"צייט",gTap:"נעם אַ שפּיל",
+  gOver:"פאַרטיק!",gNewBest:"אַ נייער רעקאָרד!",gRight:"ריכטיג",gTime:"צייט",gTap:"נעם אַ שפּיל",
   stStreak:"נאָכאַנאַנד",stBest:"בעסטע נאָכאַנאַנד",badges:"מעדאַלן",sndOn:"קול אָן",sndOff:"קול אויס",
-  gLvlAll:"אַלע ווערטער",gLvlPick:"פון וועלכע ווערטער?",gTopicPick:"אויף וואָס שפּילן?",place:"וואו האַלט ער?",placeSub:"אַ קורצע פּרובע איבער אַלע פינף זאַכן — ווערטער, שורש, תחיליות און סופיות, גוף און זמן, און בנינים. דאָס ציילט נישט; עס זאָגט בלויז וואו אָנצוהויבן.",placeGo:"הויב אָן",placeRes:"אָנהויבן ביי לעוועל",secWords:"ווערטער",secShoresh:"שורש",secVerb:"גוף און זמן",secBin:"בנינים",plReady:"גרייט",plSoon:"נאָך נישט",plPart:"האַלב",placeUse:"הויב אָן דאָ",plStart:"אָט איז וואו דו הויבסט אָן",placeAgain:"נאָך אַ מאָל פּרואוון",placeMore:"נאָך אַ פּאָר פראַגעס, כדי צו זיין זיכער",report:"אַ באַריכט",repFor:"פאַר",repKnows:"קען שוין",repNeeds:"דאַרף נאָך אַרבעט",repDl:"אַראָפּנעמען",repPdf:"מאַך אַ PDF",repPdfNo:"דאָ קען מען נישט דרוקן.",repSaved:"אַראָפּגענומען ✓",repMaking:"מאַכט אַ PDF…",repNo:"דאָ קען מען נישט אַראָפּנעמען קיין טעקע.",repBack:"צוריק",repNothing:"נאָך גאָרנישט",stepw:"איינס נאָך אַנאַנדערן",nextw:"ווייז דעם קומענדיגן",gMatch:"פאַרבינד",gMatchSub:"פאַרבינד אַלע פּאָרן. ווען די ברעט איז ליידיק קומט אַ גאַנץ נייע. טרעף נאָכאַנאַנד און די פּונקטן וואַקסן.",gClockOn:"מיט אַ זייגער",gChain:"קייט",gGoal:"ציל",gMoves:"דרייען",gFinished:"פאַרטיק!",gPairs:"פּאָרן",gmUpto:"אַלע ביז אַהער",gmPick:"אויסגעקליבענע לעוועלס",gmHard:"נאָר די שווערע",gwNew:"מער פון די לעצטע לעוועלס",fsLbl:"פול סקרין",weakTitle:"וואָס דאַרף נאָך אַרבעט",loadFail:"מ'האָט נישט געקענט אַראָפּברענגען די תלמידים. פּרואוו נאָך אַ מאָל — אָבער שרייב נישט אַריין קיין נאָמען, ווייל דאָס וועט מאַכן אַ נייעם תלמיד.",retry:"פּרואוו נאָך אַ מאָל",weakHint:"ריכטיגע ענטפערס פון אַלע פּרואוון.",inprog:"אין אַרבעט",notyet:"נאָך נישט אָנגערירט",pipHint:"יעדער פּינטל איז איין ריכטיגער ענטפער נאָכאַנאַנד. ביי אַ טעות ווערן די פּינטלעך ליידיג און מען הויבט אָן נאָך אַ מאָל. פיר פּינטלעך — ער קען עס.",weakNone:"נאָך גאָרנישט — קיין טעותים און גאָרנישט אָפּגעלייגט.",revOn:"נאָר וואָס איז שוואַך",revOff:"צוריק צו די לעוועלס",selfNote:"די קאַרטלעך זיינען נאָר פאַר זיך איבערחזרן — זיי ציילן נישט. אַ וואָרט ווערט ערשט געקענט ווען דו טרעפסט עס אין קוויז אָדער אין אַ שפּיל.",selfAgain:"נאָך אַ מאָל קוקן",tpWords:"ווערטער",tpShoresh:"שורש",tpVerb:"גוף און זמן",tpAffix:"תחיליות און סופיות",tpBin:"בנינים",guest:"נאָר קוקן",homeLesson:"מיינע ווערטער",homeLessonS:"ווערטער פון דיין לעוועל",homeReview:"חזר אויף וואָס איז שוואַך",homeReviewS:"וואָס דו האָסט געטראָפן אַ טעות, און וואָס דו האָסט אָפּגעלייגט",homeRoot:"מיינע שרשים",homeRootS:"געפין דעם שורש",homePlay:"שפּילן",homePlayS:"כאַפּן, זייגער, פאַרבינד, בויען",homeAll:"אַלץ",homeBack:"צוריק אַהיים",gReady:"גרייט?",gGo:"הויב אָן",lsStart:"הויב אָן די אַרבעט",delL:"נעם אַראָפּ",delAsk:"נעם אַראָפּ {n}? אַלע זיינע פּונקטן גייען אַוועק מיט אים, און מען קען עס נישט צוריקדרייען.",delYes:"יאָ, נעם אַראָפּ",delNo:"ניין",renL:"בייט דעם נאָמען",renAsk:"אַ נייער נאָמען:",renSave:"היט אויף",fGreat:"אויסגעצייכנט!",fGood:"שיין געטאָן!",fKeep:"גיי ווייטער!",lsLeft:"פראַגעס",lsQuit:"אַרויס פון דער אַרבעט",gBuild:"בוי דעם וואָרט",gBuildSub:"מ'ווייזט דיר דעם טייטש. נעם די ריכטיגע תחילית און סופית, און בוי דערמיט דעם וואָרט.",gSort:"וואו געהערט עס?",gSortT:"יעדער וואָרט האָט זיין אָרט.",gSortSub:"דער קאַרטל אַליין איז די שפּיל. קלאַפּ אויפן ריכטיגן קעסטל, און פיל אָן דעם גאַנצן קאַרטל. הֹוֶה האָט איין ברייטע ריי, ווייל אין הֹוֶה בייט זיך נישט דער וואָרט פאַר יעדן גוף.",sAsk:"וואו געהערט דער וואָרט?",sCells:"קעסטלעך",sDrag:"קלאַפּ אויפן קעסטל, אָדער ציען דעם וואָרט אַהין.",sThin:"דאָ זיינען נאָך נישטאָ גענוג ווערטער פאַר דער שפּיל. לערן נאָך אַ ביסל און קום צוריק.",sThinP:"דאָ זיינען נאָך נישטאָ גענוג פּסוקים פאַר דער שפּיל. לערן נאָך אַ ביסל און קום צוריק.",gFamily:"משפּחות",gFamilySub:"איין שורש, און אַ ברעט מיט ווערטער. קלאַפּ אַלע ווערטער וואָס קומען פון דעם שורש.",bMake:"מאַך דעם וואָרט:",bPre:"תחיליות",bSuf:"סופיות",bWords:"ווערטער",bClear:"אויסמעקן",fWhich:"וועלכע ווערטער קומען פון דעם שורש?",fFams:"משפּחות",fLeft:"נאָך",fPerfect:"גלאַט דורך! +3",gPasuk:"בוי דעם פּסוק",gPasukT:"אַ גאַנצער פּסוק, מיט זיין טייטש.",gPasukSub:"דריי שפּילן אין איינס, אויף גאַנצע פּסוקים: שטעל די ווערטער אין דעם ריכטיגן סדר, געפין דעם פעלנדיגן וואָרט, און טרעף דעם טייטש פון דעם גאַנצן פּסוק.",pOrder:"שטעל די ווערטער אין דעם ריכטיגן סדר",pMissing:"וועלכער וואָרט פעלט?",pMean:"וועלכער טייטש איז דער ריכטיגער?",pBuildQ:"וועלכע פאָרעם פונעם וואָרט פּאַסט דאָ?",pTap:"קלאַפּ די ווערטער איינס נאָך אַנאַנדערן",pPieces:"פּסוקים",pClear:"אויסמעקן",gLock:"פאַרשלאָסן",gLockHow:"עס עפנט זיך ווען דו קענסט {w} ווערטער, {r} שרשים און {a} תחיליות און סופיות.",gLockNow:"ביז איצט: {w} ווערטער · {r} שרשים · {a} תחיליות און סופיות",gUnlocked:"אַ נייע שפּיל האָט זיך געעפנט!",settings:"סעטינגס",sLang:"שפּראַך",sSnd:"קלאַנג",sOn:"אָן",sOff:"אויס",sFs:"פול סקרין",sTalmid:"תלמיד",sClose:"פאַרמאַכן",sDone:"פאַרטיק",
+  gLvlAll:"אַלע ווערטער",gLvlPick:"פון וועלכע ווערטער?",gTopicPick:"אויף וואָס שפּילן?",place:"וואו האַלט ער?",placeSub:"אַ קורצע פּרובע איבער אַלע פינף זאַכן — ווערטער, שורש, תחיליות און סופיות, גוף און זמן, און בנינים. דאָס ציילט נישט; עס זאָגט בלויז וואו אָנצוהויבן.",placeGo:"הויב אָן",placeRes:"אָנהויבן ביי לעוועל",secWords:"ווערטער",secShoresh:"שורש",secVerb:"גוף און זמן",secBin:"בנינים",plReady:"גרייט",plSoon:"נאָך נישט",plPart:"האַלב",placeUse:"הויב אָן דאָ",plStart:"אָט איז וואו דו הויבסט אָן",placeAgain:"נאָך אַ מאָל פּרואוון",placeMore:"נאָך אַ פּאָר פראַגעס, כדי צו זיין זיכער",report:"אַ באַריכט",repFor:"פאַר",repKnows:"קען שוין",repNeeds:"דאַרף נאָך אַרבעט",repDl:"אַראָפּנעמען",repPdf:"מאַך אַ PDF",repPdfNo:"דאָ קען מען נישט דרוקן.",repSaved:"אַראָפּגענומען ✓",repMaking:"מאַכט אַ PDF…",repNo:"דאָ קען מען נישט אַראָפּנעמען קיין טעקע.",repBack:"צוריק",repNothing:"נאָך גאָרנישט",stepw:"איינס נאָך אַנאַנדערן",nextw:"ווייז דעם קומענדיגן",gMatch:"פאַרבינד",gMatchSub:"פאַרבינד אַלע פּאָרן. ווען די ברעט איז ליידיק קומט אַ גאַנץ נייע. טרעף נאָכאַנאַנד און די פּונקטן וואַקסן.",gClockOn:"מיט אַ זייגער",gChain:"קייט",gGoal:"ציל",gMoves:"דרייען",gFinished:"פאַרטיק!",gPairs:"פּאָרן",gmUpto:"אַלע ביז אַהער",gmPick:"אויסגעקליבענע לעוועלס",gmHard:"נאָר די שווערע",gwNew:"מער פון די לעצטע לעוועלס",fsLbl:"פול סקרין",weakTitle:"וואָס דאַרף נאָך אַרבעט",loadFail:"מ'האָט נישט געקענט אַראָפּברענגען די תלמידים. פּרואוו נאָך אַ מאָל — אָבער שרייב נישט אַריין קיין נאָמען, ווייל דאָס וועט מאַכן אַ נייעם תלמיד.",retry:"פּרואוו נאָך אַ מאָל",weakHint:"ריכטיגע ענטפערס פון אַלע פּרואוון.",inprog:"אין אַרבעט",notyet:"נאָך נישט אָנגערירט",pipHint:"יעדער פּינטל איז איין ריכטיגער ענטפער נאָכאַנאַנד. ביי אַ טעות ווערן די פּינטלעך ליידיג און מען הויבט אָן נאָך אַ מאָל. פיר פּינטלעך — ער קען עס.",weakNone:"נאָך גאָרנישט — קיין טעותים און גאָרנישט אָפּגעלייגט.",revOn:"נאָר וואָס איז שוואַך",revOff:"צוריק צו די לעוועלס",selfNote:"די קאַרטלעך זיינען נאָר פאַר זיך איבערחזרן — זיי ציילן נישט. אַ וואָרט ווערט ערשט געקענט ווען דו טרעפסט עס אין קוויז אָדער אין אַ שפּיל.",selfAgain:"נאָך אַ מאָל קוקן",tpWords:"ווערטער",tpShoresh:"שורש",tpVerb:"גוף און זמן",tpAffix:"תחיליות און סופיות",tpBin:"בנינים",guest:"נאָר קוקן",homeLesson:"מיינע ווערטער",homeLessonS:"ווערטער פון דיין לעוועל",homeReview:"חזר אויף וואָס איז שוואַך",homeReviewS:"וואָס דו האָסט געטראָפן אַ טעות, און וואָס דו האָסט אָפּגעלייגט",homeRoot:"מיינע שרשים",homeRootS:"געפין דעם שורש",homePlay:"שפּילן",homePlayS:"כאַפּן, זייגער, פאַרבינד, בויען",homeAll:"אַלץ",homeBack:"צוריק אַהיים",gReady:"גרייט?",gGo:"הויב אָן",lsStart:"הויב אָן די אַרבעט",delL:"נעם אַראָפּ",delAsk:"נעם אַראָפּ {n}? אַלע זיינע פּונקטן גייען אַוועק מיט אים, און מען קען עס נישט צוריקדרייען.",delYes:"יאָ, נעם אַראָפּ",delNo:"ניין",renL:"בייט דעם נאָמען",renAsk:"אַ נייער נאָמען:",renSave:"היט אויף",fGreat:"אויסגעצייכנט!",fGood:"שיין געטאָן!",fKeep:"גיי ווייטער!",lsLeft:"פראַגעס",lsQuit:"אַרויס פון דער אַרבעט",gBuild:"בוי דעם וואָרט",gBuildSub:"מ'ווייזט דיר דעם טייטש. נעם די ריכטיגע תחילית און סופית, און בוי דערמיט דעם וואָרט.",gSort:"וואו געהערט עס?",gSortT:"יעדער וואָרט האָט זיין אָרט.",gSortSub:"דער קאַרטל אַליין איז די שפּיל. קלאַפּ אויפן ריכטיגן קעסטל, און פיל אָן דעם גאַנצן קאַרטל. הֹוֶה האָט איין ברייטע ריי, ווייל אין הֹוֶה בייט זיך נישט דער וואָרט פאַר יעדן גוף.",sAsk:"וואו געהערט דער וואָרט?",sCells:"קעסטלעך",sBlotHint:"דריי פלעקן און די שפּיל הערט אויף.",sLost:"דריי פלעקן. פּרואוו נאָך אַ מאָל.",sRootLbl:"זאַמל דעם שורש",sRootWin:"אַ גאַנצער שורש! איין פלעק איז אָפּגעווישט.",sRootPts:"אַ גאַנצער שורש! +3",sDrag:"קלאַפּ אויפן קעסטל, אָדער ציען דעם וואָרט אַהין.",sThin:"דאָ זיינען נאָך נישטאָ גענוג ווערטער פאַר דער שפּיל. לערן נאָך אַ ביסל און קום צוריק.",sThinP:"דאָ זיינען נאָך נישטאָ גענוג פּסוקים פאַר דער שפּיל. לערן נאָך אַ ביסל און קום צוריק.",gFamily:"משפּחות",gFamilySub:"איין שורש, און אַ ברעט מיט ווערטער. קלאַפּ אַלע ווערטער וואָס קומען פון דעם שורש.",bMake:"מאַך דעם וואָרט:",bPre:"תחיליות",bSuf:"סופיות",bPieces:"די שטיקלעך",bCheck:"קוק נאָך",bKeysHint:"דריי שליסלען. ביי אַ טעות גייט איינער אַוועק.",bLost:"קיין שליסלען מער. פּרואוו נאָך אַ מאָל.",bBonusOn:"באָנוס! דער קומענדיגער וואָרט איז ווערט דריי מאָל.",bBonusKey:"באָנוס געטראָפן! אַ שליסל צוריק.",bBonusPts:"באָנוס געטראָפן! +3",bWords:"ווערטער",bClear:"אויסמעקן",fWhich:"וועלכע ווערטער קומען פון דעם שורש?",fFams:"משפּחות",fLeft:"נאָך",fPerfect:"גלאַט דורך! +3",gPasuk:"בוי דעם פּסוק",gPasukT:"אַ גאַנצער פּסוק, מיט זיין טייטש.",gPasukSub:"דריי שפּילן אין איינס, אויף גאַנצע פּסוקים: שטעל די ווערטער אין דעם ריכטיגן סדר, געפין דעם פעלנדיגן וואָרט, און טרעף דעם טייטש פון דעם גאַנצן פּסוק.",pOrder:"שטעל די ווערטער אין דעם ריכטיגן סדר",pMissing:"וועלכער וואָרט פעלט?",pMean:"וועלכער טייטש איז דער ריכטיגער?",pBuildQ:"וועלכע פאָרעם פונעם וואָרט פּאַסט דאָ?",pTap:"קלאַפּ די ווערטער איינס נאָך אַנאַנדערן",pPieces:"פּסוקים",pClear:"אויסמעקן",gLock:"פאַרשלאָסן",gLockHow:"עס עפנט זיך ווען דו קענסט {w} ווערטער, {r} שרשים און {a} תחיליות און סופיות.",gLockNow:"ביז איצט: {w} ווערטער · {r} שרשים · {a} תחיליות און סופיות",gUnlocked:"אַ נייע שפּיל האָט זיך געעפנט!",settings:"סעטינגס",sLang:"שפּראַך",sSnd:"קלאַנג",sOn:"אָן",sOff:"אויס",sFs:"פול סקרין",sTalmid:"תלמיד",sClose:"פאַרמאַכן",sDone:"פאַרטיק",
 
   sub:"",
   legend:["אות השורש","אות השימוש","נאָך אַן אות"],
@@ -3494,13 +3627,13 @@ const T={
   hotkey:"די רויטע אותיות זיינען די וואָס קומען צו צום שורש — זיי זאָגן דיר דעם גוף און די צייט. ווען עס איז נישטאָ קיין איין רויטע אות, איז דאָס אַליין דער סימן: עָבָר, גוף שלישי, זכר יחיד.",
   fpHow:"קלאַפּ אויף אַ וואָרט און שרייב וואָס עס מיינט.",
   fpPieceHint:"פאַר אַ שטיקל — קלאַפּ אויף די אותיות",fpPieceOn:"דו שרייבסט פאַר די אויסגעקליבענע אותיות",
-  fpEmpty:"שרייב ערשט עפּעס אין קעסטל.",fpGrade:"איך בין פאַרטיג",fpAgain:"נאָך אַ מאָל דעם פסוק",fpAlready:"דער וואָרט איז שוין געטייטשט — דו קענסט נאָך קלאַפּן אויף אותיות.",
+  fpEmpty:"שרייב ערשט עפּעס אין קעסטל.",fpGrade:"איך בין פאַרטיק",fpAgain:"נאָך אַ מאָל דעם פסוק",fpAlready:"דער וואָרט איז שוין געטייטשט — דו קענסט נאָך קלאַפּן אויף אותיות.",
   fpScoreLine:"#1 פון #2 ווערטער ריכטיג — #3",fpExtra:"נאָך #4 פאַר שטיקלעך און שרשים",
   fpWord:"וואָס מיינט דער וואָרט?",fpPart:"וואָס מיינען די אותיות?",
   fpBack:"צום גאַנצן וואָרט",fpRootBtn:"דער שורש",
   fpRootQ:"קלאַפּ אויף די אותיות פון שורש",
   fpMine:"דו האָסט געשריבן",fpTheirs:"דער טייטש",
-  fpYes:"יאָ! ריכטיג.",fpAlsoGood:"יאָ! דאָס איז אויך גוט.",fpChecking:"איך קוק נאָך…",fpNotIt:"נאָך נישט. פּרוביר נאָך אַ מאָל.",fpKeep:"דאָס קען איך נישט אָפּשאַצן.",fpLook:"אָט איז דער טייטש.",
+  fpYes:"יאָ! ריכטיג.",fpAlsoGood:"יאָ! דאָס איז אויך גוט.",fpChecking:"איך קוק נאָך…",fpNotIt:"נאָך נישט. פּרוביר נאָך אַ מאָל.",fpKeep:"דאָס קען איך נישט נאָכקוקן.",fpLook:"אָט איז דער טייטש.",
   fpOther:"אַן אַנדערער פסוק",
   fpNextW:"ווייטער",fpNextP:"ווייטער צום קומענדיגן פסוק",
   fpWhole:"דו האָסט אויסגעטייטשט דעם גאַנצן פסוק!",
@@ -3515,7 +3648,7 @@ const T={
   knew:"איך האָב געוואוסט",didnt:"נאָך נישט",qTeitch:"וואָס מיינט דער וואָרט?",
   secWords:"ווערטער",wordhint:"די ווערטער וואָס קומען אָן אָפטסטן אין חומש.",
   diff:"ווי שווער",withred:"מיט רויטע אותיות",without:"אָן רויטע אותיות",hRed:"רויטע אותיות",hTime:"צייט",hFaces:"פּנימער",hintHelp:"נעם אַראָפּ איין זאַך אויף אַ מאָל, און עס ווערט שווערער.",
-  bdrillF:"וועלכער וואָרט איז אין דעם בנין?",qMeanF:"וועלכער וואָרט מיינט:",bdrill2:"וועלכער בנין?",bmeanmode:"וואָס מיינט דער וואָרט?",bboth:"חזרה",qMean:"וואָס מיינט דער וואָרט?",
+  bdrillF:"וועלכער וואָרט איז אין דעם בנין?",bpair:"וועלכער וואָרט מיינט דאָס?",bpairsh:"ביידע קומען פון איין שורש",qMeanF:"וועלכער וואָרט מיינט:",bdrill2:"וועלכער בנין?",bmeanmode:"וואָס מיינט דער וואָרט?",bboth:"חזרה",qMean:"וואָס מיינט דער וואָרט?",
   shoresh:"שורש",oneroot:"איין שורש — פאַרשידענע טייטשן",
   oneroothint:"די זעלבע דריי אותיות. נאָר די נקודות בייטן זיך — און דאָס בייט ווער עס טוט, און צו וועמען.",
   whybinyan:"דער בנין זאָגט דיר ווער עס טוט די פּעולה און צו וועמען. דער שֹׁרֶשׁ בלייבט דער זעלבער; וואָס עס בייט זיך איז די נקודות, און אַ מאָל אויך אַ צוגעלייגטע אות — אַ ה׳ ביי הִפְעִיל, אַ נ׳ ביי נִפְעַל, הת׳ ביי הִתְפַּעֵל.",
@@ -3532,7 +3665,7 @@ const T={
   gPlay:"Play",gAgain:"Again",gBack:"Back to the games",gBackP:"Back to the posuk",gBest:"Your best",gScore:"points",
   gOver:"Time!",gNewBest:"New record!",gRight:"right",gTime:"time",gTap:"Pick a game",
   stStreak:"in a row",stBest:"best run",badges:"Medals",sndOn:"Sound on",sndOff:"Sound off",
-  gLvlAll:"All the words",gLvlPick:"Which words?",gTopicPick:"Drill what?",place:"Where is he holding?",placeSub:"A short check across all five - words, shoresh, prefixes and suffixes, person and tense, and binyanim. It does not count; it only says where to begin.",placeGo:"Start",placeRes:"Start at level",secWords:"Words",secShoresh:"Shoresh",secVerb:"Person & tense",secBin:"Binyanim",plReady:"ready",plSoon:"not yet",plPart:"halfway",placeUse:"Start here",plStart:"Here is where you start",placeAgain:"Try again",placeMore:"A few more, just to be sure",report:"Report",repFor:"for",repKnows:"Knows",repNeeds:"Needs work",repDl:"Download",repPdf:"Make a PDF",repPdfNo:"Printing is blocked here.",repSaved:"Saved ✓",repMaking:"Making a PDF…",repNo:"Files cannot be saved from here.",repBack:"Back",repNothing:"Nothing yet",stepw:"One at a time",nextw:"Show the next one",gMatch:"Match",gMatchSub:"Match all the pairs. When the board is clear a whole new one is dealt. Keep a run going and the points grow.",gClockOn:"With a clock",gChain:"chain",gGoal:"goal",gMoves:"turns",gFinished:"Finished!",gPairs:"pairs",gmUpto:"All up to here",gmPick:"Chosen levels",gmHard:"Only the hard ones",gwNew:"More from the latest levels",fsLbl:"Fullscreen",weakTitle:"What still needs work",loadFail:"Could not load the learners. Try again - do not type a name first, it would create a new learner.",retry:"Try again",weakHint:"Correct answers out of all tries.",inprog:"in progress",notyet:"not started",pipHint:"Each dot is one right answer in a row. A mistake empties the dots and he starts again. Four dots and he knows it.",weakNone:"Nothing yet - no mistakes and nothing parked.",revOn:"Only what is shaky",revOff:"Back to the levels",selfNote:"Flashcards are for review only — they do not count toward mastery. A word counts once he gets it right in the quiz or in a game.",selfAgain:"Look again",tpWords:"Words",tpShoresh:"Shoresh",tpVerb:"Person & Tense",tpAffix:"Prefixes & suffixes",tpBin:"Binyanim",guest:"Just looking",homeLesson:"My words",homeLessonS:"Words from your level",homeReview:"Go over what is shaky",homeReviewS:"What you got wrong, and what you parked",homeRoot:"My shoroshim",homeRootS:"Find the shoresh",homePlay:"Play",homePlayS:"Catch, clock, match, build",homeAll:"Everything",homeBack:"Back to home",gReady:"Ready?",gGo:"Start",lsStart:"Start",delL:"Remove",delAsk:"Remove {n}? Everything he has earned goes with him, and it cannot be undone.",delYes:"Yes, remove",delNo:"No",renL:"Rename",renAsk:"A new name:",renSave:"Save",fGreat:"Excellent!",fGood:"Nicely done!",fKeep:"Keep going!",lsLeft:"questions",lsQuit:"Leave the lesson",gBuild:"Build the word",gBuildSub:"You are shown the meaning. Take the right prefix and ending and build the word with them.",gSort:"Where does it go?",gSortT:"Every word has its own place.",gSortSub:"The chart itself is the game. Tap the right box and fill in the whole chart. הֹוֶה is one wide row, because in הֹוֶה the word does not change for who.",sAsk:"Where does this word go?",sCells:"boxes",sDrag:"Tap the box, or drag the word onto it.",sThin:"There are not enough words here for this game yet. Learn a bit more and come back.",sThinP:"There are not enough pesukim here for this game yet. Learn a bit more and come back.",gFamily:"Families",gFamilySub:"One shoresh and a board of words. Tap every word that comes from that shoresh.",bMake:"Make the word:",bPre:"Prefixes",bSuf:"Endings",bWords:"words",bClear:"Clear",fWhich:"Which words come from this shoresh?",fFams:"families",fLeft:"left",fPerfect:"Clean sweep! +3",gPasuk:"Build the pasuk",gPasukT:"A whole pasuk, with its teitch.",gPasukSub:"Three games in one, on whole pesukim: put the words in order, find the missing word, and pick the teitch of the whole pasuk.",pOrder:"Put the words in the right order",pMissing:"Which word is missing?",pMean:"Which teitch is the right one?",pBuildQ:"Which form of the word belongs here?",pTap:"Tap the words one after another",pPieces:"pesukim",pClear:"Clear",gLock:"Locked",gLockHow:"It opens once you know {w} words, {r} shoroshim and {a} prefixes and suffixes.",gLockNow:"So far: {w} words · {r} shoroshim · {a} prefixes and suffixes",gUnlocked:"A new game has opened!",settings:"Settings",sLang:"Language",sSnd:"Sound",sOn:"On",sOff:"Off",sFs:"Fullscreen",sTalmid:"Learner",sClose:"Close",sDone:"Done",
+  gLvlAll:"All the words",gLvlPick:"Which words?",gTopicPick:"Drill what?",place:"Where is he holding?",placeSub:"A short check across all five - words, shoresh, prefixes and suffixes, person and tense, and binyanim. It does not count; it only says where to begin.",placeGo:"Start",placeRes:"Start at level",secWords:"Words",secShoresh:"Shoresh",secVerb:"Person & tense",secBin:"Binyanim",plReady:"ready",plSoon:"not yet",plPart:"halfway",placeUse:"Start here",plStart:"Here is where you start",placeAgain:"Try again",placeMore:"A few more, just to be sure",report:"Report",repFor:"for",repKnows:"Knows",repNeeds:"Needs work",repDl:"Download",repPdf:"Make a PDF",repPdfNo:"Printing is blocked here.",repSaved:"Saved ✓",repMaking:"Making a PDF…",repNo:"Files cannot be saved from here.",repBack:"Back",repNothing:"Nothing yet",stepw:"One at a time",nextw:"Show the next one",gMatch:"Match",gMatchSub:"Match all the pairs. When the board is clear a whole new one is dealt. Keep a run going and the points grow.",gClockOn:"With a clock",gChain:"chain",gGoal:"goal",gMoves:"turns",gFinished:"Finished!",gPairs:"pairs",gmUpto:"All up to here",gmPick:"Chosen levels",gmHard:"Only the hard ones",gwNew:"More from the latest levels",fsLbl:"Fullscreen",weakTitle:"What still needs work",loadFail:"Could not load the learners. Try again - do not type a name first, it would create a new learner.",retry:"Try again",weakHint:"Correct answers out of all tries.",inprog:"in progress",notyet:"not started",pipHint:"Each dot is one right answer in a row. A mistake empties the dots and he starts again. Four dots and he knows it.",weakNone:"Nothing yet - no mistakes and nothing parked.",revOn:"Only what is shaky",revOff:"Back to the levels",selfNote:"Flashcards are for review only — they do not count toward mastery. A word counts once he gets it right in the quiz or in a game.",selfAgain:"Look again",tpWords:"Words",tpShoresh:"Shoresh",tpVerb:"Person & Tense",tpAffix:"Prefixes & suffixes",tpBin:"Binyanim",guest:"Just looking",homeLesson:"My words",homeLessonS:"Words from your level",homeReview:"Go over what is shaky",homeReviewS:"What you got wrong, and what you parked",homeRoot:"My shoroshim",homeRootS:"Find the shoresh",homePlay:"Play",homePlayS:"Catch, clock, match, build",homeAll:"Everything",homeBack:"Back to home",gReady:"Ready?",gGo:"Start",lsStart:"Start",delL:"Remove",delAsk:"Remove {n}? Everything he has earned goes with him, and it cannot be undone.",delYes:"Yes, remove",delNo:"No",renL:"Rename",renAsk:"A new name:",renSave:"Save",fGreat:"Excellent!",fGood:"Nicely done!",fKeep:"Keep going!",lsLeft:"questions",lsQuit:"Leave the lesson",gBuild:"Build the word",gBuildSub:"You are shown the meaning. Take the right prefix and ending and build the word with them.",gSort:"Where does it go?",gSortT:"Every word has its own place.",gSortSub:"The chart itself is the game. Tap the right box and fill in the whole chart. הֹוֶה is one wide row, because in הֹוֶה the word does not change for who.",sAsk:"Where does this word go?",sCells:"boxes",sBlotHint:"Three blots and the game is over.",sLost:"Three blots. Try again.",sRootLbl:"Collect the shoresh",sRootWin:"A whole shoresh! One blot wiped off.",sRootPts:"A whole shoresh! +3",sDrag:"Tap the box, or drag the word onto it.",sThin:"There are not enough words here for this game yet. Learn a bit more and come back.",sThinP:"There are not enough pesukim here for this game yet. Learn a bit more and come back.",gFamily:"Families",gFamilySub:"One shoresh and a board of words. Tap every word that comes from that shoresh.",bMake:"Make the word:",bPre:"Prefixes",bSuf:"Endings",bPieces:"The pieces",bCheck:"Check",bKeysHint:"Three keys. A mistake costs one.",bLost:"No keys left. Try again.",bBonusOn:"Bonus! The next word is worth triple.",bBonusKey:"Bonus! One key back.",bBonusPts:"Bonus! +3",bWords:"words",bClear:"Clear",fWhich:"Which words come from this shoresh?",fFams:"families",fLeft:"left",fPerfect:"Clean sweep! +3",gPasuk:"Build the pasuk",gPasukT:"A whole pasuk, with its teitch.",gPasukSub:"Three games in one, on whole pesukim: put the words in order, find the missing word, and pick the teitch of the whole pasuk.",pOrder:"Put the words in the right order",pMissing:"Which word is missing?",pMean:"Which teitch is the right one?",pBuildQ:"Which form of the word belongs here?",pTap:"Tap the words one after another",pPieces:"pesukim",pClear:"Clear",gLock:"Locked",gLockHow:"It opens once you know {w} words, {r} shoroshim and {a} prefixes and suffixes.",gLockNow:"So far: {w} words · {r} shoroshim · {a} prefixes and suffixes",gUnlocked:"A new game has opened!",settings:"Settings",sLang:"Language",sSnd:"Sound",sOn:"On",sOff:"Off",sFs:"Fullscreen",sTalmid:"Learner",sClose:"Close",sDone:"Done",
 
   sub:"",
   legend:["Root letter","שימוש letter","Added letter"],
@@ -3594,7 +3727,7 @@ const T={
   knew:"I knew it",didnt:"Not yet",qTeitch:"What does the word mean?",
   secWords:"Words",wordhint:"The words that come up most often in Chumash.",
   diff:"How hard",withred:"With the red letters",without:"Without them",hRed:"Red letters",hTime:"Time",hFaces:"Faces",hintHelp:"Take one away at a time and it gets harder.",
-  bdrillF:"Which word is in this binyan?",qMeanF:"Which word means:",bdrill2:"Which binyan?",bmeanmode:"What does it mean?",bboth:"Practice",qMean:"What does this word mean?",
+  bdrillF:"Which word is in this binyan?",bpair:"Which word means this?",bpairsh:"Both come from one shoresh",qMeanF:"Which word means:",bdrill2:"Which binyan?",bmeanmode:"What does it mean?",bboth:"Practice",qMean:"What does this word mean?",
   shoresh:"Shoresh",oneroot:"One shoresh — different meanings",
   oneroothint:"The same three letters. Only the nekudos change — and that changes who is doing it, and to whom.",
   whybinyan:"The binyan tells you who is doing the action and to whom. The shoresh stays the same; what changes is the nekudos, and sometimes an added letter too - a ה for הִפְעִיל, a נ for נִפְעַל, הת for הִתְפַּעֵל.",
@@ -3731,10 +3864,27 @@ const store={db:null,mode:"local",
    if(GONE[r.id])return;            /* never write back a talmid who was removed */
    r.updated=new Date().toISOString();
    lsPut(r);                                  /* always keep a local copy too */
+   /* THE WHITELIST IS THE RECORD. Anything not named here is thrown away the
+      moment he closes the program, and nothing warns you - lsPut above keeps
+      the WHOLE record locally, so on a copy with no database everything looks
+      as though it persists. Three things were missing, and each of them is a
+      rule this program states plainly:
+        md  - his medals. "A medal once won stays won" was true for one
+              sitting only; every load rebuilt the wall from his counts, so
+              a skill that slipped took its medal with it.
+        hw  - the high-water marks. "A bar never walks backwards" likewise.
+        fp  - דער פסוק's own record of what he has graded, which is what the
+              פסוקים medals count. Both ladders went back to zero every time
+              he opened the program.
+      Found from his live record: he asked how he had earned בקי אין דקדוק,
+      and his saved document had no md, no hw and no fp at all after weeks
+      of work. If you add state to a learner, add it here in the same turn. */
    if(this.db){try{await this.db.doc("progress/"+r.id)
      .set({name:r.name,skills:r.skills,pts:r.pts,streak:r.streak||0,
-           bestStreak:r.bestStreak||0,best:r.best||{},updated:r.updated,
-           pin:r.pin||"",tlv:r.tlv||{}});}catch(e){}}},
+           bestStreak:r.bestStreak||0,best:r.best||{},
+           md:r.md||{},hw:r.hw||{},fp:r.fp||{},
+           pin:r.pin||"",tlv:r.tlv||{},
+           updated:r.updated});}catch(e){}}},
  /* MY COPY: the teacher's own PIN, kept where every device reads it */
  async getT(){
    if(this.db){try{const d=await this.db.doc("class/settings").get();
@@ -3996,7 +4146,16 @@ function buildTabs(){
     b.appendChild(el("span","tl",t));
     b.title=t;b.setAttribute("aria-label",t);
     b.setAttribute("aria-selected",(!atHome&&i===view)?"true":"false");
-    b.onclick=()=>{if(view!==i&&typeof gStop==="function"){gStop();gSel=null;}
+    /* A tab tap leaves whatever is running - INCLUDING a tap on the tab you
+       are already on, which is how you leave a game that lives on that tab.
+       The old test was `view!==i`, so tapping שפּילן while playing skipped
+       gStop and the game kept running behind the screen: כאַפּ went on
+       dropping tiles, losing lives, and calling missed() -> mark(...,false).
+       Measured on the version he crashed on: twelve seconds away marked
+       w_ki, w_al and w_poh WRONG for words he never saw. It also left the
+       loop alive to meet the next game's state, which is the crash itself. */
+    b.onclick=()=>{if(G&&typeof gStop==="function"){gStop();gSel=null;}
+      else if(view!==i){gSel=null;}
       subView=null;view=i;atHome=false;fromHome=false;render();};tabsEl.appendChild(b);});
   $("#subtitle").textContent=tr().sub;
   const d=tr().dir;
@@ -4627,6 +4786,25 @@ function canonHe(t){
       return [(MRANK[c]!==undefined?MRANK[c]:(c>=0x05B0&&c<=0x05BB)||c===0x05C7?2:4),ch];
     }).sort((a,b)=>a[0]-b[0]).map(z=>z[1]).join("")).join("");
 }
+
+
+/* THE CHART PRINTS a.ex RAW. afxWords has deduped canonically since the
+   תֹּאכַל round - but that guards the DRILL, and affixLearn walks a.ex itself,
+   so a duplicate written by hand reaches the card and nothing catches it. He
+   found two כָּמֹהוּ on the הוּ card, 2026-12-15, and the same fault sat on
+   sy_yud and sr_kaf. All three were invisible because each pair differs in the
+   ORDER of its marks: two different strings, one word on screen, and a raw
+   compare calls them fine. canonHe is the file's one normaliser - never
+   compare pointed Hebrew raw.
+
+   IT HAS TO LIVE HERE, NOT BESIDE AFFIX. AFFIX is built in the first script
+   block and canonHe is declared in this one, so the same loop placed next to
+   the table throws "canonHe is not defined" and takes the whole block with
+   it - node --check passes it happily, because the syntax is perfect. It cost
+   one walk to find and would have shipped a blank program. */
+AFFIX.forEach(a=>{if(!a.ex)return;const seen={},keep=[];
+  a.ex.forEach(x=>{const k=canonHe(x);if(seen[k])return;seen[k]=1;keep.push(x);});
+  a.ex=keep;});
 function vnorm(t){
   t=canonHe(t);
   return t.replace(/[\u0591-\u05AE\u05BD\u05BF\u05BE\u05C0\u05C3\u05C6\u05BC]/g,"")
@@ -4709,12 +4887,31 @@ function vFind(w){
    boy had no way to see that the orange ב is the "אין" he is reading. Where a
    word opens with a שימוש letter or ends in a כנוי הגוף, the piece of the
    teitch that says it is coloured to match. */
+/* Two rows can share a base letter and differ only by the dot: וֹ is "his" and
+   וּ is the plural ending. baseLetter() throws the dot away, so a mark-blind
+   match hands EVERY final vov to whichever row sits first in the chart - which
+   would have told a boy that the vov of וַיֹּאמְרוּ means "his". The exact match
+   is tried first; the loose pass below is the old behaviour, unchanged, so a
+   letter the chart writes bare (י, ם) still matches whatever marks it wears. */
 function affixByLetter(letter,group){
   const b=baseLetter(letter);
+  const want=fpUnits(String(letter))[0];
+  const inGroup=a=>group==="pre"?(a.g==="pre"):(a.g==="sy"||a.g==="sr");
+  const oneLetter=a=>affixForms(a).some(f=>f.length===1&&f[0]===b);
+  const sameMarks=(x,y)=>{
+    const kx=Object.keys(x),ky=Object.keys(y);
+    return kx.length===ky.length&&kx.every(k=>y[k]);
+  };
   for(let i=0;i<AFFIX.length;i++){
     const a=AFFIX[i];
-    if(group==="pre"?(a.g!=="pre"):(a.g!=="sy"&&a.g!=="sr"))continue;
-    if(affixForms(a).some(f=>f.length===1&&f[0]===b))return a;
+    if(!inGroup(a)||!oneLetter(a))continue;
+    const t=fpUnits(String(a.t||"").split(" / ")[0]);
+    if(t.length===1&&want&&sameMarks(t[0].m,want.m))return a;
+  }
+  for(let i=0;i<AFFIX.length;i++){
+    const a=AFFIX[i];
+    if(!inGroup(a))continue;
+    if(oneLetter(a))return a;
   }
   return null;
 }
@@ -5647,6 +5844,11 @@ function chumashTest(){
    away the next question. */
 const FP_BOOKS=["ויקרא","במדבר"];
 let fpPool=null, fpAt=0, fpOpen=-1, fpSkipped={};
+/* which language the pool was built for. The pool is shaped by the Yiddish
+   booklet, and the English key TGEN is keyed off the Yiddish LINE, so a posuk
+   the Yiddish booklet answers completely can still have English holes in it.
+   It therefore has to be filtered per language and rebuilt when he switches. */
+let fpPoolL=null;
 let fpSel={}, fpMode="teitch", fpTyped="", fpResult=null;
 
 /* --- the matcher: award only, never punish ---
@@ -5836,8 +6038,14 @@ function fpMatchAll(typed,booklet){
    what they gain is a neighbouring word's teitch leaking in.
    So when the local check misses, the page asks Claude. Local first because it
    is instant and works with no connection; Claude only on a miss, and only
-   where there is a booklet teitch to judge against. If Claude cannot be
-   reached the local answer stands, so nothing here can ever block a boy. */
+   where there is a booklet teitch to judge against.
+   If Claude cannot be reached, the local answer does NOT stand as a verdict.
+   That is the correction of 2026-12-14. A local miss means only that he did
+   not write the booklet's words - it is not evidence that he is wrong, and he
+   showed six screenshots of right answers marked wrong to prove it: די דאזיקע
+   for הָאֵלֶּה, צו יהודה for לִיהוּדָה, זין for בְּנֵי. So with nobody to judge,
+   the honest third answer is given and the booklet is shown. Nothing here can
+   block a boy, and nothing here calls him wrong on its own authority. */
 let FPSAMPLE=null, FPSAMPLE_OFF=false, FPASKSEQ=0, FPSAMPLE_P=null;
 (function(){
   try{
@@ -5920,12 +6128,36 @@ async function fpAskClaude(posuk,word,booklet,mine,piece,alt,candidate){
   "about a name and wrote what the verb means, that is not right.\n"):"")+
 ((!alt||(!alt.y&&!alt.e))?("His melamed's booklet teitches it: "+booklet+"\n"):"")+
 "The boy wrote: "+mine+"\n\n"+
-"The boy may write in Yiddish or in English. Is what he wrote an acceptable teitch of that "+
-"in that posuk? Different wording that carries the same meaning is acceptable. A "+
-"different meaning is not. Spelling mistakes and missing nekudos are acceptable. If he "+
-"wrote a teitch of a different word in the posuk, that is not acceptable. Where the "+
-"booklet leaves a loshon kodesh word standing (shevet, Ohel, Moed, tahor, korban), the "+
-"plain English of that word is acceptable too, and so is the loshon kodesh word.\n\n"+
+/* His ruling, 2026-12-14, after six screenshots of right answers marked wrong:
+   "the whole idea is that first a boy tries to translate each word on its own.
+   it doesn't have to match my translation exactly, it's just to see if he can
+   recognize the words correctly... if the boy correctly recognizes a word, you
+   mark it right. it doesn't have to fit my teitch book exactly." The old
+   wording asked whether what he wrote was an acceptable TEITCH, which reads as
+   a test against the booklet, and די דאזיקע for הָאֵלֶּה, צו יהודה for
+   לִיהוּדָה and זין for בְּנֵי were all turned down by it. The points for
+   putting the whole posuk together coherently are a separate, later step - so
+   nothing is lost by being generous here, and a boy who is told he is wrong
+   when he is right stops trusting the program inside a day. */
+"WHAT THIS STEP IS FOR. He is going through the posuk one word at a time, and "+
+"the only question here is whether he RECOGNISES this word. He is not being "+
+"asked to reproduce the booklet and he earns nothing here for matching its "+
+"wording - the credit for putting the whole posuk together in coherent "+
+"language comes later and is scored separately. So judge what he wrote "+
+"against what the WORD means in this posuk. The booklet line is there to tell "+
+"you what the word means in this place; it is not an answer he has to copy.\n\n"+
+"Say YES if what he wrote shows he knows what the word means. His own plainer "+
+"words, a looser wording, a shorter answer that still names the thing, the "+
+"word with or without its \u05d3\u05d9 or \u05d0\u05b7 in front, Yiddish or English, spelling "+
+"mistakes, missing nekudos - all yes. If the booklet line says more than this "+
+"one word does, he only has to give this word's share of it.\n\n"+
+"Say NO only if he has not recognised the word: a different meaning, the "+
+"meaning of a DIFFERENT word in the posuk, or something that does not answer "+
+"at all.\n\n"+
+"Where the booklet leaves a loshon kodesh word standing as it is said in "+
+"cheder (shevet, Ohel, Moed, tahor, korban), or leaves the word untranslated "+
+"altogether, accept the plain meaning of the word and accept the loshon "+
+"kodesh word.\n\n"+
 "Answer with one word only: yes or no.");
   try{
     const r=await FPSAMPLE(q,{modelTier:"quick"});
@@ -6055,9 +6287,31 @@ function fpLastUnit(txt){
   }
   return cur;
 }
+/* THE PLURAL VOV, added 2026-12-14 at his word: "now that we are adding it, it
+   should be in the passuk section colored". Measured exactly the way the tof
+   above was, and this one was NOT a clean sweep, so the exceptions are named
+   instead of assumed. Of every word in the chumash whose last letter is a vov
+   carrying the dot inside, with neither a ה nor a נ before it - 633 distinct
+   words, 1326 occurrences - every one is a plural ending but two:
+     וַיִּשְׁתַּחוּ   he bowed. Singular, and the vov belongs to the word. 6 times.
+     בָּאָחוּ       a noun, in the marsh grass (41:2, 41:18). 2 times.
+   Both are listed below. The ה and נ cases are left alone on purpose: נוּ and
+   הוּ are endings of their own on the chart, and תֹהוּ (1:2) ends in a vov that
+   is simply part of the word - his point exactly, that the shuruk there is no
+   suffix. The plural forms of that same verb carry TWO vovs (וַיִּשְׁתַּחֲוּוּ) and
+   are correctly caught. */
+const FP_END_NOT={"וישתחו":1,"באחו":1};
 function fpPersonEnd(txt){
   const u=fpLastUnit(txt);
-  return !!(u&&u.b==="\u05EA"&&u.m["\u05B8"]);
+  if(!u)return false;
+  if(u.b==="\u05EA"&&u.m["\u05B8"])return true;
+  if(u.b==="\u05D5"&&u.m["\u05BC"]){
+    const L=String(txt).replace(/[\u0591-\u05C7]/g,"");
+    if(L.length<3||FP_END_NOT[L])return false;
+    const prev=L.charAt(L.length-2);
+    return prev!=="\u05D4"&&prev!=="\u05E0";
+  }
+  return false;
 }
 /* EVERY AFFIX THE DRILLS SECTION TEACHES MUST BE CLICKABLE HERE. His rule,
    2026-12-10: "all the affixes that are drilled in the affixes section, need
@@ -6087,7 +6341,21 @@ function fpRunIsForm(info,s,e,form){
     const got=fpUnits(info.L[s+i])[0];
     if(!got)return false;
     if(baseLetter(want[i].b)!==baseLetter(got.b))return false;
-    for(const k in want[i].m)if(!got.m[k])return false;
+    /* i43, his finding, twice: he taps the תם of a word and is told it cannot
+       be checked. The chart writes the ending with a dagesh - תֶּם - and this
+       loop demands every mark the chart carries. A dagesh is not what makes an
+       ending that ending: it comes and goes with what stands before it, so
+       וְהִבְדַּלְתֶּם has one and וַעֲלִיתֶם has none, and the second matched no
+       row at all. The vowels still have to match, which is what keeps תָּ and
+       תְּ apart. Only the dagesh is forgiven. */
+    /* ...but NOT on a ה or a ו. The dot in a final ה is a mappiq and it is the
+       whole difference between הּ meaning "her" and the silent ה of מֹשֶׁה and
+       יְהוּדָה; the dot in a ו is a shuruk. Forgiving it everywhere took the
+       ה-ending from 13 tail runs to 222 and would have told a boy that the ה
+       of מֹשֶׁה means "her" - the other half of the rule, a wrong answer marked
+       right. Measured, not reasoned: the count is what showed it. */
+    const hard=(want[i].b!=="\u05D4"&&want[i].b!=="\u05D5");
+    for(const k in want[i].m){if(hard&&k==="\u05BC")continue;if(!got.m[k])return false;}
   }
   return true;
 }
@@ -6292,7 +6560,9 @@ function fpWordState(R,key,i){const h=R&&R.h[key];return (h&&h[i])||null;}
    size, shuffled inside each, and handed out 1-2-3-4-1-2-3-4: he meets a short
    one, a longer one and a long one in turn instead of climbing a ramp. */
 function fpBuildPool(){
-  if(fpPool||!CH||!(TG||TGfail))return;
+  if(fpPool&&fpPoolL===lang)return;
+  if(!CH||!(TG||TGfail))return;
+  fpPool=null; fpAt=0; fpOpen=-1;
   const out=[];
   CH.forEach((pk,pi)=>{
     if(FP_BOOKS.indexOf(pk.b)<0)return;
@@ -6320,6 +6590,25 @@ function fpBuildPool(){
       }
       let c=0;for(const z in cov)c++;
       if(c!==ws.length)return;
+      /* HIS CALL, 2026-12-14: the English side serves only the pesukim it can
+         answer completely. Everything above this line tests the YIDDISH
+         booklet, which is the master; the English key TGEN is keyed off the
+         Yiddish line and does not have every one of them. So a posuk could be
+         complete in Yiddish and full of holes in English, and that is exactly
+         what he met - he tapped צַו in 27:20, wrote "command", which is
+         right, and was told "I can't check this one", because with no key the
+         program never asked anybody at all.
+         Measured: 524 of 1775 English units had no line, across 59 of the 161
+         pesukim. Dropping those 59 leaves 102 and makes the English side
+         answerable all the way through. Yiddish is untouched and keeps all
+         161 - it has no blank lines anywhere. */
+      if(lang!=="yi"&&gs){
+        for(let q=0;q<gs.length;q++){
+          const g=gs[q]; if(!g)continue;
+          const y=String(g[2]||""); if(!fpBare(y).trim())continue;
+          if(!fpBare(String((TGEN&&TGEN[y])||"")).trim())return;
+        }
+      }
       /* the booklet sometimes cuts one Yiddish word across two groups
          (un na / khdem). Neither half can be answered, so drop the posuk. */
       if(gs)for(let q=0;q+1<gs.length;q++){
@@ -6338,6 +6627,7 @@ function fpBuildPool(){
   out.forEach((p,i)=>{p.lv=Math.min(4,Math.floor(i/quarter)+1);});
   shuffle(out);
   fpPool=out;
+  fpPoolL=lang;   /* so a switch of language rebuilds it, not reuses it */
 }
 /* the joins the booklet makes mid-word, by the two halves it leaves behind */
 const FPCUT={};
@@ -6981,8 +7271,17 @@ function fpSubmit(p,key,gs,run,saveAt){
     const awardWord=(good,byClaude,ran)=>{
       if(good){ mark([],true,false,false); if(rec&&!rec.guest)rec.pts+=10; }
       /* no key, or a key for more words than he was asked about, and nobody
-         could settle it -> the honest third answer, not wrong */
-      const kept=!good&&(!checkable||partial)&&!byClaude;
+         could settle it -> the honest third answer, not wrong.
+         His finding, 2026-12-14, with screenshots of right answers marked
+         wrong. The third parameter is `ran` - did the second opinion actually
+         come back with a verdict - and this line ignored it, while the piece
+         path beside it uses it. So whenever a booklet key EXISTED and covered
+         exactly his word, a boy whose answer nobody could judge was written
+         down as wrong: the local matcher had already failed, the second
+         opinion had not run, and nothing in the program had formed an opinion
+         at all. A key existing is not the same as the answer being checked.
+         Now: wrong only when somebody actually judged it. */
+      const kept=!good&&!byClaude&&(!checkable||partial||!ran);
       saveAt(gs,o=>{o.t=typed;o.m=good?1:0;if(theirs)o.b=theirs;if(byClaude)o.c=1;
                if(kept)o.keep=1; else if(good)o.wrong=0; else o.wrong=1;});
       fpResult={kind:"word",ok:good,byClaude:byClaude,mine:typed,theirs:theirs,kept:kept};
@@ -7014,7 +7313,17 @@ function fpSecondOpinion(p,i,key,typed,theirs,done,piece,alt,candidate){
     if(!ready){done(false,false,false);return null;}
     return fpAskClaude(posuk,word,theirs,typed,piece,alt,candidate).then(v=>{
       if(seq!==FPASKSEQ||fpOpen!==atWord||fpKeyOf(fpPool[fpAt])!==atKey)return;
-      done(v===true,true,true);
+      /* fpAskClaude answers true, false, OR NULL - null when sampling is not
+         granted, when there is no key to judge against, when the reply is not
+         a yes or a no, or when the call throws. v===true turned every one of
+         those nulls into FALSE, and it passed byClaude=true with it, which
+         switches off the "kept" path - so a boy whose answer nobody could
+         check was shown a red X and told he was wrong. That is the rule this
+         program exists to keep, broken in one expression.
+         Three outcomes, not two: yes, no, and I cannot check this one. */
+      if(v===true){done(true,true,true);return;}
+      if(v===false){done(false,true,true);return;}
+      done(false,false,false);
     });
   }).catch(()=>{
     if(seq!==FPASKSEQ||fpOpen!==atWord)return;
@@ -7053,7 +7362,7 @@ function fpKeyboard(inp){
   });
   const sp=el("button","wide",heb?"ספּעיס":"space");sp.type="button";
   sp.onclick=()=>{inp.value+=" ";fpTyped=inp.value;};g.appendChild(sp);
-  const bs=el("button","wide",heb?"בעקספּעיס":"backspace");bs.type="button";
+  const bs=el("button","wide",heb?"באַקספּעיס":"backspace");bs.type="button";
   bs.onclick=()=>{inp.value=inp.value.slice(0,-1);fpTyped=inp.value;};g.appendChild(bs);
   return g;
 }
@@ -7565,6 +7874,37 @@ function buildQueue(){
       if(w.sh||SK[k])keys.push(k);});});
   const pairs=[];
   keys.forEach(k=>stepsFor(k).forEach(st=>pairs.push([k,st])));
+  /* THE שימוש LANE - "take the שימוש letters off: is a shoresh left?"
+     It is a two-button question and it used to be handed only to words that
+     have NO shoresh, so the answer was no every single time. Measured before
+     this: always say no, right 100% of the time. A question a boy can answer
+     without knowing the answer is a broken question.
+     It is built here rather than in stepsFor because only here can the two
+     answers be kept even, and it does three things at once:
+       - asks it of words that DO have a shoresh too, so there is a yes;
+       - takes an EQUAL number of each, so no is not even the commoner one;
+       - takes a few a sitting, sampled fresh each time, because a word with
+         no shoresh belongs to no level - all 114 of them arrive at every
+         level at once otherwise, which is what made the queue 179 long and
+         the question 96.7% no.
+     It also makes two skills earnable that were not. Measured over all
+     fourteen levels, one at a time and all at once: s_mem could be asked
+     about 0 of its 7 words and s_kaf 0 of its 1, because take() above wants
+     a root in the live set and these words have none. skillTags is credited
+     nowhere else in the program, so neither skill could be earned by anybody
+     - and בקי אין שימושים counts s_mem among its nine. */
+  (function(){
+    const unm=k=>SK[k]&&SK[k].some(id=>!(rec&&rec.skills[id]&&rec.skills[id].m));
+    const yes=[],no=[],hseen={};
+    const put=k=>{const w=W[k];if(!w||w.nd||hseen[k]||!unm(k))return;
+      hseen[k]=1;(w.sh?yes:no).push(k);};
+    P.forEach(p=>p.w.forEach(pr=>put(pr[0])));
+    VWORDS.forEach(w=>{if(w.dk)put(w.dk);});
+    SWKEYS.forEach(put);
+    const n=Math.min(yes.length,no.length,6);
+    shuffle(yes).slice(0,n).concat(shuffle(no).slice(0,n))
+      .forEach(k=>pairs.push([k,"hasroot"]));
+  })();
   /* Knowing which letters are the shoresh is not knowing the shoresh. Once per
      root in the live set he is asked what it means, and every other one the
      other way round - a meaning, and which shoresh says it. */
@@ -7642,14 +7982,19 @@ function stepsFor(k){
        השימוש. בקי אין שימושים asks for all eleven, so the medal could not be
        won at all. Those words come back on the question that actually suits
        them: take the שימוש letters off and say whether a shoresh is left. */
-    /* only while there is still something to learn from it, so the drill does
-       not fill up for ever with words he has finished with */
-    if(SK[k]&&SK[k].some(id=>!(rec&&rec.skills[id]&&rec.skills[id].m)))s.push("hasroot");
+    /* The hasroot question is built as its own lane in buildQueue now, not
+       here: a step chooser is handed one word at a time and so can never keep
+       the two answers even, which is exactly how it came to have only one. */
     return s;
   }
   s.push("root");
   if(!rootIsPlain(w))s.push("shoresh");
-  if(advOn&&w.k==="verb"&&w.b)s.push("binyan");
+  /* HIS CALL, 2026-12-14: "we should not have binyonim questions in the
+     shoresh section". The שורש drill asks for the root and the shoresh; the
+     binyan has a section of its own and is taught there. The switch that used
+     to turn this on has gone from Settings with it - a setting that does
+     nothing is worse than no setting. Binyan skills are untouched and still
+     trained, and every binyan medal is still winnable, through בנינים. */
   return s;
 }
 /* one level per binyan, and four for the אותיות: a boy drills the one he was
@@ -7844,7 +8189,31 @@ const AFXEX={};
 /* "זיי / זייער" is two teitchen, not one string: split a teitch into the
    meanings it offers, so two rows that share a meaning can be told apart. */
 function sayParts(t){return String(t||"").split("/").map(x=>x.trim()).filter(Boolean);}
-const AFX_AMBIG={sy_yud:1,sr_mem:1,sr_tav:1};
+/* The same list of meanings, with the bracketed grammar term and the nekudos
+   taken off, for deciding whether two OPTIONS say the same thing. The brackets
+   were added at seq 272 so the CHART can tell איר (her) from איר (רַבִּים)
+   (you, plural), and they do that job well - but they also made two rows that
+   mean the same thing compare as different STRINGS, so the no-two-right-answers
+   guard stopped seeing them. sr_vav arrived at seq 332 glossed זיי / איר, which
+   is exactly sr_tav's איר (רַבִּים); in English it collides with sr_kaf and
+   sr_tav both. Measured over every pair of rows: 2 such pairs in Yiddish and 6
+   in English slipped the old guard. The chart keeps its brackets; only the foil
+   test ignores them. Smallest foil pool under this stricter test is 15 of 20,
+   so nothing is starved. */
+function sayKeys(t){return sayParts(t).map(x=>String(x)
+  .replace(/\([^)]*\)/g,"").replace(/[\u0591-\u05C7]/g,"")
+  .replace(/\s+/g," ").trim()).filter(Boolean);}
+/* sr_vav joined them on 2026-12-15, on his finding. The bank scan matched any
+   final vov carrying the dot inside - and the dot is there in נוּ and in הוּ
+   too, where the vov is the tail of a LONGER suffix and not the plural ending
+   at all. It served him וָבֹהוּ, asking which part means "they / you (plural)"
+   on a word whose הוּ is the second half of בֹהוּ. It also served לָנוּ, מִמֶּנּוּ,
+   בְּצַלְמֵנוּ, כִּדְמוּתֵנוּ, כָּמֹהוּ and לְמִינֵהוּ - seven wrong words in fifty-two.
+   This is the ambiguity Text named when they left וְנָתְנוּ unmarked: nothing in
+   the letters separates the נ of a root from the נ of "us" without the shoresh.
+   The bank scan was making that guess. AFX_AMBIG stops it, exactly as it does
+   for תֶּם / תֶּן, and the row draws from its hand-checked list alone. */
+const AFX_AMBIG={sy_yud:1,sr_mem:1,sr_tav:1,sr_vav:1};
 /* His call, 2026-12-11: words whose ending has the right SHAPE and is not the
    ending at all, so they must never be offered under that row. וָבֹהוּ is the
    twin of תֹהוּ, which the role test below already refuses: both are marked
@@ -7852,8 +8221,26 @@ const AFX_AMBIG={sy_yud:1,sr_mem:1,sr_tav:1};
    because the data knows nothing about the whole word, but וָבֹהוּ carries a
    vav the data DOES know, so it passes the knows-something test and reaches a
    boy as a word whose הו means "him". It does not - it is the second half of
-   בֹהוּ. Listed here by bare letters, because the nekudos are not the point. */
-const AFX_NOT={sy_hu:["\u05d5\u05d1\u05d4\u05d5"]};
+   בֹהוּ. Listed here by bare letters, because the nekudos are not the point.
+   2026-12-15, his call: BOTH WORDS ARE OUT OF THE BANK ALTOGETHER - "they
+   are causing so much confusion". He is right, and it is the better fix:
+   this list guards one row at a time, so the moment sr_vav was added the
+   same word reached a boy again under a new row. The entry below is now
+   belt-and-braces and guards nothing; it stays so that a word put back by
+   hand is still refused. */
+/* Words that wear an affix's shape without being one. The match is on
+   bare consonants, so nekudos order cannot bite.
+   HIS CALL 2026-12-15 - all three sit on the "his" row, and all three
+   came in through the SCAN rather than the hand-checked ex list. sy_vav
+   is 8 hand-written words plus 10 the scan found; sr_vav is all 42
+   hand-written, which is why none of this landed on the plural side.
+     \u05d5\u05d7\u05d9\u05ea\u05d5 (vechayso) - NOT "his". That vov is the old construct
+        ending, so a boy who refuses to call it "his" is RIGHT and the
+        program was the one holding the wrong answer.
+     \u05d0\u05ea\u05d5 (oisoi) and \u05d3\u05d1\u05e8\u05d5 (dabroi) - his call as well.
+   Everything that reads afxWords was serving these as examples of the
+   possessive vov: the drill, the chart and the games alike. */
+const AFX_NOT={sy_hu:["\u05d5\u05d1\u05d4\u05d5"],sy_vav:["\u05d5\u05d7\u05d9\u05ea\u05d5","\u05d0\u05ea\u05d5","\u05d3\u05d1\u05e8\u05d5"]};
 function afxWords(a){
   if(AFXEX[a.k])return AFXEX[a.k];
   /* a.c is the COLOUR class, not the role the data writes. They happen to
@@ -8118,13 +8505,17 @@ function affixDrill(){
        in English between "you" and "you / your", and between "him" and
        "his / him". A teitch with a slash in it is a list of meanings, so the
        test is whether the two lists share any one of them. */
-    const mine=lang==="yi"?a.yi:a.en, mineP=sayParts(mine);
+    const mine=lang==="yi"?a.yi:a.en, mineP=sayKeys(mine);
     const sayOf=i=>lang==="yi"?AFFIX[i].yi:AFFIX[i].en;
-    const pool=AFFIX.map((x,i)=>i)
+    /* wide = every row that is not also a right answer. near = the ones from
+       the rung he is on, which read better together. The rung is preferred,
+       but wide is KEPT: when near cannot fill the row without repeating a
+       meaning, widening is the way out, not repeating. */
+    const wide=AFFIX.map((x,i)=>i)
       .filter(i=>i!==idx&&!AFFIX[i].nd
-        &&!sayParts(sayOf(i)).some(x=>mineP.indexOf(x)>=0));
-    const near=pool.filter(i=>afxIn(AFFIX[i]));
-    if(near.length>=3)pool.length=0,near.forEach(i=>pool.push(i));
+        &&!sayKeys(sayOf(i)).some(x=>mineP.indexOf(x)>=0));
+    const near=wide.filter(i=>afxIn(AFFIX[i]));
+    const pool=(near.length>=3?near:wide).slice();
     shuffle(pool);
     /* and no two wrong answers may say the same thing as each other either.
        Under וְהִקְרַבְתֶּם the drill offered זיי, זיי / זייער, איר and און: two
@@ -8149,13 +8540,23 @@ function affixDrill(){
       pool.length=0; same.forEach(i=>pool.push(i)); rest.forEach(i=>pool.push(i));
     }
     const taken=mineP.slice(),pick=[];
-    pool.forEach(i=>{ if(pick.length>=3)return;
-      const q2=sayParts(sayOf(i));
+    const tryAdd=list=>list.forEach(i=>{ if(pick.length>=3)return;
+      if(pick.indexOf(i)>=0)return;
+      const q2=sayKeys(sayOf(i));
       if(q2.some(x=>taken.indexOf(x)>=0))return;
       q2.forEach(x=>taken.push(x)); pick.push(i); });
+    tryAdd(pool);
+    /* Walked on screen at the plural-suffix rung and the row read
+       them / their | they / you (plural) | them / their | us / our - the SAME
+       answer twice, because sr_mem and sr_hey carry identical English and the
+       last-resort fill below took whatever was left. The rung holds six rows,
+       so once the right answer and its meaning-sharers are out there are not
+       always three left. Widen to the whole chart FIRST; a foil from another
+       rung is a fair question, a button printed twice is not. */
+    if(pick.length<3)tryAdd(shuffle(wide.slice()));
     /* a question is never given fewer buttons than the others to keep that
        rule - the right answer having no twin is the one that cannot bend */
-    if(pick.length<3)pool.forEach(i=>{if(pick.length<3&&pick.indexOf(i)<0)pick.push(i);});
+    if(pick.length<3)wide.forEach(i=>{if(pick.length<3&&pick.indexOf(i)<0)pick.push(i);});
     item.opts=shuffle([idx].concat(pick));
     item.optsLang=lang;
     /* i71, his call through Text: in the FLIP shape a row that stands for
@@ -9131,7 +9532,12 @@ function meanQs(){
   const q=[];
   BMEAN.forEach(g=>g.rows.forEach((r,i)=>q.push({kind:"mean",g:g,r:r,i:i})));
   const weak=[],done=[];
-  mixFoils(q.filter(x=>binPick.indexOf(x.r.b)>=0),q,x=>x.r.b).forEach(x=>{
+  /* This used to widen through mixFoils when fewer than three binyanim were
+     chosen, which made a row from an unopened binyan the thing he was ASKED
+     about. It is safe to stop: the options here are other rows of the SAME
+     shoresh family, so the answer is a word or a meaning and never a binyan
+     name - nothing goes degenerate when the set is small. */
+  q.filter(x=>binPick.indexOf(x.r.b)>=0).forEach(x=>{
     const sk=rec&&rec.skills["b_"+x.r.b];(sk&&sk.m?done:weak).push(x);});
   const out=shuffle(weak).concat(shuffle(done));
   out.forEach((x,i)=>{x.flip=(i%2)===1;});
@@ -9147,7 +9553,60 @@ function mixFoils(want,all,keyOf){
   const rest=shuffle(all.filter(x=>!kinds[keyOf(x)]));
   return want.concat(rest.slice(0,Math.max(4,Math.ceil(want.length*0.8))));
 }
-function binNarrow(){return binPick.length<3;}
+/* THE SAME SHORESH IN TWO BINYONIM, SIDE BY SIDE - his call, 2026-12-15,
+   after his screenshots: "It could be the whole style of the questions need
+   to change." A boy hears the difference before he can name it, which is how
+   the binyan cards already teach it (ער טוט / מען טוט צו אים), so this shape
+   asks by the binyan's own GLOSS and never by its name.
+   BOTH binyonim must be open. A pair is only a contrast if he has met both
+   sides of it, and showing him a locked one is the very fault seq 342 fixed.
+   THE SUPPLY IS THIN AND THE NUMBER IS WRITTEN HERE SO NOBODY OVERSELLS IT:
+   measured through the program's own bank, 15 shoroshim in the whole program
+   carry two binyonim at all, and at קל + נפעל - level 2, where most boys are
+   - there are FOUR. So this is a shape the drill reaches for when it can, not
+   the drill's new backbone. Widening it means adding pairs to the bank, which
+   needs a binyan expert: that is i2, and he deferred it. */
+function pairQs(){
+  const by={};
+  const add=w=>{if(w&&w.b&&w.t&&w.sh&&binPick.indexOf(w.b)>=0)
+    ((by[w.sh]=by[w.sh]||{})[w.b]=by[w.sh][w.b]||[]).push(w);};
+  Object.keys(W).forEach(k=>add(W[k]));
+  BPOOL.forEach(add);
+  /* THE TWO WORDS MUST NOT BEGIN WITH THE SAME LETTER, and this guard is the
+     whole reason the shape is safe to show. Walked on screen before it was
+     added: נִבְנֶה against נִבְנְתָה, and the card called the first one קל.
+     Both are true in the bank - נִבְנֶה is "we shall build" - but the program
+     teaches that נִפְעַל wears a נוּ"ן in front (its own sign line says so),
+     and a card showing a קל that wears one too teaches a boy that the sign
+     does not mean what he was told. The guard is deliberately blind to binyan
+     theory: it only asks whether the opening letter can tell the two apart.
+     That is checkable; "is this pair clear for a boy" is a teaching judgement
+     and would be me guessing at binyonim, which i2 says plainly not to do. */
+  const head=t=>String(t).replace(/[\u0591-\u05C7]/g,"").charAt(0);
+  const out=[];
+  Object.keys(by).forEach(sh=>{
+    const bins=Object.keys(by[sh]);
+    for(let i=0;i<bins.length;i++)for(let j=i+1;j<bins.length;j++){
+      const pa=by[sh][bins[i]],pb=by[sh][bins[j]];
+      /* every crossing of the two lists, so a pair is dropped only when NO
+         two of its words differ at the front - not when the first two happen
+         to collide */
+      const ok=[];
+      pa.forEach(x=>pb.forEach(y=>{if(head(x.t)!==head(y.t))ok.push([x,y]);}));
+      if(!ok.length)continue;
+      out.push({kind:"pair",sh:sh,w:ok[(Math.random()*ok.length)|0].slice()});
+    }});
+  /* WHICH OF THE TWO IS ASKED ALTERNATES rather than being drawn at random.
+     נִפְעַל carries an extra letter at the front, so it is nearly always the
+     longer of the two - if the asked binyan were not balanced, "pick the
+     longer one" would be right most of the time without reading anything.
+     Alternating holds it at 50%, which is honestly the chance of a
+     two-button question. Measured, not assumed - see the drills doc. */
+  const o=shuffle(out);
+  o.forEach((x,i)=>{x.ask=i%2;});
+  return o;
+}
+function binNarrow(){return binPick.length<2;}
 function binQs(want2){
   want2=want2||14;
   /* a word with no shoresh cannot show red letters, so it is only used when
@@ -9160,10 +9619,19 @@ function binQs(want2){
      each one, so what still needs work still comes first. */
   const byB={};pool.forEach(x=>{(byB[x.b]=byB[x.b]||[]).push(x);});
   let kinds=Object.keys(byB);
-  /* Focusing picks what he PRACTISES, never what the answer can be: with
-     fewer binyanim chosen than there are buttons, the rest come too. */
+  /* Focusing picks what he PRACTISES, never what the answer can be - and the
+     old >=4 floor had that backwards. A boy who has opened קל and נפעל has
+     want.length 2, so the floor did not bite and kinds stayed at all SEVEN:
+     he was shown seven buttons, and asked which word is in הִתְפַּעֵל, a binyan
+     he has never met. His screenshots, 2026-12-15.
+     THE RULE: the binyan that is the ANSWER is always one he has open. Foils
+     may come from anywhere - a wrong answer he does not have to recognise
+     costs him nothing - but the thing he is ASKED about is his. Two open is a
+     two-button question and 50% is honestly its chance, which is i23's ruling
+     for גוף און זמן, and the four-in-a-row mastery rule makes a coin flip
+     1 in 16, not 1 in 2. */
   const want=kinds.filter(b=>binPick.indexOf(b)>=0);
-  if(want.length>=4)kinds=want;
+  if(want.length)kinds=want;
   /* the button row is drawn from this same set - seven buttons with the
      answer only ever coming from four of them is a label on the answer */
   bKinds=kinds.slice();
@@ -9184,23 +9652,77 @@ function binQs(want2){
       const x=lanes[b].shift();if(x)out.push(x);
     });
   }
-  /* flip every other one: the binyan on top, four words underneath */
-  out.forEach((x,i)=>{x.kind="bin";x.flip=(i%2)===1;});
+  /* flip every other one: the binyan on top, four words underneath.
+     With only ONE binyan open the forward shape would be a single button, so
+     every question takes the flipped shape instead - "which of these four
+     words is קל" is a real question on his first day, and its foils being
+     binyanim he has not met costs him nothing. */
+  const only1=kinds.length<2;
+  out.forEach((x,i)=>{x.kind="bin";x.flip=only1||((i%2)===1);});
+  /* With a second binyan open the forward shape exists, so an unpairable
+     word goes there rather than taking a padded flipped row. At one binyan
+     open there is no forward shape to send it to - but the only unpairable
+     word is התפעל, which cannot be the answer until התפעל is open. */
+  if(!only1)out.forEach(x=>{if(x.flip&&!binFlipPairable(x))x.flip=false;});
   return out;
+}
+/* Can this word take the flipped shape without a padded row? A word the
+   bank cannot match at its own length cannot, so it is asked FORWARD
+   instead - "which binyan is this word" has no length axis at all, which is
+   a better answer than padding the row and handing back the tell. */
+function binFlipPairable(it){
+  const blen=t=>String(t).replace(/[\u0591-\u05C7]/g,"").length;
+  const L=blen(it.t);
+  return BPOOL.some(x=>x.b!==it.b&&x.t!==it.t&&blen(x.t)===L);
+}
+function binFlipOpts(it){
+  /* LENGTH FIRST, AND THE ROW NARROWS RATHER THAN PADS. Games' finding,
+     2026-12-15, measured here before it was touched: with foils drawn at
+     random from the other binyonim, "pick the shortest word" won 44.4% yi /
+     45.0% en of a four-button row against a 25% chance - ON A BOY'S FIRST
+     DAY, which is the worst place for it. The reason is not subtle: at one
+     binyan open the answer is always קל, and a קל word is short (בָּרָא,
+     יָשַׁב) while נפעל, הפעיל, הופעל and התפעל each carry a letter in front.
+     Matching foils to the NEAREST length is not enough - Games measured that
+     at 41.2% - because a three-letter word is almost certainly קל and the
+     bank holds no three-letter foil to stand beside it. Only an EXACT match
+     kills it, and where the bank cannot supply four of a length the honest
+     answer is a shorter row, not a padded one: a padded row is where the
+     tell comes back. Two open is a two-button question and 50% is its
+     chance, which is i23's ruling.
+     Supply, measured: of 29 BPOOL words, 28 have four or more same-length
+     foils. The one that does not is וַיִּתְהַלֵּךְ (התפעל, six letters, zero
+     foils), and it can only be asked once התפעל is open at all. */
+  const blen=t=>String(t).replace(/[\u0591-\u05C7]/g,"").length;
+  const mine=it.t, L=blen(mine);
+  const others=BPOOL.filter(x=>x.b!==it.b&&x.t!==mine);
+  const seen={};seen[mine]=1;
+  const opts=[it];
+  shuffle(others.filter(x=>blen(x.t)===L)).forEach(o=>{
+    if(seen[o.t]||opts.length>=4)return;seen[o.t]=1;opts.push(o);});
+  /* The only fallback, and it is for a word the bank cannot pair at all: a
+     one-button question is not a question, so that card takes foils of any
+     length rather than not being asked. One word in 29. */
+  if(opts.length<2)shuffle(others).forEach(o=>{
+    if(seen[o.t]||opts.length>=4)return;seen[o.t]=1;opts.push(o);});
+  return shuffle(opts);
 }
 function buildBq(){
   /* binPick starts out holding ALL seven binyanim, and only the level picker
      narrowed it - so חזרה asked about נפעל and הפעיל to a boy who had opened
      nothing but קל. The pool is re-derived from his levels every build. */
   syncBinPick();
-  const A=binQs(14), B=meanQs().slice(0,7);
-  /* two "which binyan" then one "what does it mean", so he never settles into
-     answering one shape on autopilot */
-  const out=[];let i=0,j=0;
-  while(i<A.length||j<B.length){
+  const A=binQs(14), B=meanQs().slice(0,7), C=pairQs().slice(0,5);
+  /* two "which binyan", one "what does it mean", one pair - so he never
+     settles into answering one shape on autopilot. C is often empty (no pair
+     among the binyonim he has open, and never any at level 1), and the weave
+     simply skips it then. */
+  const out=[];let i=0,j=0,k=0;
+  while(i<A.length||j<B.length||k<C.length){
     if(i<A.length)out.push(A[i++]);
     if(i<A.length)out.push(A[i++]);
     if(j<B.length)out.push(B[j++]);
+    if(k<C.length)out.push(C[k++]);
   }
   bq=out;
   bIdx=0;bSel=null;bShown=false;bRight=0;bTotal=0;
@@ -9230,8 +9752,8 @@ function viewBinyan(){
     itemChips(BINYANIM.filter(b=>binPick.indexOf(b.id)>=0)
       .map(b=>({t:b.he,id:"b_"+b.id,tip:b.formula})));
     if(binNarrow())host.appendChild(whyNote("binnarrow",lang==="yi"
-      ?"מיט ווייניגער ווי דריי בנינים מישן מיר אַריין ווערטער פון די אַנדערע — אַנדערש וואָלט די פראַגע זיך אַליין געענטפערט."
-      :"With fewer than three binyanim chosen, words from the others are mixed in - otherwise the question would answer itself."));
+      ?"מיט בלויז איין בנין פרעגן מיר נישט ״וועלכער בנין?״ — עס איז דאָ נאָר איין ענטפער. ביז דו עפנסט דעם צווייטן, פרעגן מיר וועלכער וואָרט עס איז אין דעם בנין."
+      :"With only one binyan open we do not ask \"which binyan?\" - there would be one answer. Until you open the second, we ask which word is in the binyan."));
   }
   if(bMode==="learn")binyanLearn();else binyanDrill();
 }
@@ -9425,16 +9947,33 @@ function binyanDrill(){
   const it=bq[bIdx],c=el("div","card");
   const mn=it.kind==="mean";
   if(mn){bCardMean(c,it);}
+  else if(it.kind==="pair"){
+    /* One shoresh, two binyonim, and the question is the binyan's own sense
+       rather than its name. The two words ARE the options - no foils, because
+       the contrast is the whole lesson and a third word from somewhere else
+       would only blur it. */
+    const asked=it.w[it.ask],bnp=BINYANIM.filter(x=>x.id===asked.b)[0];
+    if(!it.opts)it.opts=shuffle(it.w.slice());
+    c.appendChild(el("div","q",tr().bpair));
+    const gl=el("div","bigword",bnp?(lang==="yi"?bnp.fyi:bnp.efyi):"");
+    gl.style.cssText="direction:"+(lang==="yi"?"rtl":"ltr")+";font-size:1.5rem";
+    c.appendChild(gl);
+    const shl=el("div","note",tr().bpairsh+" — "+shTxt(it.sh));
+    shl.style.textAlign="center";c.appendChild(shl);
+    const boxp=el("div","opts col");
+    it.opts.forEach(o=>{
+      const btn=el("button","optbtn");btn.type="button";
+      const wsp=el("span");wsp.style.cssText="font-family:var(--f-heb);font-size:1.45rem;direction:rtl";
+      wsp.appendChild(formSpans(o.t,o.sh,bHint||bShown));btn.appendChild(wsp);
+      if(bShown){btn.disabled=true;
+        if(o.t===asked.t)btn.classList.add("ok");else if(bSel===o.t)btn.classList.add("bad");}
+      else{if(bSel===o.t)btn.classList.add("on");btn.onclick=()=>{bSel=o.t;render();};}
+      boxp.appendChild(btn);});
+    c.appendChild(boxp);
+  }
   else if(it.flip){
     /* the binyan on top, and which of four words is in it */
-    if(!it.opts){
-      const mine=it.t;
-      const pool=shuffle(BPOOL.filter(x=>x.b!==it.b&&x.t!==mine));
-      const seen={};seen[mine]=1;
-      const opts=[it];
-      for(const o of pool){if(seen[o.t])continue;seen[o.t]=1;opts.push(o);if(opts.length>=4)break;}
-      it.opts=shuffle(opts);
-    }
+    if(!it.opts)it.opts=binFlipOpts(it);
     const bn0=BINYANIM.filter(x=>x.id===it.b)[0];
     c.appendChild(el("div","q",tr().bdrillF));
     const bigb=el("div","bigword",bn0?bn0.he:it.b);
@@ -9473,9 +10012,13 @@ function binyanDrill(){
   if(!bShown){
     const ck=el("button","btn",tr().check);ck.type="button";
     ck.disabled=mn?(bSel==null):!bSel;
-    ck.onclick=()=>{const ok=mn?(bSel===it.i):(it.flip?(bSel===it.t):(bSel===it.b));
+    ck.onclick=()=>{const ok=mn?(bSel===it.i)
+        :it.kind==="pair"?(bSel===it.w[it.ask].t)
+        :(it.flip?(bSel===it.t):(bSel===it.b));
       bShown=true;bTotal++;if(ok)bRight++;
-      if(mn)mark(["b_"+it.r.b],ok);else mark(["b_"+it.b],ok,false,bHint);
+      if(mn)mark(["b_"+it.r.b],ok);
+      else if(it.kind==="pair")mark(["b_"+it.w[it.ask].b],ok,false,bHint);
+      else mark(["b_"+it.b],ok,false,bHint);
       render();};
     c.appendChild(ck);
   } else {
@@ -9485,6 +10028,14 @@ function binyanDrill(){
       const bn2=BINYANIM.filter(x=>x.id===it.r.b)[0];
       if(bn2)c.appendChild(el("div","help "+lang,
         bn2.he+" — "+(lang==="yi"?bn2.fyi:bn2.en)));
+    }else if(it.kind==="pair"){
+      /* BOTH sides are named afterwards, not only the one he was asked. The
+         contrast is the lesson, so he should leave the card knowing which
+         word was which - telling him only about the right answer teaches him
+         half of it. */
+      it.w.forEach(o=>{const bo=BINYANIM.filter(x=>x.id===o.b)[0];
+        if(bo)c.appendChild(el("div","help "+lang,
+          o.t+" — "+bo.he+" — "+(lang==="yi"?bo.fyi:bo.efyi)));});
     }else{
       const bn=BINYANIM.filter(x=>x.id===it.b)[0];
       c.appendChild(el("div","help "+lang,
@@ -9790,6 +10341,16 @@ const RULES=[
     His call, 2026-12-11: split them by job. The meaning belongs to the cards.
     What belongs HERE is the one thing the cards never say - that the letter
     comes off when you are hunting the שורש. */
+/* His ask, 2026-12-14: "the letters that fly away from a shoresh". Researched
+   before it was written - the traditional weak letters are א ה ו י נ, and the
+   split that matters to a boy hunting a שורש is that FOUR of them go missing
+   and the א does not: it stays written and goes silent. So the rule teaches
+   the four, names the א separately, and sits right after the rule about there
+   being no added letter at all - the two halves of "the word does not look
+   like its שורש". Every example checked against the chumash data. */
+ {h:'אוֹתִיּוֹת שֶׁנּוֹפְלוֹת מִן הַשֹּׁרֶשׁ',yh:'אותיות וואָס פליען אַוועק',eh:"Letters that fly away from the shoresh",
+  b:'אַ מאָל זעסטו נאָר צוויי אותיות פונעם שורש. איינע פון זיי איז אַוועקגעפלויגן.  די פיר אותיות וואָס פליען אַוועק זיינען י׳ ו׳ נ׳ ה׳ — זיי שרייבן זיך יונה. אַ יונה פליט, און אַזוי פליען זיי אויך אַוועק.\n— אַ י׳ פאָרנט פליט אַוועק: פון י-ש-ב ווערט וַיֵּשֶׁב, פון י-צ-א ווערט וַיֵּצֵא, פון י-ר-ד ווערט וַיֵּרֶד.\n— אַ ו׳ אין מיטן באַהאַלט זיך, און אַזוי אויך אַ י׳ אין מיטן: פון ק-ו-ם ווערט קָם, פון ב-ו-א ווערט בָּא, פון ש-י-ם ווערט שָׂם.\n— אַ נ׳ פאָרנט פליט אַוועק, און לאָזט איבער אַ דגש אין דער אות נאָך איר: פון נ-פ-ל ווערט יִפֹּל, פון נ-ג-ש ווערט וַיִּגַּשׁ, פון נ-ת-ן ווערט יִתֵּן.\n— אַ ה׳ צום סוף פליט אַוועק: פון ע-ש-ה ווערט עָשׂוּ, פון ב-נ-ה ווערט וַיִּבֶן, פון ר-א-ה ווערט וַיַּרְא.\nאַן א׳ איז נישט פון יונה. זי פליט נישט אַוועק — זי בלייבט געשריבן, נאָר מען הערט זי נישט: וַיֹּאמֶר, תֹּאכַל.\nצוויי פרשיות הייסן מיט אַזאַ וואָרט: וַיֵּצֵא — די י׳ פון י-צ-א איז אַוועק, און וַיִּגַּשׁ — די נ׳ פון נ-ג-ש זיצט אין דעם דגש.',
+  eb:"Sometimes you see only two letters of the shoresh. One of them has flown away. The four letters that fly are י ו נ ה — they spell יונה, a dove. A dove flies, and so do they.\n— a י at the front flies away: י-ש-ב becomes וַיֵּשֶׁב, י-צ-א becomes וַיֵּצֵא, י-ר-ד becomes וַיֵּרֶד.\n— a ו in the middle hides, and so does a י in the middle: ק-ו-ם becomes קָם, ב-ו-א becomes בָּא, ש-י-ם becomes שָׂם.\n— a נ at the front flies away and leaves a דגש in the letter after it: נ-פ-ל becomes יִפֹּל, נ-ג-ש becomes וַיִּגַּשׁ, נ-ת-ן becomes יִתֵּן.\n— a ה at the end flies away: ע-ש-ה becomes עָשׂוּ, ב-נ-ה becomes וַיִּבֶן, ר-א-ה becomes וַיַּרְא.\nAn א is not one of the יונה letters. It does not fly away — it stays written, you just do not hear it: וַיֹּאמֶר, תֹּאכַל.\nTwo parshios are named with such a word: וַיֵּצֵא — the י of י-צ-א is gone, and וַיִּגַּשׁ — the נ of נ-ג-ש is sitting inside the דגש."},
  {h:'אוֹתִיּוֹת אית"ן',yh:'די אותיות אית"ן — נישט פונעם שורש',eh:"The אית\"ן letters — not part of the shoresh",
   b:'פיר אותיות — א׳ י׳ ת׳ נ׳ — קומען פאָרנט ביי אַ פּועל אין עתיד.\nזיי זיינען נישט פונעם שורש. ווען דו זוכסט דעם שורש, נעם זיי אַראָפּ.\nווער עס וועט עס טאָן — דאָס ווייזן דיר די קאַרטלעך פון גוף און זמן.',
   eb:"Four letters — א י ת נ — come at the front of a verb in the future.\nThey are not part of the shoresh. When you are looking for the shoresh, take them off.\nWho will be doing it is what the guf and zman cards show you."},
@@ -9806,7 +10367,20 @@ const RULES=[
 ];
 /* Eight tabs and a wall of level buttons is a lot to meet first. A boy gets
    three doors; the tabs are one tap behind them and unchanged for the melamed. */
-let atHome=lsGet("home")!==false;
+/* i83: this used to restore itself from the stored "home" key, and that was
+   half a pair. `view` beside it is `let view=0` and is written NOWHERE, so it
+   resets on every load. A boy who left the home screen through a door stored
+   home:false, came back with atHome false and view 0, and the dispatch opened
+   whatever section sits at index 0 - דער פסוק - which is neither where he was
+   nor home. Reproduced in both languages on 2026-12-14: out through the games
+   door, reload, land in דער פסוק.
+   His call: it opens on the home screen. So the pair is consistent again in
+   the only honest way - NEITHER half is restored. Restoring both would be
+   "resume where you were", a feature nobody asked for.
+   The fourteen writes of that key went with it rather than being left
+   write-only: a key nothing reads is a key somebody reads again one day, and
+   then this comes straight back. */
+let atHome=true;
 /* A door on the home screen is a job, not a tab. While he is inside one, the
    way back to the home screen rides with him - the lesson bar's X when the
    job is a drill, and a plain bar at the top when it is not. */
@@ -9817,7 +10391,7 @@ let fromHome=false;
    see the leaderboard. Once he has picked, the rest of the visit is as it was. */
 let welcomed=false;
 function enterAs(r){welcomed=true;rec=r;if(!r.guest)lsSet("cur",r.id);
-  atHome=true;lsSet("home",true);subView=null;lessonOn=false;fromHome=false;gSel=null;
+  atHome=true;subView=null;lessonOn=false;fromHome=false;gSel=null;
   render();try{window.scrollTo({top:0});}catch(e){}}
 /* WEBSITE: the tutor signs in (Google, through Supabase), picks a student
    from the class list, and the student works under his name. Students have
@@ -10014,8 +10588,7 @@ function viewTeacher(){
   w.appendChild(out);
   host.appendChild(w);
 }
-function goHome(){fromHome=false;lessonOn=false;atHome=true;lsSet("home",true);
-  subView=null;gSel=null;render();try{window.scrollTo({top:0});}catch(e){}}
+function goHome(){fromHome=false;lessonOn=false;atHome=true;subView=null;gSel=null;render();try{window.scrollTo({top:0});}catch(e){}}
 const P_ARROW="M14 5l7 7-7 7-1.4-1.4 4.6-4.6H3v-2h14.2l-4.6-4.6z";
 const P_LADDER="M6 2h2v20H6zM16 2h2v20h-2zM8 5h8v2H8zM8 10h8v2H8zM8 15h8v2H8z";
 function viewHome(){
@@ -10114,18 +10687,18 @@ function viewHome(){
   const nDue=dueTotal();
   door("d1",P_BOOK,"linear-gradient(140deg,#C98400,#E8A317)",tr().homeLesson,
     tr().homeLessonS+" \u00b7 "+tr().lvl+" "+VSETS[wl].n,
-    ()=>{atHome=false;fromHome=true;lsSet("home",false);view=1;vwMode="quiz";vwReview=false;
+    ()=>{atHome=false;fromHome=true;view=1;vwMode="quiz";vwReview=false;
       vsSel=[wl];buildMq(true);lessonOn=!!(mq&&mq.length);render();},false,
     rec&&!rec.guest?lvlProg(VSETS[wl].words.map(w=>"w_"+w.k),VSETS[wl].n):null);
   door("d4",P_SPROUT,"linear-gradient(140deg,#10B866,#35DC8B)",tr().homeRoot,
     tr().homeRootS+" \u00b7 "+tr().lvl+" "+SHSETS[rl].n,
-    ()=>{atHome=false;fromHome=true;lsSet("home",false);view=2;
+    ()=>{atHome=false;fromHome=true;view=2;
       shSel=[rl];dScope="r:all";buildQueue();fitShQueue(rl);
       lessonOn=!!(dq&&dq.length);render();},false,
     rec&&!rec.guest?lvlProg(SHSETS[rl].roots.map(r=>"r_"+r),SHSETS[rl].n):null);
   door("d2",P_TROPHY,"linear-gradient(140deg,#E8622B,#F59E0B)",tr().homeReview,
     nWeak?(tr().homeReviewS+" \u00b7 "+nWeak):tr().weakNone,
-    ()=>{atHome=false;fromHome=true;lsSet("home",false);
+    ()=>{atHome=false;fromHome=true;
       if(!revStart()){view=1;vwMode="quiz";vwReview=true;buildMq(false);
         lessonOn=!!(mq&&mq.length);render();}},!nWeak);
   const wTop=weakTopic(), wGame=wTop?pickGame(wTop):null;
@@ -10136,11 +10709,10 @@ function viewHome(){
     door("dpl",P_STAR,"linear-gradient(140deg,#7C5CFF,#B14BE0)",tr().place,
       lang==="yi"?"אַ קורצע פּרובע — זי זאָגט בלויז וואו אָנצוהויבן"
                  :"A short check - it only says where to begin",
-      ()=>{atHome=false;fromHome=true;lsSet("home",false);
-        plQ=null;subView="place";render();});
+      ()=>{atHome=false;fromHome=true;plQ=null;subView="place";render();});
   door("d3",P_BASKET,"linear-gradient(140deg,#0EA5E9,#2563EB)",tr().homePlay,
     lang==="yi"?"קלייב אַ שפיל":"Pick a game",
-    ()=>{atHome=false;fromHome=true;lsSet("home",false);view=V_GAMES;
+    ()=>{atHome=false;fromHome=true;view=V_GAMES;
       vsSel=[wl];gMode="upto";lsSet("gmode","upto");
       /* MY COPY: Play opens the list of games - he picks */
       gSel=null;G=null;
@@ -10175,8 +10747,7 @@ function viewHome(){
       const n=el("div","mcnum");n.textContent=nFmt(cur)+" / "+nFmt(md.n);
       row.appendChild(n);
       card.appendChild(row);});
-    card.onclick=()=>{atHome=false;fromHome=false;lsSet("home",false);
-      subView="badges";render();};
+    card.onclick=()=>{atHome=false;fromHome=false;subView="badges";render();};
     card.style.cursor="pointer";
     host.appendChild(card);
   }
@@ -10542,6 +11113,8 @@ const P_LINK="M10.6 13.4a4 4 0 010-5.7l2.8-2.8a4 4 0 115.7 5.7l-1.4 1.4-1.4-1.4 
 const P_BOOK="M5 3h9a4 4 0 014 4v14H9a4 4 0 00-4 4zm2 2v12.6A6 6 0 019 17h7V7a2 2 0 00-2-2z";
 const P_BRICK="M3 13h8v8H3zm10 0h8v8h-8zM7.5 3h9v8h-9z";
 const P_SCROLL="M6 2h11a3 3 0 013 3v3h-3v11a3 3 0 01-3 3H6a3 3 0 01-3-3V5a3 3 0 013-3zm0 2a1 1 0 00-1 1v13a1 1 0 001 1h8.2A3 3 0 0114 18V5a3 3 0 01.2-1zm11 0a1 1 0 00-1 1v1h2V5a1 1 0 00-1-1zM7 7h6v2H7zm0 4h6v2H7zm0 4h4v2H7z";
+const P_KEY="M15.4 2.2a6.4 6.4 0 00-6 8.6L2 18.2V22h4.2v-2.3h2.3v-2.3h2.3l1.5-1.5a6.4 6.4 0 103.1-13.7zm1.5 3.4a1.8 1.8 0 110 3.6 1.8 1.8 0 010-3.6z";
+const P_BLOT="M12 2.8c2.1 0 2.9 1.9 4.4 3 1.6 1.2 3.4 1.8 3.4 4.2 0 3.1-2.4 5.3-4.7 6.3-1.9.8-2.3 3-4.3 3-2.2 0-2.8-1.9-4.7-2.9C3.9 15.3 3 13.6 3 11.2c0-2.5 1.9-3.7 3.4-4.9C8 5.1 9.9 2.8 12 2.8z";
 const P_SPROUT="M11 21h2v-7h-2zM12 15C8 15 5 12.5 5 8.5c4 0 7 2.5 7 6.5zM12 13c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z";
 
 const WLABEL={};
@@ -10889,7 +11462,11 @@ function mLive(r,m){
        caps at 15 and the top three rungs could never be reached. Counting
        the chart itself is both reachable and what the medal says. */
     case "afx":   return affCount(r,"pre")+affCount(r,"suf");
-    case "shim":  return cntCat(r,"shimush");
+    /* counted off SHIM_SKILLS, not cntCat: a boy who happens to master the
+       one-word כּ must not be carried a rung by a letter the ladder has
+       stopped asking of him. */
+    case "shim":  return SHIM_SKILLS.filter(x=>{
+                    const k=r.skills&&r.skills[x.id];return !!(k&&k.m);}).length;
     case "pre":   return affCount(r,"pre");
     case "suf":   return affCount(r,"suf");
     case "cells": return cntCat(r,"cells");
@@ -10946,7 +11523,20 @@ const AFXN=(function(){
 /* How many שימוש letters the program actually teaches. Typed as 11 in three
    places before, which is the same fault the affix medals had: a number that
    was right when it was written and silently wrong afterwards. */
-const SHIMN=SKILLS.filter(s=>s.cat==="shimush").length;
+/* Two of the eleven שימוש letters cannot honestly be asked for: the whole
+   word bank holds ONE word apiece for the chirik vav and the כּ, measured
+   from both sides on 2026-12-11 (i76). A medal that waits on a one-word
+   skill is a lottery, not something a boy earns - and two of these had zero
+   attempts on his own record after weeks of use.
+   HIS RULING: the letters stay on the chart for him to read; the medal
+   stops counting them. So this is NOT a skill list - it is the list of
+   שימוש letters the program can fairly test, and BOTH the rungs and the
+   counter read it, or the top rung would wait on a tenth that never comes.
+   If the bank grows a real supply for either, delete it from here and the
+   ladder picks it up by itself. */
+const SHIM_UNTESTABLE={s_vav_chirik:1,s_kaf:1};
+const SHIM_SKILLS=SKILLS.filter(s=>s.cat==="shimush"&&!SHIM_UNTESTABLE[s.id]);
+const SHIMN=SHIM_SKILLS.length;
 /* Rungs for a ladder whose top is "all of them". Any step that lands within
    two of the top is dropped: it would be two medals for the same afternoon,
    and the lower one says a number where the top says אַלע. Shared by the
@@ -10996,9 +11586,17 @@ function mk(f,m,n,he,en,dhe,den){return {id:f+"_"+m+"_"+n,f:f,m:m,n:n,he:he,en:e
 const MEDALS=(function(){
   const out=[];
   const gotten="געקענט",got2="mastered";
-  [5,10,20,35,55,80,110,145,185,230,265,300].forEach(n=>out.push(
-    mk("wd","words",n,(n===300?"אַלע 300 ווערטער":n+" ווערטער"),
-       (n===300?"All 300 words":n+" words"),gotten,got2)));
+  /* The top rung was a typed-in 300, which is i31's fault for the third time:
+     the bank is the thing that says how many words there are, and the moment
+     one is added or taken away a literal here hands a boy a medal he cannot
+     win - or says "all" when he is missing one. 2026-12-14 swapped הַזֶּה out
+     and וְאִם in, so the count is unchanged today; this is so the next change
+     moves the medal with it instead of waiting to be noticed. */
+  const WTOP=VWORDS.length;
+  [5,10,20,35,55,80,110,145,185,230,265,WTOP]
+    .filter((n,i,a)=>n<=WTOP&&a.indexOf(n)===i).forEach(n=>out.push(
+    mk("wd","words",n,(n===WTOP?("אַלע "+WTOP+" ווערטער"):n+" ווערטער"),
+       (n===WTOP?("All "+WTOP+" words"):n+" words"),gotten,got2)));
   [3,7,12,18,25,33,42,52,60,70].forEach(n=>out.push(
     mk("rt","roots",n,(n===70?"אַלע 70 שרשים":n+" שרשים"),
        (n===70?"All 70 shoroshim":n+" shoroshim"),gotten,got2)));
@@ -11022,21 +11620,30 @@ const MEDALS=(function(){
      chumash.json long after MEDALS is built and cannot be counted here. That
      makes them the one thing in this file that can go stale the way the
      affix ceilings did - so posuk.py asserts PKP_TOP against the live pool,
-     and the words ladder deliberately says no אַלע: a number cannot be wrong
-     about itself, only a promise can.
+     and neither ladder says אַלע: a number cannot be wrong about itself,
+     only a promise can.
      No "געקענט" subtitle on either. A word he teitched in a posuk is not a
      skill he has mastered and a posuk he finished is not either - the other
      families count mastery, this one counts work done. */
   PKW_RUNGS.forEach(n=>out.push(
     mk("pk","pkw",n,n+" ווערטער געטייטשט",n+" words teitched","","")));
-  rungsTo([1,3,8,20,45],PKP_TOP).forEach(n=>out.push(
-    mk("pk","pkp",n,(n===PKP_TOP?"אַלע "+PKP_TOP+" פסוקים":(n===1?"איין פסוק":n+" פסוקים")),
-       (n===PKP_TOP?"All "+PKP_TOP+" pesukim":(n===1?"One posuk":n+" pesukim")),"","")));
+  /* His call, 2026-12-15. The top two rungs are gone - 45 and אַלע 102 both
+     sat at 0 on every wall and read as a locked door rather than a goal.
+     So neither posuk ladder says אַלע now, and nothing in this family
+     promises the whole pool; it stops at a number a boy can walk to.
+     Still filtered against PKP_TOP rather than typed flat, so a pool that
+     shrinks can never leave a rung stranded above it. */
+  [1,3,8,20].filter(n=>n<=PKP_TOP).forEach(n=>out.push(
+    mk("pk","pkp",n,(n===1?"איין פסוק":n+" פסוקים"),
+       (n===1?"One posuk":n+" pesukim"),"","")));
   out.push(mk("sh","pre",AFXN.pre,"אַלע תחיליות","Every prefix",gotten,got2));
   out.push(mk("sh","suf",AFXN.suf,"אַלע סופיות","Every ending",gotten,got2));
-  rungsTo([3,6,9],SHIMN).forEach(n=>out.push(
-    mk("sh","shim",n,(n===SHIMN?'אַלע '+SHIMN+' אותיות השימוש':n+' אותיות השימוש'),
-       (n===SHIMN?"All "+SHIMN+" שימוש letters":n+" שימוש letters"),gotten,got2)));
+  /* No אַלע on the top rung any more. It counts nine of the eleven that sit
+     on the chart, so "every שימוש letter" would be the program telling him
+     something that is not so - the one thing it may never do. A plain number
+     is safe: it cannot be wrong about itself, only a promise can. */
+  rungsTo([3,6],SHIMN).forEach(n=>out.push(
+    mk("sh","shim",n,n+' אותיות השימוש',n+" שימוש letters",gotten,got2)));
   [4,9,16,24,30,36].forEach(n=>out.push(
     mk("et","cells",n,(n===36?"אַלע 36 קאַרטלעך":n+" קאַרטלעך"),
        (n===36?"All 36 cards":n+" cards"),gotten,got2)));
@@ -11059,8 +11666,12 @@ const MEDALS=(function(){
     if(n>PTS_NEAR_TOP)m.far=true; out.push(m);});
   [5,10,20,35,60].forEach(n=>out.push(
     mk("pt","run",n,n+" נאָכאַנאַנד",n+" in a row","אָן אַ טעות","no mistakes")));
-  out.push(mk("pt","catch",15,"כאַפּער","Catcher","15 אין כאַפּ דעם וואָרט","15 in Catch the word"));
-  out.push(mk("pt","clock",20,"שנעל","Fast","20 אין איין שפּיל","20 in one run"));
+  /* His call, 2026-12-15: a game score does not buy a medal any more.
+     כאַפּער and שנעל are gone and a new game gets none either - which is
+     also why וואָס טוט דער אויס never got one. A best score is still
+     kept in rec.best and still shown on the game's own screen; it is the
+     medal that goes. Medals now come from skills, pesukim and points -
+     three things a boy earns by knowing something, not by being quick. */
   /* the tier pips: three bands inside each family, so a boy can see at a
      glance which of them was the hard one */
   MFORD.forEach(f=>{
@@ -11070,13 +11681,42 @@ const MEDALS=(function(){
   return out;
 })();
 const MEDBY={};MEDALS.forEach(m=>{MEDBY[m.id]=m;});
+/* A medal he won that the ladder has since grown past.
+   The affix chart has gained a row three times in five days. Each time the
+   top rung moves - 19 to 20 tonight - the old medal's id stops being a medal
+   at all, so it is not carried (he has not reached the new top, and saying
+   he has would be a lie) and it is not drawn either, because the wall only
+   draws MEDALS. Measured: a boy with 19 of the 20 who held אַלע 19 ends up
+   with the id still in his record, no tile, and his count one lower than
+   yesterday. That is "a medal once won stays won" broken by growth rather
+   than by the carry, and it is the third time this corner has bitten.
+   He really did get all nineteen. So the medal stays on the wall, renamed to
+   the plain number it honestly is - אַלע was true of nineteen rows and is not
+   true of twenty, but "19" cannot stop being true. */
+const MDLADDER={afx:["תחיליות און סופיות","prefixes & endings"],
+  pre:["תחיליות","prefixes"],suf:["סופיות","suffixes"],
+  shim:["אותיות השימוש","שימוש letters"]};
+function medKept(r){
+  const out=[];
+  if(!r||!r.md)return out;
+  Object.keys(r.md).forEach(id=>{
+    if(MEDBY[id])return;                       /* still a live medal */
+    const m=/^sh_(afx|pre|suf|shim)_(\d+)$/.exec(id);
+    if(!m)return;
+    const w=MDLADDER[m[1]],n=+m[2];
+    out.push({id:id,f:"sh",m:m[1],n:n,kept:true,
+      he:n+" "+w[0],en:n+" "+w[1],dhe:"",den:""});
+  });
+  return out.sort((x,y)=>x.n-y.n);
+}
 /* won, and it stays won */
 function medGot(r,md){
   if(!r)return false;
   if(r.md&&r.md[md.id])return true;
   return mCur(r,md.m)>=md.n;
 }
-function medCount(r){let n=0;MEDALS.forEach(m=>{if(medGot(r,m))n++;});return n;}
+function medCount(r){let n=0;MEDALS.forEach(m=>{if(medGot(r,m))n++;});
+  return n+medKept(r).length;}
 /* everything he has not got yet, nearest first - "nearest" is how much of it
    is done, not how small the number is, so 28 of 30 words beats 1 of 3 roots */
 function medLeft(r){
@@ -11171,8 +11811,30 @@ let medQ=[];
    says must not happen. The same room check was added to the medal rail in
    that publish and this one was missed. A game is live wherever it is
    drawn. */
+/* Is he part way through a posuk? Some word of the one he is on has been
+   settled and he has not pressed "I'm done" yet. */
+function fpBusy(){try{
+  if(view!==0)return false;
+  const R=rec&&rec.fp; if(!R)return false;
+  const k=R.k; if(!k)return false;
+  if(R.done&&R.done[k])return false;          /* graded - he is finished */
+  const W=R.h&&R.h[k]; if(!W)return false;
+  for(const i in W){const st=W[i];
+    if(st&&typeof st==="object"&&(st.m||st.shown||st.keep))return true;}
+  return false;
+}catch(e){return false;}}
+/* A medal waits for a quiet moment. It already waited for a game to end;
+   it did NOT wait for a posuk, and a posuk is the longest unbroken piece of
+   work in the program - eight to twelve words, each one typed.
+   Found by a rig, not by eye: a check that answers a posuk word by word
+   could only ever answer THREE of them, because the fourth right answer
+   crossed a rung and #mwscrim came up over the page and swallowed every
+   click after it. A boy loses nothing - the posuk is still there behind it -
+   but he is pulled out of the one task that asks him to hold a thought, and
+   the medal he is being congratulated for is usually for the posuk he has
+   not finished. It now lands when he presses "I'm done", or when he leaves. */
 function medHold(){try{
-  return !!(G&&gSel&&(view===5||(view===0&&gSel==="pasuk")));
+  return !!(G&&gSel&&(view===5||(view===0&&gSel==="pasuk"))) || fpBusy();
 }catch(e){return false;}}
 function medShow(md){
   if(!md)return;
@@ -11322,8 +11984,7 @@ function sessShow(){
   const shut=()=>{scrim.remove();};
   go.onclick=()=>{shut();render();};
   const stop=el("button","mwgo ghost2",tr().goalEnough);stop.type="button";
-  stop.onclick=()=>{shut();atHome=true;fromHome=false;subView=null;lsSet("home",true);
-    render();try{window.scrollTo({top:0});}catch(e){}};
+  stop.onclick=()=>{shut();atHome=true;fromHome=false;subView=null;render();try{window.scrollTo({top:0});}catch(e){}};
   scrim.onclick=(e)=>{if(e.target===scrim)go.onclick();};
   box.appendChild(go);
   box.appendChild(stop);
@@ -11430,7 +12091,8 @@ function medShown(r,md){
 function badgeWall(){
   const box=el("div");
   MFORD.forEach(f=>{
-    const list=MEDALS.filter(m=>m.f===f&&medShown(rec,m));
+    const list=MEDALS.filter(m=>m.f===f&&medShown(rec,m))
+      .concat(medKept(rec).filter(m=>m.f===f));
     const got=list.filter(m=>medGot(rec,m)).length;
     const h=el("div","mfh");
     h.style.setProperty("--mf",'var(--mf-'+f+')');
@@ -11593,25 +12255,10 @@ function openSettings(){
   }
   if(melamed){
 
-    /* This is half of what the old "שווערער / Advanced" switch at the top of
-       כללים used to do. The כללים half is gone - every כלל is simply listed
-       now - but the same flag also decides whether the שורש drill asks which
-       בנין a verb is, and that is a real teaching choice, not a difficulty
-       label. Deleting the switch outright would have locked it wherever each
-       melamed happened to leave it, with no way back. So it lives here, under
-       the name of the thing it actually does. */
-    const rb=el("div","setrow");
-    rb.appendChild(el("span","slab",lang==="yi"
-      ?"בנין־פראַגע אין שורש־דריל":"Binyan step in the shoresh drill"));
-    const sb2=el("div","sseg");
-    [[true,tr().sOn],[false,tr().sOff]].forEach(o=>{
-      const b=el("button",null,o[1]);b.type="button";
-      b.setAttribute("aria-pressed",advOn===o[0]?"true":"false");
-      b.onclick=()=>{advOn=o[0];lsSet("adv",advOn);
-        if(typeof buildQueue==="function")buildQueue();
-        render();openSettings();};
-      sb2.appendChild(b);});
-    rb.appendChild(sb2);box.appendChild(rb);
+    /* The "בנין־פראַגע אין שורש־דריל" row stood here until 2026-12-14, the
+       last survivor of the old שווערער / Advanced switch. He ruled that the
+       שורש section should not ask binyan questions at all, so the thing it
+       switched is gone and the switch went with it. */
 
     const nt=el("div","ssub",tr().mlmdNote);
     nt.style.cssText="font-size:.82rem;color:var(--muted);margin:-4px 0 10px;line-height:1.5";
@@ -11698,9 +12345,8 @@ function qvis(sel){
 }
 function TOURSTEPS(){
   const yi=lang==="yi";
-  const home=()=>{lessonOn=false;fromHome=false;atHome=true;lsSet("home",true);subView=null;gSel=null;};
-  const tab=(v,extra)=>()=>{lessonOn=false;fromHome=false;atHome=false;lsSet("home",false);
-    subView=null;view=v;if(extra)extra();};
+  const home=()=>{lessonOn=false;fromHome=false;atHome=true;subView=null;gSel=null;};
+  const tab=(v,extra)=>()=>{lessonOn=false;fromHome=false;atHome=false;subView=null;view=v;if(extra)extra();};
   return [
   {go:home,sel:null,
    t:yi?"ברוך הבא צו שורש ובנין":"Welcome to שורש ובנין",
@@ -11744,7 +12390,8 @@ function TOURSTEPS(){
      until a word has been tapped, and a tour step cannot tap for him.
 
      The wordings are the section's OWN, grepped rather than invented: it says
-     אָפּשאַצן and not טשעקן, דער טייטש and not any word for a booklet, פסוק without
+     נאָכקוקן and not טשעקן or אָפּשאַצן (i88: אָפּשאַצן was too hard for grade 1-3,
+     and the section already said איך קוק נאָך… while it checks, so the two now match), דער טייטש and not any word for a booklet, פסוק without
      a dagesh, and קלאַפּ where the rest of the tour says דריק. No colour is named
      in words - the program names גרין once and has no word for the orange at
      all, and he can see them. */
@@ -11754,7 +12401,7 @@ function TOURSTEPS(){
        :"A posuk you have not learned yet. It starts out all grey, and no color comes in before you have answered for it. That is how the posuk becomes yours."},
   {go:tab(0),only:0,sel:".fpq",
    t:yi?"ווי אַזוי מען ענטפערט":"How you answer",
-   b:yi?"קלאַפּ אויף אַ וואָרט און שרייב וואָס עס מיינט. דאַרפסטו נאָר אַ שטיקל — קלאַפּ אויף די אותיות אַליין. און אַז דיין ענטפער לאָזט זיך נישט אָפּשאַצן, זאָגט מען דיר דאָס גלייך און ווייזט דיר דעם טייטש — קיין רויטער X באַקומסטו דערפאַר נישט."
+   b:yi?"קלאַפּ אויף אַ וואָרט און שרייב וואָס עס מיינט. דאַרפסטו נאָר אַ שטיקל — קלאַפּ אויף די אותיות אַליין. און אַז מען קען דיין ענטפער נישט נאָכקוקן, זאָגט מען דיר דאָס גלייך און ווייזט דיר דעם טייטש — קיין רויטער X באַקומסטו דערפאַר נישט."
        :"Tap a word and write what it means. If you want just a piece, tap the letters themselves. And if your answer cannot be checked, you are told so right away and shown the teitch — you never get a red X for it."},
   {go:tab(4,()=>{bMode="learn";}),sel:".bgrid",
    t:yi?"בנינים":"Binyanim",
@@ -11863,9 +12510,8 @@ function tourEnd(){
       /* the tour's tab hops stopped whatever was running, so a game he was in
          the middle of comes back at the start rather than not at all */
       gSel=bk.gSel;G=null;
-      lsSet("home",!!bk.atHome);
-    }else{
-      lessonOn=false;fromHome=false;atHome=true;lsSet("home",true);subView=null;gSel=null;
+      }else{
+      lessonOn=false;fromHome=false;atHome=true;subView=null;gSel=null;
     }
   });
   try{window.scrollTo({top:0});}catch(e){}
@@ -12076,13 +12722,13 @@ function makeRound(n){
        twins - it printed מיר beside מיר / אונז / אונזער, and "him" beside
        "his / him", and marked the boy wrong for picking either. A teitch with
        a slash is a list of meanings; two options may share none of them. */
-    const mineP=sayParts(mine);
+    const mineP=sayKeys(mine);
     const seenA={};seenA[mine]=1;const takenA=mineP.slice();const wrong=[];
     shuffle(AFFIX.filter(x=>!x.nd)).forEach(x=>{
       if(wrong.length>=n-1)return;
       const t=lang==="yi"?x.yi:x.en;
       if(!t||seenA[t])return;
-      const tp=sayParts(t);
+      const tp=sayKeys(t);
       if(tp.some(y=>takenA.indexOf(y)>=0))return;
       seenA[t]=1;tp.forEach(y=>takenA.push(y));wrong.push(t);});
     /* a short row of buttons is its own giveaway, so top up if we have to -
@@ -12092,7 +12738,7 @@ function makeRound(n){
       if(wrong.length>=n-1)return;
       const t=lang==="yi"?x.yi:x.en;
       if(!t||seenA[t])return;
-      if(sayParts(t).some(y=>mineP.indexOf(y)>=0))return;
+      if(sayKeys(t).some(y=>mineP.indexOf(y)>=0))return;
       seenA[t]=1;wrong.push(t);});
     return {q:word,qnode:()=>affixSpans(word,a),qlabel:a.g==="pre"?tr().qPre:tr().qSuf,
             right:mine,opts:shuffle([mine].concat(wrong)),sk:[a.id],rtl:true};
@@ -12113,22 +12759,124 @@ function makeRound(n){
     /* Focusing picks what he PRACTISES, never what the answer can be. The
        answer set must never be smaller than the row of buttons, or a boy who
        says the same thing every time beats one who reads the word. */
+    /* i104, the twin of the drill's i103 and worse here. The floor was
+       `if(want.length>=n)` with n the BUTTON COUNT, so the narrowing to his
+       open binyonim only bit once he had opened as many binyonim as there
+       are buttons. Below that `kinds` stayed all seven and the answer could
+       be any of them. Drills measured it through this very function, 500
+       rounds a cell, both languages - how often the binyan he is ASKED about
+       is one he has NOT opened:
+
+         open   3 buttons      4 buttons      6 buttons
+          1     84.6 / 86.2%   86.8 / 85.8%   87.4 / 85.8%
+          2     71.4 / 73.4%   72.4 / 68.6%   70.8 / 71.0%
+          3      0             55.8 / 58.6%   57.4 / 53.6%
+          4      0              0             41.8 / 42.0%
+          7      0              0              0
+
+       The zeros are exactly where open >= n, which is why nobody saw it:
+       every cell anyone had looked at was a zero. A boy at level 2 was handed
+       הִתְפַּלֵּל → הִתְפַּעֵל and יוּמַת → הֻפְעַל.
+
+       THE RULE, settled at i103: the binyan that is the ANSWER is always one
+       he has open, and the button row follows the answers. Two open is a
+       two-button question, and 50% is honestly its chance - i23's ruling for
+       גוף און זמן - which the four-in-a-row mastery rule turns into 1 in 16.
+
+       Not shared with the placement check. plAsk routes "binyan" to
+       plAskBinyan, which walks BORDER itself and is SUPPOSED to probe above
+       his level; plAskGen only ever sets gTopic to shoresh, affix or verb.
+       Checked by counting the entries into this branch during a placement
+       run, not by reading the call sites. */
+    syncBinPick();
     const want=kinds.filter(b=>binPick.indexOf(b)>=0);
-    if(want.length>=n)kinds=want;
-    if(kinds.length){
+    if(want.length)kinds=want;
+    if(kinds.length>=2){
       const bn=kinds[(Math.random()*kinds.length)|0];
       const ws=byB[bn],w=ws[(Math.random()*ws.length)|0];
       /* The foils come out of the same set the answer came out of. Drawing
          the answer from the four he picked and the foils from all seven left
          the answer wearing a label: the picked four are the short names, so
-         "pick the shortest" was right 42% of the time without reading. */
-      let pool3=kinds.filter(x=>x!==bn);
-      if(pool3.length<n-1)
-        pool3=["קל","נפעל","פיעל","פועל","הפעיל","הופעל","התפעל"].filter(x=>x!==bn);
-      const wrong=shuffle(pool3).slice(0,n-1);
+         "pick the shortest" was right 42% of the time without reading.
+         THE TOP-UP IS GONE for the same reason. It fired whenever his open
+         set was smaller than the row, and it put his two or three familiar
+         names among strangers - the loudest label of all. The row is as wide
+         as his open set and no wider. */
+      const wrong=shuffle(kinds.filter(x=>x!==bn)).slice(0,n-1);
       /* the answer is shown pointed; the skill is still keyed on the bare id */
       return {q:w.t,qlabel:tr().qBinyan,right:binName(bn),
               opts:shuffle([bn].concat(wrong)).map(binName),sk:["b_"+bn],rtl:true};
+    }
+    if(kinds.length===1){
+      /* One open binyan: "which binyan is this?" would be a single button,
+         and a one-button question is not a question. So the card turns over,
+         exactly as the drill's does - the binyan on top, four WORDS
+         underneath, one of them his. That is a real question on his first
+         day, and the foils coming from binyanim he has never met costs him
+         nothing: he does not have to recognise a wrong answer.
+         A foil may never be a word that is ALSO in his binyan - the bank
+         lists a few words twice - or the row would carry two right answers. */
+      const bn=kinds[0],ws=byB[bn];
+      const mine={};ws.forEach(x=>{mine[canonHe(x.t)]=1;});
+      /* EVERY FOIL THE SAME LENGTH AS THE ANSWER, and the ANSWER chosen from
+         the lengths where that is possible - target first, the way i18 and
+         i23 settled it, rather than word first and foils patched around it.
+         Measured the moment this shape existed: "pick the shortest word" was
+         right 47% of a three-button row against a 33% chance. On his first
+         day his one open binyan is קל, and a קל word is short - בָּרָא, יָשַׁב -
+         while נפעל, הפעיל, הופעל and התפעל each carry a letter in front. So
+         the answer was the short one and he never had to read it. Matching
+         the nearest length took it to 41%: still a tell, because a
+         three-letter word is almost certainly קל and there is no
+         three-letter foil in the bank to stand beside it. Choosing the
+         length first removes the question that cannot be asked honestly
+         instead of dressing it up. splitLetters, so nekudos do not count. */
+      const oLen={},seenO={};
+      Object.keys(byB).forEach(b2=>{if(b2===bn)return;
+        byB[b2].forEach(x=>{const c=canonHe(x.t);
+          if(seenO[c]||mine[c])return;seenO[c]=1;
+          const L=splitLetters(x.t).length;(oLen[L]=oLen[L]||[]).push(x.t);});});
+      const mLen={};ws.forEach(x=>{const L=splitLetters(x.t).length;
+        (mLen[L]=mLen[L]||[]).push(x);});
+      /* And where one length cannot fill the whole row, THE ROW GETS
+         NARROWER - it does not get padded with longer words. Padding is what
+         put the tell back at six buttons: 31% for "pick the shortest"
+         against a 17% chance, because no single letter-count has five foils
+         in the bank. A three-button question is an honest question; a
+         six-button one with the answer wearing its length is not. Same
+         ruling as i23 and as the forward shape two lines up. */
+      /* Prefer a length that can fill the WHOLE row, and only narrow when
+         none can - Drills' point from the drill side: supply decides whether
+         exact matching is affordable, so look at the supply first. Of their
+         29 BPOOL words 28 had four or more same-length foils. */
+      const full=Object.keys(mLen).filter(L=>(oLen[L]||[]).length>=n-1);
+      const can=full.length?full:Object.keys(mLen).filter(L=>(oLen[L]||[]).length>=2);
+      const use=can.length?can:Object.keys(mLen).filter(L=>(oLen[L]||[]).length>=1);
+      let w=null,wrong=[];
+      if(use.length){
+        const L=use[(Math.random()*use.length)|0];
+        w=mLen[L][(Math.random()*mLen[L].length)|0];
+        /* Same letter count took "shortest" and "longest" to chance and left
+           a third strategy standing: "pick the one with the fewest marks"
+           was right 31.4% of a six-button row against 16.7%. A קל form is
+           plainly less busy than a הִתְפַּעֵל one, so inside a single length
+           the marks still separate them. Nearest mark count first, shuffled
+           inside each distance - the same move as the length, one layer
+           down, and it costs no supply because it only reorders a bucket
+           that is already the right length. It gets it to 29.8%, not to
+           chance: at one open binyan the answer is ALWAYS קל, so any
+           property of קל is a tell, and being less busy is one of its real
+           properties rather than an accident of the bank. Reported as
+           measured rather than dressed up. */
+        const marks=t=>String(t).length-splitLetters(t).length;
+        const m0=marks(w.t),byM={};
+        oLen[L].forEach(t=>{const d=Math.abs(marks(t)-m0);(byM[d]=byM[d]||[]).push(t);});
+        Object.keys(byM).map(Number).sort((a,b)=>a-b).forEach(d=>{
+          shuffle(byM[d]).forEach(t=>{if(wrong.length<n-1)wrong.push(t);});});
+      }
+      if(wrong.length)
+        return {q:binName(bn),qlabel:tr().bdrillF,right:w.t,
+                opts:shuffle([w.t].concat(wrong)),sk:["b_"+bn],rtl:true};
     }
     gTopic="words";
   }
@@ -12352,7 +13100,12 @@ function gameClimb(){
 function sortTargets(){
   if(gTopic==="binyan"){
     syncBinPick();
-    const use=(binPick&&binPick.length>=2)?BIDS.filter(b=>binPick.indexOf(b)>=0):BIDS.slice();
+    /* i104, third site. The >=2 floor meant a boy with one binyan open was
+       handed a chart of all SEVEN and asked to sort words into הִתְפַּעֵל. The
+       boxes here ARE the answer set, so narrowing them is the whole fix; the
+       caller already tells him when fewer than three boxes have words, which
+       is what a one- or two-binyan chart is. */
+    const use=(binPick&&binPick.length)?BIDS.filter(b=>binPick.indexOf(b)>=0):BIDS.slice();
     return use.map(b=>({k:"b|"+b,lab:binName(b),row:"b"}));
   }
   const out=[];
@@ -12411,13 +13164,83 @@ function gameSort(){
   hud.appendChild(pScore);hud.appendChild(pGoal);hud.appendChild(chain);hud.appendChild(pBest);
   host.appendChild(hud);
 
+  /* THREE BLOTS. A wrong box costs one; at three the sheet is spoiled and
+     the round is over. This is the whole of his complaint - "what do I lose
+     from clicking the wrong things?" - and it is why the chart can no longer
+     be filled by tapping every box in turn. */
+  const BLOTS=3;
+  const blotRow=el("div","sblots");host.appendChild(blotRow);
+  host.appendChild(el("div","sblothint",tr().sBlotHint));
+
+  /* AND SOMETHING TO COLLECT ON THE WAY, which he asked to be chumash-
+     connected: a שורש, one letter every three right answers. Filling it
+     wipes a blot if he has one, and if he is clean it is worth three points.
+     The letters are shoresh green, the colour they are everywhere else. */
+  const rootPool=(function(){
+    const live2={};
+    try{shSel.forEach(i=>{const st=SHSETS[i];if(st)st.roots.forEach(r=>live2[r]=1);});}catch(e){}
+    /* THREE letters exactly. A four-letter root needs eight right answers
+       and the chart has seven boxes, so it could never be finished - a
+       reward he cannot reach is not a reward. Measured before this: the
+       shoresh never completed once in a full round. */
+    let ks=Object.keys(live2).filter(r=>shLetters(r).length===3);
+    if(ks.length<2){ks=Object.keys(SHLEVEL||{}).filter(r=>shLetters(r).length===3);}
+    return ks;
+  })();
+  const rootLab=el("div","srootlab",tr().sRootLbl);
+  const rootRow=el("div","sroot");host.appendChild(rootRow);
+  const rootSay=el("div","srootdone");host.appendChild(rootSay);
+
   const ask=el("div","sask");host.appendChild(ask);
   const card=el("div","sword");host.appendChild(card);
   host.appendChild(el("div","shint",tr().sDrag));
   const boardEl=el("div","sboard");host.appendChild(boardEl);
   host.appendChild(whyNote("gSortSub",tr().gSortSub));
 
-  G={score:0,run:0,best:0,lock:false,filled:{},left:live.length,word:null,want:null};
+  G={score:0,run:0,best:0,lock:false,filled:{},left:live.length,word:null,want:null,
+     blots:0,root:null,got:0,streak:0};
+
+  function newRoot(){
+    G.root=rootPool.length?rootPool[(Math.random()*rootPool.length)|0]:null;
+    G.got=0;G.streak=0;paintRoot();
+  }
+  function paintBlots(){
+    blotRow.innerHTML="";
+    for(let i=0;i<BLOTS;i++){
+      const d=el("div","sblot"+(i<G.blots?" spent":""));
+      d.appendChild(svg(P_BLOT));blotRow.appendChild(d);
+    }
+  }
+  function paintRoot(){
+    rootRow.innerHTML="";
+    if(!G.root)return;
+    rootRow.appendChild(rootLab);
+    shLetters(G.root).forEach((c,i)=>{
+      rootRow.appendChild(el("div","srl"+(i<G.got?" got":""),i<G.got?c:""));
+    });
+  }
+  /* TWO right answers in a row hand over the next letter, so a three-letter
+     shoresh costs six. The chart has seven boxes and he has three blots, so
+     a boy who plays well finishes it and a boy who does not, does not.
+     At one letter per three it needed nine right answers on a seven-box
+     chart and was never once collected in a whole round - measured.
+     A wrong answer costs a blot and starts the two again; it does NOT take a
+     letter back, because what he has earned never goes down. */
+  function creditRoot(){
+    if(!G.root)return;
+    G.streak++;
+    if(G.streak<2)return;
+    G.streak=0;G.got++;
+    paintRoot();
+    if(G.got>=shLetters(G.root).length){
+      if(G.blots>0){G.blots--;paintBlots();rootSay.textContent=tr().sRootWin;}
+      else{G.score+=3;pScore.innerHTML="<b>"+G.score+"</b> "+tr().gScore;
+           rootSay.textContent=tr().sRootPts;}
+      confetti(22);
+      const say=rootSay;
+      setTimeout(()=>{if(!G||G.over)return;say.textContent="";newRoot();},1400);
+    }
+  }
 
   /* His idea: drag the word into the box instead of tapping the box. Dropping
      on a box calls exactly the same answer() a tap does, so TAP STILL WORKS -
@@ -12531,14 +13354,19 @@ function gameSort(){
       card.className="sword gone";
       beep(640+Math.min(G.run,6)*70,.13,"triangle",.13);
       if(G.run>=3)confetti(16);
-      paintGoal();paintChain();
+      paintGoal();paintChain();creditRoot();
       setTimeout(()=>{if(!G||G.over)return;paintBoard();
         if(Object.keys(G.filled).length>=live.length)return finish();
         nextWord();},620);
     }else{
       b.classList.add("wrong");
       card.className="sword shake";
-      G.run=0;paintChain();sBad();
+      G.run=0;G.streak=0;paintChain();sBad();
+      G.blots++;paintBlots();
+      if(G.blots>=BLOTS){
+        setTimeout(()=>{if(!G||G.over)return;lose();},700);
+        return;
+      }
       setTimeout(()=>{if(!G||G.over)return;
         try{b.classList.remove("wrong");}catch(e){}
         card.className="sword";G.lock=false;},620);
@@ -12548,7 +13376,12 @@ function gameSort(){
     confetti(90);
     gameOver("sort",G.score);
   }
-  paintGoal();paintBoard();nextWord();
+  function lose(){
+    /* the score he earned still counts - points are a lifetime total and
+       never go down. What ends is the round. */
+    gameOver("sort",G.score,tr().sLost);
+  }
+  paintGoal();paintBlots();newRoot();paintBoard();nextWord();
 }
 
 function viewGames(){
@@ -12783,9 +13616,15 @@ function pairMaker(){
     BPOOL.forEach(x=>{if(x&&x.b&&x.t)(byB[x.b]=byB[x.b]||[]).push(x);});
     const all=Object.keys(byB);
     return ()=>{
+      /* i104 again, same floor, same game shelf. A board of pairs needs at
+         least two binyanim to be a board at all - the pairs are deduped on
+         the binyan side, so one kind makes exactly one pair - and with fewer
+         than that the game says so rather than quietly dealing him binyanim
+         he has never met. gameMatch holds the sThin guard. */
+      syncBinPick();
       const want=all.filter(b=>binPick.indexOf(b)>=0);
-      const kinds=want.length>=4?want:all;
-      if(!kinds.length)return null;
+      const kinds=want.length?want:all;
+      if(kinds.length<2)return null;
       const bn=kinds[(Math.random()*kinds.length)|0],ws=byB[bn];
       const w=ws[(Math.random()*ws.length)|0];
       return {a:w.t,b:binName(bn),w:w,sk:["b_"+bn]};};
@@ -12827,6 +13666,10 @@ function gameMatch(){
   host.appendChild(gameHead(tr().gMatch));
   if(!rec)host.appendChild(el("div","note",tr().nolearner));
   const ROWS=5, GOAL=20, SECS=90;
+  /* i104: on בנינים with only one binyan open there is one honest pair in
+     the whole bank, and a one-row board is not a game. Told, not dealt -
+     the same thing וואו געהערט עס has always done when its chart is thin. */
+  if(makePairs(3).length<3){host.appendChild(el("div","note",tr().sThin));return;}
 
   const hud=el("div","hud");
   const pScore=el("span","pill");pScore.innerHTML="<b>0</b> "+tr().gScore;
@@ -12994,8 +13837,9 @@ function gameMatch(){
   paintGoal();
   if(mClock){
     fill.style.width="100%";
+    const myG=G;              /* this timer belongs to THIS game only */
     G.tick=setInterval(()=>{
-      if(!G||G.over)return;
+      if(G!==myG||G.over)return;
       G.left--;fill.style.width=(100*G.left/SECS)+"%";
       bar.className="timerbar"+(G.left<=12?" low":"");
       if(G.left<=5&&G.left>0)sTick();
@@ -13014,18 +13858,44 @@ function wordSegs(w){
   if(ro.length!==L.length)return null;
   let i=0;const pre=[];
   while(i<L.length&&(ro[i]==="s"||ro[i]==="a")){pre.push({r:ro[i],t:L[i]});i++;}
-  if(!pre.length||pre.length>2)return null;
+  /* HIS CALL 2026-12-15: "we should expand the bank of words in the game -
+     there are so many we can use." It demanded a תחילית, so every word whose
+     only piece is an ENDING was thrown away before anything else looked at
+     it - דְּבָרוֹ, שְׁמוֹ, אֲבִיהֶם, בְּנוֹ and the rest. The game's own subject is
+     תחיליות און סופיות; a word that teaches the סופית half belongs in it.
+     Three or more pieces in front is still out: it is one lesson a card. */
+  if(pre.length>2)return null;
   let j=L.length;
   while(j>i&&ro[j-1]==="k")j--;
   const suf=(j<L.length)?{r:"k",t:L.slice(j).join("")}:null;
   const core=L.slice(i,j).join("");
   if(!core&&!suf)return null;
+  if(!pre.length&&!suf)return null;   /* nothing to build */
   return {pre:pre,core:core,suf:suf,n:pre.length+(suf?1:0)};
 }
 function segBase(t){return splitLetters(t).map(c=>baseLetter(c[0])).join("");}
 /* which שימוש / סופית is this piece? - so the right skill gets the credit */
 function affixForSeg(sg){
   const b=segBase(sg.t),want=sg.r==="k"?["sy","sr"]:["pre"];
+  /* THE POINTED FORM FIRST. segBase strips the nekudos, and three rows are
+     the same letter once they come off: ו is pre_vav "און", וֹ is sy_vav
+     "זיין", וּ is sr_vav "זיי / איר" (added seq 332). A bare compare returns
+     whichever row AFFIX lists first, so a וּ ending was credited to sy_vav -
+     the boy builds the plural ending correctly and his record learns he knows
+     "his". sy_vav is listed first, so it won every time.
+     Latent until a וּ word reaches the pool - today the only suffix vavs the
+     game serves are בּוֹ and לוֹ, both genuine sy_vav - but buildPool gates on
+     this id too, so the day one arrives it is also admitted on the wrong
+     skill's unlock. Fixed before the data grows into it, not after.
+     Prefixes carry the word's own vowel (וְ, וַ) and never match a row's
+     pointed text, so they fall through to the bare pass exactly as before. */
+  const t=canonHe(sg.t);
+  for(let i=0;i<AFFIX.length;i++){
+    const a=AFFIX[i];
+    if(want.indexOf(a.g)<0)continue;
+    const raw=(a.forms&&a.forms.length)?a.forms:[a.t];
+    if(raw.some(f=>canonHe(String(f))===t))return a.id;
+  }
   for(let i=0;i<AFFIX.length;i++){
     const a=AFFIX[i];
     if(want.indexOf(a.g)<0)continue;
@@ -13039,6 +13909,13 @@ function affixForSeg(sg){
    front letter out of them is guessing, not reading. They stay out. */
 const BNOT={lifnei:1,lefanav:1,lefanecha:1,lemaan:1,baavur:1,lamah:1,levado:1,hayom:1};
 let BWPOOL=null,BWKEY="";
+/* the Enter listener belonging to the board that is on screen. It unhooks
+   itself the first time a key is pressed after the board has gone, but a boy
+   who leaves without touching the keyboard would leave an inert one behind
+   each visit - so the next board takes the old one off before hooking its
+   own. Measured: one listener on the document, three round trips in and out,
+   still one. */
+let BKEY=null;
 /* This game lives on the תחיליות און סופיות topic, so HIS level here is the
    affix ladder (ASETS, four groups), not the 50-level word ladder. It used to
    walk allWords() and never ask either question: measured on a brand-new boy,
@@ -13118,13 +13995,45 @@ function gameBuild(){
    mkSvg("rect",{"class":"lkpin",x:30,y:51,width:4,height:11,rx:2})
   ].forEach(n=>lk.appendChild(n));
   lockw.appendChild(lk);wrap.appendChild(lockw);
+  const KEYS=3;
+  const keyRow=el("div","bkeys");wrap.appendChild(keyRow);
+  const keyHint=el("div","bkeyhint",tr().bKeysHint);wrap.appendChild(keyHint);
+  const bSay=el("div","bsay");wrap.appendChild(bSay);
   const strip=el("div","bstrip");wrap.appendChild(strip);
   const whole=el("div","bwhole");wrap.appendChild(whole);
-  const trayP=el("div","btray"),trayS=el("div","btray");
-  wrap.appendChild(trayP);wrap.appendChild(trayS);
+  const trayB=el("div","btray");
+  wrap.appendChild(trayB);
+
+  /* HIS CALL 2026-12-15, four things in one breath: "once i press the wrong
+     thing, i can't undo it ... let's take off the words under the empty boxes
+     ... the game doesn't allow one to press on a suffix letter to go into a
+     prefix letter box. the game should just be - click a letter, and it can go
+     in any empty box, but you can take it out and fix before clicking check or
+     enter."
+     What it was: two trays, each wired to its own kind of box, and the moment
+     the last box filled it judged on its own. So the first tap was the whole
+     answer - there was nothing to fix and nothing to decide. The split trays
+     also did half the work for him: a piece in the סופיות tray could only be
+     an ending, so he never had to know it was one.
+     What it is: ONE tray, every box neutral and empty, any piece into any box,
+     any box emptied again by tapping it - and nothing is judged until he says
+     he is ready. The order of the pieces is now his to get right, which is the
+     lesson the game is named after. */
+  const act=el("div","bact");
+  const chk=el("button","btn",tr().bCheck);chk.type="button";chk.disabled=true;
+  const clr=el("button","pbtn",tr().bClear);clr.type="button";
+  act.appendChild(chk);act.appendChild(clr);host.appendChild(act);
   host.appendChild(whyNote("gBuildSub",tr().gBuildSub));
 
-  G={score:0,done:0,run:0,best:0,left:SECS,tick:0,lock:false};
+  G={score:0,done:0,run:0,best:0,left:SECS,tick:0,lock:false,aim:null,
+     keys:KEYS,bonus:false,clean:0};
+  function paintKeys(){
+    keyRow.innerHTML="";
+    for(let i=0;i<KEYS;i++){
+      const d=el("div","bkey"+(i<G.keys?"":" gone"));
+      d.appendChild(svg(P_KEY));keyRow.appendChild(d);
+    }
+  }
 
   function paintGoal(){pGoal.textContent=G.done+" / "+GOAL+" "+tr().bWords;}
   function paintChain(){
@@ -13133,11 +14042,23 @@ function gameBuild(){
     chain.appendChild(svg(P_FLAME));
     chain.appendChild(document.createTextNode("×"+Math.min(G.run,5)+" "+tr().gChain));
   }
-  function opts(right,bank,n){
+  /* One tray now, so the foils come out of both banks together. The dedup is
+     on segBase, which strips the marks - the same rule he gave the posuk game
+     on the same day: no two options may read alike and be told apart by a
+     nekuda. It matters more here, because ו (און), וֹ (זיין) and וּ (זיי) are
+     one letter three times over once the marks come off. */
+  function opts(it){
     const keep={},out=[];
+    const right=it.sg.pre.slice();if(it.sg.suf)right.push(it.sg.suf);
     right.forEach(sg=>{keep[segBase(sg.t)]=1;out.push(sg);});
-    const rest=shuffle(Object.keys(bank).filter(b=>!keep[b]));
-    for(const b of rest){if(out.length>=n)break;out.push(bank[b]);}
+    const rest=[],seen={};
+    [preBank,sufBank].forEach(bank=>{
+      Object.keys(bank).forEach(b=>{
+        if(keep[b]||seen[b])return;
+        seen[b]=1;rest.push(bank[b]);});});
+    shuffle(rest);
+    const want=out.length+4;
+    for(const sg of rest){if(out.length>=want)break;out.push(sg);}
     return shuffle(out);
   }
   /* two-piece words carry more of the lesson than another וַ+verb, so they
@@ -13161,55 +14082,93 @@ function gameBuild(){
     target.textContent=teitch(it.w);
     whole.textContent="";
     strip.className="bstrip";strip.innerHTML="";
-    lockw.className="blockw";
-    const put=(sl,cls,cap)=>{
+    /* three clean builds in a row and the NEXT lock is a bonus lock. It is
+       set here, before he sees the word, so the pulse is a promise he can
+       see coming - and judge() is what pays it.
+       On its OWN counter, not on the chain: driving it off G.run made every
+       word from the fourth on a bonus word, because G.run only grows. The
+       counter is spent when the bonus is handed over. */
+    G.bonus=(G.clean>=3);
+    if(G.bonus)G.clean=0;
+    lockw.className="blockw"+(G.bonus?" bonus":"");
+    /* the line is NOT wiped here. round() runs 820ms after a right answer,
+       so clearing it meant "אַ שליסל צוריק" was on screen for under a second
+       and a boy would miss what he had just won. Measured: the walk could
+       not read it either. It is cleared at the top of judge instead, so it
+       stands for the whole of the next word. */
+    if(G.bonus)bSay.textContent=tr().bBonusOn;
+    /* NO CAPTION UNDER A BOX. It used to read אות השימוש / סופית / דער וואָרט,
+       which named the piece he was supposed to work out - and with one tray
+       feeding every box, a box that says סופית is simply the answer. The
+       words are not lost: the slot takes the piece's own role COLOUR the
+       moment it is placed, which is the same lesson told after the choice
+       instead of before it. */
+    const put=(sl)=>{
       const wr=el("div","bslotw");
-      const d=el("div","bslot "+cls);d.onclick=()=>pull(sl);sl.el=d;
-      wr.appendChild(d);wr.appendChild(el("div","bcap",cap));strip.appendChild(wr);};
-    G.slots.filter(sl=>sl.r!=="k").forEach(sl=>put(sl,sl.r,segLabel(sl.r)));
+      const d=el("div","bslot");d.onclick=()=>tap(sl);sl.el=d;
+      wr.appendChild(d);strip.appendChild(wr);};
+    G.slots.filter(sl=>sl.r!=="k").forEach(put);
     if(it.sg.core){
       const wr=el("div","bslotw");
       wr.appendChild(el("div","bcore",it.sg.core));
-      wr.appendChild(el("div","bcap",segLabel("")));
       strip.appendChild(wr);}
-    G.slots.filter(sl=>sl.r==="k").forEach(sl=>put(sl,"k",segLabel("k")));
-    tray(trayP,opts(it.sg.pre,preBank,Math.max(4,it.sg.pre.length+3)),tr().bPre,false);
-    if(it.sg.suf)tray(trayS,opts([it.sg.suf],sufBank,4),tr().bSuf,true);
-    else trayS.innerHTML="";
+    G.slots.filter(sl=>sl.r==="k").forEach(put);
+    /* built once and handed over, so what a test reads is what he sees */
+    const pieces=opts(it);
+    tray(trayB,pieces,tr().bPieces);
+    chk.disabled=true;
     hilite();
   }
-  function tray(box,list,label,isSuf){
+  function tray(box,list,label){
     box.innerHTML="";
     box.appendChild(el("div","btraylab",label));
     list.forEach(sg=>{
-      const b=el("button","bopt "+(isSuf?"k":sg.r),sg.t);b.type="button";
-      b.onclick=()=>push(sg,b,isSuf);
+      const b=el("button","bopt",sg.t);b.type="button";
+      b.onclick=()=>push(sg,b);
       box.appendChild(b);});
   }
-  function hilite(){
-    let first=null;
-    G.slots.forEach(sl=>{sl.el.classList.remove("on");if(!sl.got&&!first)first=sl;});
-    if(first&&!G.lock)first.el.classList.add("on");
+  /* the box he is filling next: the one he tapped, or else the first empty */
+  function aimAt(){
+    if(G.aim&&!G.aim.got)return G.aim;
+    return G.slots.filter(x=>!x.got)[0]||null;
   }
-  function push(sg,btn,isSuf){
+  function hilite(){
+    G.slots.forEach(sl=>sl.el.classList.remove("on"));
     if(G.lock)return;
-    const sl=G.slots.filter(x=>!x.got&&((x.r==="k")===isSuf))[0];
+    const t=aimAt();if(t)t.el.classList.add("on");
+  }
+  function paintCheck(){chk.disabled=G.lock||!G.slots.every(x=>x.got);}
+  function tap(sl){
+    if(G.lock)return;
+    if(sl.got){pull(sl);return;}
+    G.aim=sl;hilite();
+  }
+  function push(sg,btn){
+    if(G.lock)return;
+    const sl=aimAt();
     if(!sl)return;
     sl.got=sg;sl.btn=btn;btn.disabled=true;
-    sl.el.textContent=sg.t;sl.el.classList.add("full");
+    sl.el.textContent=sg.t;
+    /* the COLOUR COMES FROM THE PIECE, not from the box it landed in. A
+       סופית dropped in the first box is violet there, because it is still a
+       סופית - the board must not paint a lie to make a wrong answer look
+       tidy. The box is the thing he got wrong; the piece is what it is. */
+    sl.el.className="bslot full "+(sg.r||"");
     beep(540,.07,"triangle",.09);
-    hilite();
-    if(G.slots.every(x=>x.got))setTimeout(judge,260);
+    G.aim=null;hilite();paintCheck();
   }
   function pull(sl){
     if(G.lock||!sl.got)return;
     sl.btn.disabled=false;sl.got=null;sl.btn=null;
-    sl.el.textContent="";sl.el.classList.remove("full");
-    hilite();
+    sl.el.textContent="";sl.el.className="bslot";
+    G.aim=sl;hilite();paintCheck();
   }
+  chk.onclick=()=>{if(!G||G.lock)return;if(G.slots.every(x=>x.got))judge();};
+  clr.onclick=()=>{if(!G||G.lock)return;G.slots.slice().forEach(sl=>{if(sl.got)pull(sl);});G.aim=null;hilite();};
   function judge(){
     if(!G||G.over||G.lock)return;
     G.lock=true;
+    bSay.textContent="";
     const it=G.it;
     const ok=G.slots.every(sl=>sl.got&&sl.got.t===sl.want.t);
     const sk=["w_"+it.w.k];
@@ -13222,6 +14181,17 @@ function gameBuild(){
       whole.textContent=it.w.t;
       G.run++;if(G.run>G.best)G.best=G.run;
       G.score+=1+Math.min(G.run-1,4);
+      if(G.bonus){
+        /* worth triple, and it buys a key back when one is missing. When he
+           is already carrying all three it is worth three points instead -
+           a reward he cannot use is not a reward, which is what the shoresh
+           in וואו געהערט עס taught. */
+        G.score+=2;
+        if(G.keys<KEYS){G.keys++;paintKeys();bSay.textContent=tr().bBonusKey;}
+        else{G.score+=3;bSay.textContent=tr().bBonusPts;}
+        confetti(24);
+      }
+      G.clean++;
       G.done++;
       pScore.innerHTML="<b>"+G.score+"</b> "+tr().gScore;
       paintGoal();paintChain();
@@ -13233,7 +14203,14 @@ function gameBuild(){
       lockw.className="blockw stuck";
       whole.style.color="var(--bad)";
       whole.textContent=it.w.t;
-      G.run=0;paintChain();sBad();
+      G.run=0;G.clean=0;paintChain();sBad();
+      G.keys--;paintKeys();bSay.textContent="";
+      if(G.keys<=0){
+        setTimeout(()=>{if(!G||G.over)return;whole.style.color="";
+          /* the score he earned still counts - points never go down */
+          gameOver("build",G.score,tr().bLost);},1500);
+        return;
+      }
       setTimeout(()=>{if(!G||G.over)return;whole.style.color="";round();},1500);
     }
   }
@@ -13254,11 +14231,29 @@ function gameBuild(){
     again.onclick=()=>{G=null;sStart();render();};
     box.appendChild(again);c.appendChild(box);host.appendChild(c);
   }
+  /* "before clicking check or enter" - so Enter does what the button does.
+     The listener is on the document because the focus moves to whichever tray
+     button he last pressed, and it takes ITSELF off the moment this board is
+     no longer on screen. That is the ghost-loop lesson (i85) applied to a
+     listener instead of a timer: it carries the identity of the game that
+     made it, and a stale one does nothing and then unhooks. */
+  if(BKEY){document.removeEventListener("keydown",BKEY);BKEY=null;}
+  const myKG=G;
+  const onKey=(e)=>{
+    if(!document.body.contains(wrap)){document.removeEventListener("keydown",onKey);return;}
+    if(!G||G!==myKG||G.over||G.lock)return;
+    if(e.key!=="Enter")return;
+    if(G.slots.every(x=>x.got)){e.preventDefault();judge();}
+  };
+  BKEY=onKey;document.addEventListener("keydown",onKey);
+
+  paintKeys();
   round();paintGoal();
   if(mClock){
     fill.style.width="100%";
+    const myG=G;              /* this timer belongs to THIS game only */
     G.tick=setInterval(()=>{
-      if(!G||G.over)return;
+      if(G!==myG||G.over)return;
       G.left--;fill.style.width=(100*G.left/SECS)+"%";
       bar.className="timerbar"+(G.left<=12?" low":"");
       if(G.left<=5&&G.left>0)sTick();
@@ -13591,7 +14586,16 @@ function gamePasuk(){
       /* and the last word is the LINE, not the group. Matching the swap to
          the group it replaces is a proxy, and pasukClean runs over the join,
          so a proxy that agrees can still produce a line that does not. */
-      if(line!==p.y&&out.indexOf(line)<0&&CW(line)===CW(p.y)&&CL(line)===CL(p.y))
+      /* and the same rule for a whole line. The booklet holds some phrases
+         both pointed and unpointed, so two lines could read identically on
+         screen and differ only in whether the Yiddish carries its patach -
+         אַזוי צו זאָגן against אזוי צו זאגן. bareLetters strips the Yiddish
+         points as well as the Hebrew ones, which is what makes them compare
+         equal here. */
+      const lb=bareLetters(line);
+      if(line!==p.y&&out.indexOf(line)<0&&lb!==bareLetters(p.y)
+         &&!out.some(x=>bareLetters(x)===lb)
+         &&CW(line)===CW(p.y)&&CL(line)===CL(p.y))
         out.push(line);
     }
     return out;
@@ -13635,7 +14639,18 @@ function gamePasuk(){
      as likely to end up at an end as any foil is. */
   function pLenFoils(right,cands,n,len){
     const L=len||((t)=>splitLetters(String(t)).length);
-    const want=L(right),seen={};seen[canonHe(String(right))]=1;
+    /* HIS CALL 2026-12-15: "we shouldn't have two options that have the same
+       letters - the student shouldn't have to differentiate based on the
+       nekudos." He photographed בַּמָּטֶה / לָמַּטֶה / לְמַטֶּה / וּמַטֶּה and
+       וְהוּא / וָהוּא. canonHe KEEPS the marks, so כֵן and כֵּן were two keys
+       and both could stand on the same row.
+       Measured before this: 0.8-1% of rounds had two options identical once
+       the marks came off, and in almost every one the twin was of the RIGHT
+       answer - so he had to tell the answer from a copy of itself by a dot.
+       bareLetters is the file's existing stripper and is built on canonHe, so
+       this is not a second normaliser. */
+    const want=L(right),seen={},bseen={};
+    seen[canonHe(String(right))]=1;bseen[bareLetters(String(right))]=1;
     const by={};
     shuffle(cands.slice()).forEach(c=>{
       const k=canonHe(String(c));if(seen[k])return;
@@ -13644,9 +14659,9 @@ function gamePasuk(){
     const take=(d)=>{
       const a=by[d];
       while(a&&a.length){
-        const c=a.shift(),k=canonHe(String(c));
-        if(seen[k])continue;
-        seen[k]=1;out.push(c);return true;}
+        const c=a.shift(),k=canonHe(String(c)),bk=bareLetters(String(c));
+        if(seen[k]||bseen[bk])continue;
+        seen[k]=1;bseen[bk]=1;out.push(c);return true;}
       return false;};
     while(out.length<n&&take(0));
     for(let step=1;step<=8&&out.length<n;step++){
@@ -13989,8 +15004,9 @@ function gameFamily(){
   round();paintGoal();paintLives();
   if(mClock){
     fill.style.width="100%";
+    const myG=G;              /* this timer belongs to THIS game only */
     G.tick=setInterval(()=>{
-      if(!G||G.over)return;
+      if(G!==myG||G.over)return;
       G.left--;fill.style.width=(100*G.left/SECS)+"%";
       bar.className="timerbar"+(G.left<=12?" low":"");
       if(G.left<=5&&G.left>0)sTick();
@@ -14146,6 +15162,7 @@ function gameCatch(){
   const cstGoal = (cstNow&&!cstNow.endless) ? cstNow.goal : 0;
   G={score:0,lives:3,items:[],queue:[],raf:0,cx:.5,over:false,r:null,sinceSpawn:0,lastT:0,
      put:cstPut,goal:cstGoal,stage:cstNow?cstNow.k:null,hit:false};
+  const myG=G;                /* the falling loop belongs to THIS game only */
   if(cstGoal)pGoal.textContent="0 / "+cstGoal;
 
   function drawLives(){
@@ -14302,7 +15319,13 @@ function gameCatch(){
     field.appendChild(f);setTimeout(()=>f.remove(),900);
   }
   function step(ts){
-    if(!G||G.over)return;
+    /* A loop belongs to ONE game. G is a module-level global that every game
+       replaces, so a frame scheduled here could fire once G had become
+       another game's state - truthy, no `over`, no `items` - and
+       `for(const it of G.items)` threw in his face mid-question. Identity,
+       not shape: the loop stops the moment G is not the object it was
+       started for, whichever exit replaced it. */
+    if(G!==myG||G.over)return;
     const dt=G.lastT?Math.min((ts-G.lastT)/16.67,3):1;G.lastT=ts;
     const H=field.clientHeight,W=field.clientWidth;
     const mouthTop=H-56, halfW=54;
@@ -14522,8 +15545,9 @@ function gameClock(){
     G.over=true;
     gameOver("clockrun",G.score);
   }
+  const myG=G;                /* this timer belongs to THIS game only */
   G.tick=setInterval(()=>{
-    if(!G||G.over)return;
+    if(G!==myG||G.over)return;
     const L=left();paintTime();
     if(L<=5&&L>0&&Math.abs(L-Math.round(L))<0.06)sTick();
     if(L<=0)endRun();
@@ -14550,7 +15574,7 @@ function gameHead(title){
   const s=streakChip();if(s)b.appendChild(s);
   return b;
 }
-function gameOver(key,score){
+function gameOver(key,score,note){
   const g=G;gStop();G={over:true};
   const best=gSaveBest(key,score);
   if(best){sWin();confetti(90);} else sBad();
@@ -14562,6 +15586,10 @@ function gameOver(key,score){
   const box=el("div","gover");
   box.appendChild(el("div","num",String(score)));
   box.appendChild(el("div","lbl",key==="climb"?tr().gRungs:tr().gRight));
+  /* when a game ENDS ON HIM rather than finishing, say so - a score card
+     that reads the same whether he cleared the board or ran out of lives
+     tells him nothing about what just happened */
+  if(note)box.appendChild(el("div","goverwhy",note));
   if(best)box.appendChild(el("div","newbest",tr().gNewBest));
   else box.appendChild(el("div","lbl",tr().gBest+": "+gBest(key)));
   const again=el("button","btn",tr().gAgain);again.type="button";
@@ -14770,7 +15798,7 @@ function viewPlacement(){
   const back=el("button","btn ghost",tr().repBack);back.type="button";
   /* came in through the home door, so Back goes home and not into a section */
   back.onclick=()=>{plQ=null;subView=null;
-    if(fromHome){atHome=true;fromHome=false;lsSet("home",true);}
+    if(fromHome){atHome=true;fromHome=false;}
     render();try{window.scrollTo({top:0});}catch(e){}};
   const hr=el("div","chiprow");hr.appendChild(back);
   const h=el("span",null,tr().place);h.style.cssText="font-family:var(--f-disp);font-size:1.15rem";
@@ -14850,7 +15878,7 @@ function viewPlacement(){
       bLvl=upto(lb);lsSet("bsel",bLvl);syncBinPick();
       dq=null;vq=null;bq=null;
       fq=null;mq=null;aq=null;plQ=null;subView=null;
-      if(fromHome){atHome=true;fromHome=false;lsSet("home",true);view=1;}
+      if(fromHome){atHome=true;fromHome=false;view=1;}
       else view=1;
       render();try{window.scrollTo({top:0});}catch(e){}
     };
@@ -15372,8 +16400,7 @@ function skinPicker(){
 function viewPrizes(){ subView="badges"; viewBadges(); }
 function viewBadges(){
   const back=el("button","btn ghost",tr().homeBack);back.type="button";
-  back.onclick=()=>{subView=null;atHome=true;fromHome=false;lsSet("home",true);
-    render();try{window.scrollTo({top:0});}catch(e){}};
+  back.onclick=()=>{subView=null;atHome=true;fromHome=false;render();try{window.scrollTo({top:0});}catch(e){}};
   const hr=el("div","chiprow");hr.appendChild(back);
   const h=el("span",null,tr().badges);h.style.cssText="font-family:var(--f-disp);font-size:1.15rem";
   hr.appendChild(h);
