@@ -29,6 +29,27 @@
     await sb.auth.signInWithOAuth({provider:"google",
       options:{redirectTo:location.origin+location.pathname}});
   };
+  /* tutors sign in with email + password; the link is for the first time or a
+     forgotten password, after which they set one on the class page */
+  AUTH.signInPw=async function(email,pw){
+    if(!sb)return {error:{message:"not configured"}};
+    return await sb.auth.signInWithPassword({email:email,password:pw});
+  };
+  AUTH.pwSet=function(){
+    const u=AUTH.session&&AUTH.session.user;
+    return !!(u&&u.user_metadata&&u.user_metadata.pw_set);
+  };
+  AUTH.setPassword=async function(pw){
+    if(!sb)return {error:{message:"not configured"}};
+    const r=await sb.auth.updateUser({password:pw,data:{pw_set:true}});
+    if(!r.error){try{const {data}=await sb.auth.getSession();AUTH.session=data&&data.session||AUTH.session;}catch(e){}}
+    return r;
+  };
+  AUTH.verifyPw=async function(pw){
+    if(!sb||!AUTH.email)return false;
+    const r=await sb.auth.signInWithPassword({email:AUTH.email,password:pw});
+    return !r.error;
+  };
   /* works with no extra set-up: Supabase e-mails a sign-in link */
   AUTH.emailLink=async function(email){
     if(!sb)return {error:{message:"not configured"}};

@@ -1303,6 +1303,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,
 .door .dt{grid-column:2;grid-row:1;font-size:1.22rem}
 .door .ds{grid-column:2;grid-row:2;font-size:.82rem}
 .door .dgo{grid-column:2;grid-row:3;margin-top:4px}
+.lvdone{text-align:center;font-weight:800;font-size:1.1rem;color:var(--good);background:var(--good-bg);border-radius:14px;padding:10px 14px;margin:10px auto 4px;max-width:420px}
 .door .dbar{grid-row:3}.door .dbl{grid-row:4}
 .door.hasbar .dgo{grid-row:5}.door.hasbar .di{grid-row:1/6}
 .doors{grid-template-columns:1fr;max-width:580px;margin-inline:auto}
@@ -3819,13 +3820,21 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
   Object.keys(bb).forEach(g=>{a.best[g]=Math.max(a.best[g]||0,bb[g]||0);});
   Object.keys(b.skills||{}).forEach(id=>{ a.skills[id]=foldSkill(a.skills[id],b.skills[id]); });
   if(String(b.updated||"")>String(a.updated||""))a.updated=b.updated;
+  /* MY COPY: medals, high-water marks, posuk record, levels and PIN survive too */
+  a.md=Object.assign({},b.md||{},a.md||{});
+  a.hw=a.hw||{}; Object.keys(b.hw||{}).forEach(k=>{a.hw[k]=Math.max(+a.hw[k]||0,+b.hw[k]||0);});
+  if(JSON.stringify(b.fp||{}).length>JSON.stringify(a.fp||{}).length)a.fp=b.fp;
+  a.unl=a.unl||{}; Object.keys(b.unl||{}).forEach(k=>{a.unl[k]=Math.max(+a.unl[k]||0,+b.unl[k]||0);});
+  if(!(a.tlv&&Object.keys(a.tlv).length)&&b.tlv)a.tlv=b.tlv;
+  if(!a.pin&&b.pin)a.pin=b.pin;
+  if(!a.placed&&b.placed)a.placed=b.placed;
   return a; }
 
 const store={db:null,mode:"local",
  async init(){try{
    if(window.claude&&claude.use){
      const d=await Promise.race([claude.use("db"),
-       new Promise(r=>setTimeout(()=>r(null),8000))]);
+       new Promise(r=>setTimeout(()=>r(null),(window.SHORESH_AUTH&&window.SHORESH_AUTH.configured)?45000:8000))]);
      if(d){this.db=d;this.mode="db";}
    }}catch(e){}},
  async readDb(){
@@ -3884,6 +3893,7 @@ const store={db:null,mode:"local",
            bestStreak:r.bestStreak||0,best:r.best||{},
            md:r.md||{},hw:r.hw||{},fp:r.fp||{},
            pin:r.pin||"",tlv:r.tlv||{},
+           unl:r.unl||{},placed:r.placed||"",park:r.park||{},cst:r.cst||{},skin:r.skin||"",
            updated:r.updated});}catch(e){}}},
  /* MY COPY: the teacher's own PIN, kept where every device reads it */
  async getT(){
@@ -7489,14 +7499,27 @@ function unlKey(sets){return sets.key||(sets===VSETS?"words":(sets===SHSETS?"roo
 /* MY COPY: progress through one level, with credit for every right answer on
    the way to mastering an item - so the bar moves while he works, not only
    when a word finally reaches four in a row. */
-function lvlProg(ids,n){
+function lvlDoneNote(sets,idsOf,fc){
+  try{
+    if(!rec||rec.guest)return;
+    const lv=sets===VSETS?(vsSel&&vsSel[0]):(shSel&&shSel[0]);
+    if(typeof lv!=="number"||!levelDone(sets,idsOf,lv))return;
+    const nx=sets[lv+1];
+    const t=lang==="yi"?("לעוועל "+sets[lv].n+" ✓ פאַרטיק!"+(nx?" לעוועל "+nx.n+" איז אָפן.":""))
+                       :("Level "+sets[lv].n+" ✓ done!"+(nx?" Level "+nx.n+" is open.":""));
+    const b=el("div","lvdone",t);
+    const h=fc.querySelector(".fscore");if(h&&h.nextSibling)fc.insertBefore(b,h.nextSibling);else fc.appendChild(b);
+  }catch(e){}
+}
+function lvlProg(ids,n,prevN){
   let sum=0,done=0;
   ids.forEach(id=>{const s=rec&&rec.skills[id];if(!s)return;
     if(s.m){sum+=1;done++;}else sum+=Math.min(s.st||0,3)/4;});
   const pct=ids.length?Math.round(100*sum/ids.length):0;
-  const lab=(lang==="yi"
+  let lab=(lang==="yi"
     ?done+" פון "+ids.length+" געקענט · "+pct+"% פון לעוועל "+n
     :done+" of "+ids.length+" learned · "+pct+"% of Level "+n);
+  if(pct===0&&prevN)lab=(lang==="yi"?"לעוועל "+prevN+" ✓ פאַרטיק · ":"Level "+prevN+" ✓ done · ")+lab;
   return {pct:pct,done:done,lab:lab};
 }
 function levelDone(sets,idsOf,i){
@@ -7555,13 +7578,28 @@ function fitNeed(id){const s=rec&&rec.skills[id];if(!s)return FIT_N;if(s.m)retur
   return Math.max(1,FIT_N-(s.st||0));}
 /* units: [{key, need}] -> one array of keys, in rounds */
 function fitRounds(units){
-  const out=[];let max=0;units.forEach(u=>{if(u.need>max)max=u.need;});
-  for(let j=0;j<max;j++){
-    const r=shuffle(units.filter(u=>u.need>j).map(u=>u.key));
-    if(out.length&&r.length>1&&r[0]===out[out.length-1]){const t=r[0];r[0]=r[1];r[1]=t;}
-    r.forEach(k=>out.push(k));
+  /* always take one of the words with the most still to go, but never the one
+     just asked (nor the one before it, when there is any other choice) */
+  const left={};units.forEach(u=>{left[u.key]=u.need;});
+  const out=[];
+  for(;;){
+    const keys=shuffle(Object.keys(left).filter(k=>left[k]>0));
+    if(!keys.length)break;
+    const last=out[out.length-1],prev=out[out.length-2];
+    let pool=keys.filter(k=>k!==last&&k!==prev);
+    if(!pool.length)pool=keys.filter(k=>k!==last);
+    if(!pool.length)pool=keys;
+    pool.sort((a,b)=>left[b]-left[a]);
+    const k=pool[0];out.push(k);left[k]--;
   }
   return out;
+}
+/* put a repeat back into the queue at least two places after the current one,
+   not glued to another copy of itself */
+function fitInsert(q,at,item,same){
+  let pos=Math.min(q.length,at+3);
+  while(pos<q.length&&(same(q[pos-1])||same(q[pos])))pos++;
+  q.splice(pos,0,item);return pos;
 }
 function buildMq(fit){
   if(fit!==undefined)mFit=!!fit&&!vwReview;
@@ -7730,7 +7768,8 @@ function vocabQuiz(){
       if(revMore()){ host.appendChild(finishCard("mq",mRight,mTotal,()=>{revNext();},revNextLabel())); return; }
       const R=revR,T=revT; revPlan=null;revAt=-1;
       host.appendChild(finishCard("mq",R,T,()=>{revStart();})); return; }
-      host.appendChild(finishCard("mq",mRight,mTotal,()=>{buildMq();render();})); })();return;}
+      {const fc=finishCard("mq",mRight,mTotal,()=>{buildMq();render();});
+       if(mFit)lvlDoneNote(VSETS,st=>st.words.map(w=>"w_"+w.k),fc);host.appendChild(fc);} })();return;}
   const w=mq[mIdx],c=el("div","card"),back=mDir[mIdx]===1;
   /* 13 English and 22 Yiddish teitchn are shared by two words, so options
      built in one language can show duplicates in the other - rebuild on switch */
@@ -7776,10 +7815,10 @@ function vocabQuiz(){
   if(!mShown){
     const ck=el("button","btn",tr().check);ck.type="button";ck.disabled=!mSel;
     ck.onclick=()=>{const ok=mSel.k===w.k;mShown=true;mTotal++;if(ok)mRight++;
-      FIT=mFit&&!vwReview;mark(["w_"+w.k],ok);FIT=false;
+      FIT=mFit&&!vwReview;try{mark(["w_"+w.k],ok);}finally{FIT=false;}
       if(mFit&&!vwReview){const need=fitNeed("w_"+w.k);let left=0;
         for(let i=mIdx+1;i<mq.length;i++)if(mq[i].k===w.k)left++;
-        while(left<need&&mq.length<90){mq.push(w);mDir.push(Math.random()<0.5?1:0);left++;}}
+        while(left<need&&mq.length<90){const ps=fitInsert(mq,mIdx,w,x=>x&&x.k===w.k);mDir.splice(ps,0,Math.random()<0.5?1:0);left++;}}
       /* he got it - it has done its job and comes off the list */
       if(ok&&isParked(w.k))setPark(w.k,false);
       render();};
@@ -7790,7 +7829,7 @@ function vocabQuiz(){
     if(w.d&&w.d.sh)c.appendChild(el("div","note","שורש "+shTxt(w.d.sh)));
     {const n=noteBox(w);if(n)c.appendChild(n);}
     const nx=el("button","btn",tr().next);nx.type="button";nx.style.marginTop="12px";
-    nx.onclick=()=>{mIdx++;mSel=null;mShown=false;render();};
+    nx.onclick=()=>{mIdx++;if(mFit&&mq&&mq[mIdx])delete mq[mIdx].opts;mSel=null;mShown=false;render();};
     c.appendChild(nx);
   }
   host.appendChild(c);
@@ -8695,7 +8734,8 @@ function shoreshDrill(){
       if(revMore()){ host.appendChild(finishCard("dq",dRight,dTotal,()=>{revNext();},revNextLabel())); return; }
       const R=revR,T=revT; revPlan=null;revAt=-1;
       host.appendChild(finishCard("dq",R,T,()=>{revStart();})); return; }
-      host.appendChild(finishCard("dq",dRight,dTotal,()=>{const f=dFit;buildQueue();if(f)fitShQueue(shSel[0]);render();})); })();return;
+      {const fc=finishCard("dq",dRight,dTotal,()=>{const f=dFit;buildQueue();if(f)fitShQueue(shSel[0]);render();});
+       if(dFit)lvlDoneNote(SHSETS,st=>st.roots.map(r=>"r_"+r),fc);host.appendChild(fc);} })();return;
   }
   const key=dq[dIdx][0],step=dq[dIdx][1],w=W[key];
   const c=el("div","card");
@@ -8933,14 +8973,14 @@ function judge(key,step,correct){
     ok=a.length===b.length&&a.every((v,i)=>v===b[i]);}
   else ok=dSel[0]===correct;
   dAns=ok;dShown=true;dTotal++;if(ok)dRight++;
-  FIT=dFit;mark(skillTags(key,step),ok);FIT=false;
+  FIT=dFit;try{mark(skillTags(key,step),ok);}finally{FIT=false;}
   if(dFit&&dPool&&w&&w.sh&&dPool[w.sh]&&dPool[w.sh].length){
     const r=w.sh,need=fitNeed("r_"+r);let left=0;
     for(let i=dIdx+1;i<dq.length;i++){const w2=W[dq[i][0]];if(w2&&w2.sh===r)left++;}
     let n=0;while(left<need&&dq.length<90){
       let pick=dPool[r][Math.floor(Math.random()*dPool[r].length)];
       if(dPool[r].length>1&&pick[0]===key&&pick[1]===step)pick=dPool[r][(dPool[r].indexOf(pick)+1)%dPool[r].length];
-      dq.push(pick);left++;n++;}
+      fitInsert(dq,dIdx,pick,x=>x&&W[x[0]]&&W[x[0]].sh===r);left++;n++;}
   }
   render();
 }
@@ -10390,7 +10430,8 @@ let fromHome=false;
    Now it opens here: type your name, or tap it if you are already in, and
    see the leaderboard. Once he has picked, the rest of the visit is as it was. */
 let welcomed=false;
-function enterAs(r){welcomed=true;rec=r;if(!r.guest)lsSet("cur",r.id);
+function enterAs(r){flushSave();sess=null;medQ.length=0;mq=null;mFit=false;dq=null;dFit=false;revPlan=null;
+  welcomed=true;rec=r;if(!r.guest)lsSet("cur",r.id);
   atHome=true;subView=null;lessonOn=false;fromHome=false;gSel=null;
   render();try{window.scrollTo({top:0});}catch(e){}}
 /* WEBSITE: the tutor signs in (Google, through Supabase), picks a student
@@ -10399,7 +10440,7 @@ function enterAs(r){welcomed=true;rec=r;if(!r.guest)lsSet("cur",r.id);
 const AUTH=window.SHORESH_AUTH||{configured:false,isTutor:true,email:""};
 let teacherOK=!AUTH.configured,welMsg="",authReady=!AUTH.configured;
 if(AUTH.ready)AUTH.ready.then(()=>{teacherOK=!!AUTH.isTutor;authReady=true;try{render();}catch(e){}});
-function signOut(){welcomed=false;welMsg="";subView=null;lessonOn=false;
+function signOut(){flushSave();welcomed=false;welMsg="";subView=null;lessonOn=false;
   gSel=null;G=null;render();try{window.scrollTo({top:0});}catch(e){}}
 function wHero(t,sub){
   const top=el("div","welhero");
@@ -10421,18 +10462,29 @@ function viewWelcome(){
     nc.appendChild(el("div","welh",yi?"דער לערער / מלמד לייגט זיך אַריין":"Tutor sign-in"));
     nc.appendChild(el("div","note",yi?"דער לערער לייגט זיך אַריין, און דערנאָך קלייבט ער דעם תלמיד."
                                     :"The tutor signs in, then picks the student."));
-    const r=el("div","welrow");r.style.marginTop="12px";
-    const em=document.createElement("input");em.type="email";em.className="welin";
-    em.placeholder=yi?"דיין אימעיל":"Your email";em.setAttribute("autocomplete","email");
-    const go=el("button","btn",yi?"שיק מיר אַ לינק":"Email me a link");go.type="button";
-    const msg=el("div","welerr","");
-    go.onclick=async()=>{const e2=(em.value||"").trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e2)){em.focus();return;}
-      go.disabled=true;const res=await AUTH.emailLink(e2);go.disabled=false;
+    const em=document.createElement("input");em.type="email";em.className="welin";em.style.width="100%";
+    em.placeholder=yi?"אימעיל":"Email";em.setAttribute("autocomplete","email");
+    const pw=document.createElement("input");pw.type="password";pw.className="welin";
+    pw.placeholder=yi?"פאַסוואָרט":"Password";pw.setAttribute("autocomplete","current-password");
+    const go=el("button","btn",yi?"אַריין":"Sign in");go.type="button";
+    const r=el("div","welrow");r.style.marginTop="8px";r.appendChild(pw);r.appendChild(go);
+    const emw=el("div");emw.style.marginTop="12px";emw.appendChild(em);
+    nc.appendChild(emw);nc.appendChild(r);
+    const msg=el("div","welerr","");nc.appendChild(msg);
+    const okEmail=()=>{const e2=(em.value||"").trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e2)){em.focus();return null;}return e2;};
+    go.onclick=async()=>{const e2=okEmail();if(!e2)return;if(!pw.value){pw.focus();return;}
+      go.disabled=true;const res=await AUTH.signInPw(e2,pw.value);go.disabled=false;
+      if(res&&res.error){msg.style.color="var(--bad)";
+        msg.textContent=yi?"דער אימעיל אָדער פאַסוואָרט איז נישט ריכטיג.":"Email or password is not right.";}
+      else location.reload();};
+    pw.onkeydown=e=>{if(e.key==="Enter")go.onclick();};
+    const lk=el("button","welguest",yi?"ערשטע מאָל, אָדער פאַרגעסן דאָס פאַסוואָרט? שיק מיר אַ לינק":"First time, or forgot your password? Email me a link");
+    lk.type="button";lk.style.marginTop="6px";
+    lk.onclick=async()=>{const e2=okEmail();if(!e2)return;lk.disabled=true;const res=await AUTH.emailLink(e2);lk.disabled=false;
       msg.style.color=res&&res.error?"var(--bad)":"var(--good)";
       msg.textContent=res&&res.error?(res.error.message||"error")
-        :(yi?"קוק אין דיין אימעיל און דריק אויף דעם לינק.":"Check your email and tap the link.");};
-    em.onkeydown=e=>{if(e.key==="Enter")go.onclick();};
-    r.appendChild(em);r.appendChild(go);nc.appendChild(r);nc.appendChild(msg);
+        :(yi?"קוק אין דיין אימעיל און דריק אויף דעם לינק. דערנאָך שטעל אַריין אַ פאַסוואָרט אין \u201Eדי כיתה\u201C.":"Check your email and tap the link. Then set a password under \u201CThe class\u201D.");};
+    nc.appendChild(lk);
     if(AUTH.google){
       const g=el("button","btn ghost welgo",yi?"אַריין מיט Google":"Sign in with Google");g.type="button";
       g.style.marginTop="10px";g.onclick=()=>AUTH.signIn();
@@ -10444,6 +10496,13 @@ function viewWelcome(){
     o.onclick=()=>AUTH.signOut();nc.appendChild(o);
   }else{
     const real=learners.filter(l=>!l.guest&&l.name);
+    if(AUTH.configured&&(store.mode!=="db"||store.failed)){
+      nc.appendChild(el("div","welh",yi?"די רשימה האָט זיך נישט אָנגעלאָדן":"The class list did not load"));
+      nc.appendChild(el("div","note",yi?"נישט צולייגן קיין תלמידים יעצט — פרוביר נאָכאַמאָל.":"Don't add students now - try again."));
+      const rt=el("button","btn",yi?"נאָכאַמאָל":"Try again");rt.type="button";rt.style.marginTop="10px";
+      rt.onclick=()=>location.reload();nc.appendChild(rt);
+      w.appendChild(nc);host.appendChild(w);return;
+    }
     nc.appendChild(el("div","welh",yi?"ווער לערנט יעצט?":"Who is learning now?"));
     if(!real.length){
       nc.appendChild(el("div","note",yi?"נאָך קיין תלמידים נישט. לייג צו אין „די כיתה“.":"No students yet. Add them under “The class”."));
@@ -10473,7 +10532,7 @@ function viewWelcome(){
     }
     const foot=el("div","welfoot");
     const tb=el("button","welguest",yi?"די כיתה":"The class");tb.type="button";
-    tb.onclick=()=>{subView="teacher";render();};
+    tb.onclick=()=>{subView=(AUTH.configured&&AUTH.pwSet&&AUTH.pwSet()&&!classOK)?"tlogin":"teacher";render();};
     foot.appendChild(tb);
     if(AUTH.configured){
       const so=el("button","welguest",(yi?"אַרויס":"Sign out")+(AUTH.email?" ("+AUTH.email+")":""));so.type="button";
@@ -10488,7 +10547,27 @@ function viewWelcome(){
   w.appendChild(gl);
   host.appendChild(w);
 }
-function viewTLogin(){subView=null;viewWelcome();}
+let classOK=false;
+function viewTLogin(){
+  const yi=lang==="yi";
+  const w=el("div","wel");
+  w.appendChild(wHero(yi?"די כיתה":"The class"));
+  const c=el("div","card welcard");
+  c.appendChild(el("div","welh",yi?"שרייב דיין פאַסוואָרט":"Type your password"));
+  const r=el("div","welrow");
+  const pw=document.createElement("input");pw.type="password";pw.className="welin";pw.setAttribute("autocomplete","current-password");
+  const go=el("button","btn",yi?"אַריין":"Open");go.type="button";
+  const msg=el("div","welerr","");
+  go.onclick=async()=>{go.disabled=true;const ok=await AUTH.verifyPw(pw.value||"");go.disabled=false;
+    if(ok){classOK=true;subView="teacher";render();}
+    else{msg.textContent=yi?"נישט ריכטיג":"Not right";pw.value="";pw.focus();}};
+  pw.onkeydown=e=>{if(e.key==="Enter")go.onclick();};
+  r.appendChild(pw);r.appendChild(go);c.appendChild(r);c.appendChild(msg);
+  w.appendChild(c);
+  const back=el("button","welguest",yi?"צוריק":"Back");back.type="button";
+  back.onclick=()=>{subView=null;render();};w.appendChild(back);
+  host.appendChild(w);setTimeout(()=>{try{pw.focus();}catch(e){}},60);
+}
 let tDel=null,tutorList=null,tutErr="";
 async function loadTutors(){
   if(!AUTH.client){tutorList=[];return;}
@@ -10501,6 +10580,25 @@ function viewTeacher(){
   w.appendChild(wHero(yi?"די כיתה":"The class",
     yi?"צולייגן תלמידים, און אויף וועלכן לעוועל יעדער האַלט."
       :"Add students and choose the level each one is on."));
+  if(AUTH.configured){
+    const pc=el("div","card welcard");
+    const has=AUTH.pwSet&&AUTH.pwSet();
+    pc.appendChild(el("div","welh",has?(yi?"טוישן מיין פאַסוואָרט":"Change my password"):(yi?"שטעל אַריין אַ פאַסוואָרט":"Set your password")));
+    if(!has)pc.appendChild(el("div","note",yi?"דערנאָך לייגסטו זיך אַריין מיט אימעיל און פאַסוואָרט, אָן אַ לינק.":"Then you sign in with email and password, no email link needed."));
+    const r1=el("div","welrow");r1.style.marginTop="8px";
+    const p1=document.createElement("input");p1.type="password";p1.className="welin";p1.placeholder=yi?"נייע פאַסוואָרט (8+)":"New password (8+)";p1.setAttribute("autocomplete","new-password");
+    const p2=document.createElement("input");p2.type="password";p2.className="welin";p2.placeholder=yi?"נאָכאַמאָל":"Again";p2.setAttribute("autocomplete","new-password");
+    const sb2=el("button","btn",yi?"היטן":"Save");sb2.type="button";
+    const m2=el("div","welerr","");
+    sb2.onclick=async()=>{const a=p1.value||"",b=p2.value||"";
+      if(a.length<8){m2.style.color="var(--bad)";m2.textContent=yi?"כאָטש 8 אותיות":"At least 8 characters";return;}
+      if(a!==b){m2.style.color="var(--bad)";m2.textContent=yi?"זיי זיינען נישט די זעלבע":"They don't match";return;}
+      sb2.disabled=true;const res=await AUTH.setPassword(a);sb2.disabled=false;
+      if(res&&res.error){m2.style.color="var(--bad)";m2.textContent=res.error.message||"error";}
+      else{p1.value=p2.value="";m2.style.color="var(--good)";m2.textContent=yi?"געהיט! פון יעצט אַריין מיט פאַסוואָרט.":"Saved! From now on, sign in with your password.";classOK=true;}};
+    r1.appendChild(p1);r1.appendChild(p2);r1.appendChild(sb2);pc.appendChild(r1);pc.appendChild(m2);
+    w.appendChild(pc);
+  }
   const add=el("div","card welcard");
   add.appendChild(el("div","welh",yi?"צולייגן אַ תלמיד":"Add a student"));
   const row=el("div","welrow");
@@ -10510,6 +10608,7 @@ function viewTeacher(){
   const err=el("div","welerr","");
   ab.onclick=async()=>{const n=(nm.value||"").trim();
     if(!n){nm.focus();return;}
+    if(AUTH.configured&&(store.mode!=="db"||store.failed)){err.textContent=yi?"די רשימה האָט זיך נישט אָנגעלאָדן — לייג נישט צו יעצט.":"The class list did not load - don't add now.";return;}
     if(learners.some(l=>(l.name||"").trim().toLowerCase()===n.toLowerCase())){
       err.textContent=yi?"דער נאָמען איז שוין דאָ":"That name is already on the list";return;}
     ab.disabled=true;await addLearner(n);render();
@@ -10584,7 +10683,7 @@ function viewTeacher(){
     w.appendChild(tc);
   }
   const out=el("button","btn",yi?"צוריק צו דער רשימה":"Back to the class list");out.type="button";
-  out.onclick=()=>{subView=null;tDel=null;render();};
+  out.onclick=()=>{subView=null;tDel=null;classOK=false;render();};
   w.appendChild(out);
   host.appendChild(w);
 }
@@ -10689,13 +10788,15 @@ function viewHome(){
     tr().homeLessonS+" \u00b7 "+tr().lvl+" "+VSETS[wl].n,
     ()=>{atHome=false;fromHome=true;view=1;vwMode="quiz";vwReview=false;
       vsSel=[wl];buildMq(true);lessonOn=!!(mq&&mq.length);render();},false,
-    rec&&!rec.guest?lvlProg(VSETS[wl].words.map(w=>"w_"+w.k),VSETS[wl].n):null);
+    rec&&!rec.guest?lvlProg(VSETS[wl].words.map(w=>"w_"+w.k),VSETS[wl].n,
+      wl>0&&levelDone(VSETS,st=>st.words.map(w=>"w_"+w.k),wl-1)?VSETS[wl-1].n:null):null);
   door("d4",P_SPROUT,"linear-gradient(140deg,#10B866,#35DC8B)",tr().homeRoot,
     tr().homeRootS+" \u00b7 "+tr().lvl+" "+SHSETS[rl].n,
     ()=>{atHome=false;fromHome=true;view=2;
       shSel=[rl];dScope="r:all";buildQueue();fitShQueue(rl);
       lessonOn=!!(dq&&dq.length);render();},false,
-    rec&&!rec.guest?lvlProg(SHSETS[rl].roots.map(r=>"r_"+r),SHSETS[rl].n):null);
+    rec&&!rec.guest?lvlProg(SHSETS[rl].roots.map(r=>"r_"+r),SHSETS[rl].n,
+      rl>0&&levelDone(SHSETS,st=>st.roots.map(r=>"r_"+r),rl-1)?SHSETS[rl-1].n:null):null);
   door("d2",P_TROPHY,"linear-gradient(140deg,#E8622B,#F59E0B)",tr().homeReview,
     nWeak?(tr().homeReviewS+" \u00b7 "+nWeak):tr().weakNone,
     ()=>{atHome=false;fromHome=true;
@@ -11834,6 +11935,8 @@ function fpBusy(){try{
    the medal he is being congratulated for is usually for the posuk he has
    not finished. It now lands when he presses "I'm done", or when he leaves. */
 function medHold(){try{
+  /* MY COPY: nothing pops up in the middle of a lesson; it waits for the end */
+  if(lessonOn){const li=lessonInfo();if(li.on)return true;}
   return !!(G&&gSel&&(view===5||(view===0&&gSel==="pasuk"))) || fpBusy();
 }catch(e){return false;}}
 function medShow(md){
@@ -11903,7 +12006,8 @@ const TASKS=[
 ];
 let sess=null;
 function sessLoad(){
-  if(sess)return sess;
+  if(sess&&sess.who===(rec?rec.id:""))return sess;
+  sess=null;
   const v=lsGet("sess");
   if(v&&typeof v==="object"&&(Date.now()-(v.ts||0))<7200000&&v.who===(rec?rec.id:"")){sess=v;return sess;}
   return sessNew();
@@ -16718,7 +16822,7 @@ function calmOpts(){
   try{
     const opts=host.querySelectorAll(".optbtn");
     if(!opts.length){calmSig="";return;}
-    const parts=[view,subView||"",(document.querySelector(".lct")||{}).textContent||""];
+    const parts=[view,subView||"",String((document.querySelector(".lct")||{}).textContent||"").split("/")[0]];
     host.querySelectorAll(".q,.bigword,.tapword,.bigq,.sword,.vf").forEach(e=>parts.push(e.textContent));
     opts.forEach(b=>parts.push(b.textContent));
     const sig=parts.join("|");
@@ -16742,7 +16846,7 @@ function render_(){
   const welc=!welcomed&&!booting&&!lessonOn&&subView!=="place";
   document.body.classList.toggle("welcoming",welc);
   if(welc){document.body.classList.remove("insec");
-    if(subView==="teacher"&&teacherOK&&authReady)viewTeacher();
+    if(subView==="teacher"&&teacherOK&&authReady&&(!AUTH.configured||!AUTH.pwSet||!AUTH.pwSet()||classOK))viewTeacher();
     else if(subView==="tlogin")viewTLogin();
     else viewWelcome();
     return;}
@@ -16928,6 +17032,7 @@ function fbBandify(){
     if(!nx||nx.textContent.trim()!==tr().next)continue;
     const vd=card.querySelector(".verdict");
     const ok=!(card.querySelector(".optbtn.bad")||card.querySelector(".lt.bad2")||
+               card.querySelector(".optbtn.miss")||card.querySelector(".lt.miss")||
                (vd&&vd.classList.contains("bad")));
     const band=el("div","fbband "+(ok?"good":"bad"));
     const inner=el("div","fbin");
@@ -16973,7 +17078,7 @@ function fbBandify(){
       /* MY COPY: right = move on by itself after 2 s; wrong = no timer at
          all, he reads the answer and taps Next himself. */
       if(!ok)return;
-      const wait=2000;
+      const wait=1000;
       let live=true,t=0;
       const stop=()=>{if(!live)return;live=false;clearTimeout(t);
         document.removeEventListener("pointerdown",stop,true);
