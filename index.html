@@ -1304,6 +1304,101 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,
 .door .ds{grid-column:2;grid-row:2;font-size:.82rem}
 .door .dgo{grid-column:2;grid-row:3;margin-top:4px}
 #savefail{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:300;background:#B3261E;color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;box-shadow:0 6px 20px #0005;cursor:pointer;max-width:92vw}
+
+/* ===================== GAME ART ===================== */
+body[data-game]:not([data-game=""])::after{content:"";position:fixed;inset:0;z-index:-1;
+  background:var(--gbg) center/cover no-repeat;}
+body[data-game]:not([data-game=""]){background:#F5E8CF}
+body[data-game="shelf"]{--gbg:linear-gradient(#f5e8cfb3,#f5e8cfd9),url(cover_family.webp)}
+body[data-game="shelf"]::after{background:linear-gradient(#f7eedcd9,#f7eedcf2),url(bg_family.webp) center/cover}
+body[data-game="catch"]{--gbg:url(bg_catch.webp)}
+body[data-game="clock"]{--gbg:url(bg_clock.webp)}
+body[data-game="match"]{--gbg:url(bg_match.webp)}
+body[data-game="family"]{--gbg:url(bg_family.webp)}
+body[data-game="build"]{--gbg:url(bg_build.webp)}
+body[data-game="sort"]{--gbg:url(bg_sort.webp)}
+body[data-game="pasuk"]{--gbg:url(bg_pasuk.webp)}
+/* cards float on the scene like wooden signboards */
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .hostsec .card{
+  background:#FFF8EAee;border:3px solid #C9955A;border-radius:22px;
+  box-shadow:0 6px 0 #8B5E34,0 14px 30px #0004;backdrop-filter:blur(2px)}
+body[data-game]:not([data-game=""]) .hud .pill{background:#FFF8EA;border-color:#C9955A;color:#3B2A14;
+  box-shadow:0 3px 0 #8B5E34}
+body[data-game]:not([data-game=""]) .target{background:#FFF8EAf2;border:3px solid #C9955A;box-shadow:0 5px 0 #8B5E34}
+body[data-game]:not([data-game=""]) .homeback,body[data-game]:not([data-game=""]) .btn.ghost{background:#FFF8EA}
+/* the shelf: painted covers */
+.gtile.hascov{padding:0 0 14px;overflow:hidden;border:3px solid #C9955A;background:#FFF8EA;
+  box-shadow:0 6px 0 #8B5E34,0 10px 24px #0003}
+.gtile.hascov:hover{box-shadow:0 9px 0 #8B5E34,0 16px 30px #0004}
+.gcovw{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;border-bottom:3px solid #C9955A}
+.gcov{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.gtile.hascov:hover .gcov{transform:scale(1.06)}
+.gcovw .gi{position:absolute;inset:auto auto 10px 10px;width:44px;height:44px;border-radius:14px}
+.gtile.hascov.locked .gcov{filter:grayscale(.9) brightness(.85)}
+.gtile.hascov .gt{padding:0 10px;color:#3B2A14}
+.gtile.hascov .gs{padding:0 12px}
+.gmascot{display:flex;align-items:center;gap:12px;margin:14px 0 2px}
+.gmascot img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid #fff;
+  box-shadow:0 4px 0 #C9955A,0 8px 18px #0003;animation:sheepbob 2.6s ease-in-out infinite;flex:none}
+.gbubble{position:relative;background:#fff;border:3px solid #C9955A;border-radius:18px;padding:10px 16px;
+  font-weight:800;color:#3B2A14;box-shadow:0 4px 0 #8B5E34}
+[dir="rtl"] .gbubble{font-family:var(--f-heb)}
+@keyframes sheepbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.govsheep{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid #fff;
+  box-shadow:0 4px 0 #C9955A;margin:0 auto 6px;display:block;animation:sheepbob 2.2s ease-in-out infinite}
+/* catch: an orchard - the words fall as apples into a wicker basket */
+body[data-game="catch"] .field{background:url(bg_catch.webp) center/cover;border:4px solid #C9955A;
+  box-shadow:inset 0 0 40px #0002,0 6px 0 #8B5E34}
+body[data-game="catch"] .field .sky,body[data-game="catch"] .field .ground{display:none}
+body[data-game="catch"] .fall{background:radial-gradient(circle at 35% 30%,#FF8A7A,#E0352B 55%,#A3161A);
+  color:#fff;border:2px solid #8E1414;border-radius:999px;text-shadow:0 1px 2px #0007;
+  box-shadow:0 5px 0 #7A1010,0 8px 16px #0004;padding:10px 18px}
+body[data-game="catch"] .fall::before{content:"";position:absolute;top:-9px;left:50%;width:14px;height:10px;
+  background:#4E8A3A;border-radius:0 12px 0 12px;transform:translateX(-10%) rotate(-12deg)}
+body[data-game="catch"] .fall.got{background:radial-gradient(circle at 35% 30%,#FFE58A,#F2B230 60%,#B97D0E);border-color:#9A6400;color:#3B2A14;text-shadow:none}
+body[data-game="catch"] .catcher{width:120px;height:58px;margin-left:-60px;border:0;border-radius:6px 6px 26px 26px;
+  background:repeating-linear-gradient(90deg,#B07A3F 0 10px,#8B5A2B 10px 13px),#A06A34;
+  box-shadow:inset 0 6px 0 #D9A867,inset 0 -6px 0 #6E441E,0 6px 0 #5A3818}
+body[data-game="catch"] .catcher svg{color:#FFE7B8}
+/* clock: the mountain railway */
+body[data-game="clock"] .bcopt{background:#FFF8EA;border:3px solid #C9955A;box-shadow:0 5px 0 #8B5E34;color:#3B2A14}
+body[data-game="clock"] .gsand,body[data-game="clock"] .gstream{fill:#E7B54C}
+/* match: the treasure chamber - pairs are keys and chests */
+body[data-game="match"] .mtile{background:linear-gradient(#FFF3D1,#F3D68C);border:3px solid #B8862B;
+  box-shadow:0 5px 0 #7A5410;color:#3B2A14}
+body[data-game="match"] .mtile.on{background:linear-gradient(#FFF7DE,#FFD54F);border-color:#E7A100;box-shadow:0 0 0 4px #FFD54F88,0 5px 0 #7A5410}
+body[data-game="match"] .mtile.tied{background:linear-gradient(#FFE28A,#E7B54C);border-color:#9A6400;box-shadow:0 0 18px #FFD54Faa}
+/* families: the shoresh forest */
+body[data-game="family"] .ftile{background:linear-gradient(#F4FBEA,#DDEFC9);border:3px solid #6E9E4E;box-shadow:0 5px 0 #3F6B2A;color:#22381A}
+body[data-game="family"] .ftile.hit{background:linear-gradient(#FFF1B8,#E7B54C);border-color:#9A6400;color:#3B2A14}
+body[data-game="family"] .ftree{background:#FFF8EAdd;border:3px solid #6E9E4E}
+/* build: the word factory */
+body[data-game="build"] .bstrip{background:#2A2420cc;border-color:#B8862B}
+body[data-game="build"] .bslot{background:#FFF8EA;border-color:#B8862B}
+body[data-game="build"] .bcore{background:#FFF8EA;border-color:#B8862B}
+body[data-game="build"] .bopt{background:linear-gradient(#E9C38E,#C9955A);border:3px solid #8B5E34;box-shadow:0 5px 0 #5A3818;color:#2A1A08}
+/* sort: the post office - each word is a parcel */
+body[data-game="sort"] .sword{background:linear-gradient(#E9C38E,#D4A56A);border:3px dashed #8B5E34;color:#2A1A08;box-shadow:0 6px 0 #5A3818}
+body[data-game="sort"] .stag{background:#FFF8EA;color:#8B5E34;border:2px solid #C9955A}
+/* pasuk: the bridge over the river */
+body[data-game="pasuk"] .pslot{background:linear-gradient(#D9A867,#B07A3F);border:3px solid #6E441E;color:#2A1A08}
+body[data-game="pasuk"] .ptile{background:#FFF8EA;border:3px solid #C9955A;box-shadow:0 4px 0 #8B5E34}
+/* text that sits straight on a painted scene gets its own cream panel */
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .hud{background:#FFF8EAe6;border:3px solid #C9955A;
+  border-radius:18px;padding:8px 10px;box-shadow:0 5px 0 #8B5E34}
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .bwrap,
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .pwrap{background:#FFF8EAeb;border:3px solid #C9955A;
+  border-radius:22px;padding:14px;box-shadow:0 6px 0 #8B5E34,0 14px 30px #0004}
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .hostsec>h2.sec,
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .hostsec>.note{background:#FFF8EAe6;border-radius:12px;
+  padding:4px 12px;display:inline-flex;width:auto}
+body[data-game="build"] .bstrip{background:#3A2E24d9}
+/* loose lines of text on a painted scene: a soft cream glow keeps them readable */
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .hostsec :is(.sask,.note,.gsub,.ssub,.sgoal,.pask,.chiplab){
+  color:#2A1A08;text-shadow:0 0 6px #FFF8EA,0 0 3px #FFF8EA,0 0 1px #FFF8EA;font-weight:600}
+body[data-game="sort"] .sboard{background:#FFF8EAd9;border-radius:18px;padding:8px}
+@media (prefers-reduced-motion:reduce){.gmascot img,.govsheep{animation:none}}
+
 .lvdone{text-align:center;font-weight:800;font-size:1.1rem;color:var(--good);background:var(--good-bg);border-radius:14px;padding:10px 14px;margin:10px auto 4px;max-width:420px}
 .door .dbar{grid-row:3}.door .dbl{grid-row:4}
 .door.hasbar .dgo{grid-row:5}.door.hasbar .di{grid-row:1/6}
@@ -13546,6 +13641,10 @@ function viewGames(){
      it. בוי דעם וואָרט only ever does תחיליות and סופיות, and משפּחות only ever
      does shoroshim, so offering them against a topic they cannot drill was
      just a way of handing a boy the wrong thing. */
+  {const m=el("div","gmascot");
+   const mi=document.createElement("img");mi.src=ART+"cover_sheep.webp";mi.alt="";m.appendChild(mi);
+   m.appendChild(el("div","gbubble",lang==="yi"?"קלייב אַ שפיל — לאָמיר זיך שפילן!":"Pick a game - let's play!"));
+   host.appendChild(m);}
   host.appendChild(el("h2","sec",tr().gTopicPick));
   const tp=el("div","chiprow");
   /* same names, same order as the strip across the top */
@@ -13586,7 +13685,10 @@ function viewGames(){
     const b=el("button","gtile"+(shut?" locked":""));b.type="button";
     const ic=el("div","gi");ic.style.background=g[4];
     const sv=svg(shut?P_LOCK:g[1]);sv.setAttribute("fill","#fff");ic.appendChild(sv);
-    b.appendChild(ic);
+    /* GAME ART: each game has its own painted cover */
+    const cov=document.createElement("img");cov.className="gcov";cov.alt="";cov.loading="lazy";
+    cov.src=ART+"cover_"+g[0]+".webp";b.classList.add("hascov");
+    const cw=el("div","gcovw");cw.appendChild(cov);if(shut)cw.appendChild(ic);b.appendChild(cw);
     b.appendChild(el("div","gt",g[2]));
     b.appendChild(el("div","gs",splitLines(shut?tr().gLock:g[3])));
     if(shut){
@@ -15718,6 +15820,7 @@ function gameOver(key,score,note){
   host.appendChild(gameHead(gameName(key)||tr().gCatch));
   const c=el("div","card");
   const box=el("div","gover");
+  {const mi=document.createElement("img");mi.className="govsheep";mi.src=ART+"cover_sheep.webp";mi.alt="";box.appendChild(mi);}
   box.appendChild(el("div","num",String(score)));
   box.appendChild(el("div","lbl",key==="climb"?tr().gRungs:tr().gRight));
   /* when a game ENDS ON HIM rather than finishing, say so - a score card
@@ -16825,7 +16928,7 @@ function render(){
   if(!tabOpen(view))view=1;
   medSeed();
   applySkin();
-  try{ render_(); calmOpts(); emphNot(); maybeGuide(); tipBtns(); medFlush(); }catch(e){ oops("drawing the screen",e); throw e; }
+  try{ render_(); gameScene(); calmOpts(); emphNot(); maybeGuide(); tipBtns(); medFlush(); }catch(e){ oops("drawing the screen",e); throw e; }
 }
 /* MY COPY: the answers used to fly in again on EVERY redraw - so tapping a
    choice made all of them vanish and come back. They now fly in only when the
@@ -16847,6 +16950,14 @@ function emphNot(){
     });
   }catch(e){}
 }
+/* GAME ART: which painted world sits behind the screen */
+const ART="";
+function gameScene(){try{
+  let g="";
+  if(typeof V_GAMES!=="undefined"&&view===V_GAMES)g=gSel||"shelf";
+  if(view===0&&gSel==="pasuk")g="pasuk";
+  if(document.body.getAttribute("data-game")!==g)document.body.setAttribute("data-game",g);
+}catch(e){}}
 let calmSig="";
 function calmOpts(){
   try{
