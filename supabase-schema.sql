@@ -47,6 +47,12 @@ create policy "tutors add tutors" on public.shoresh_tutors for insert to authent
 drop policy if exists "tutors remove tutors" on public.shoresh_tutors;
 create policy "tutors remove tutors" on public.shoresh_tutors for delete to authenticated using (public.shoresh_is_tutor());
 
+
+-- Newer Supabase projects don't expose new tables automatically: give signed-in users
+-- basic access (the row-level security rules above still decide who may do what).
+grant select, insert, update, delete on public.shoresh_docs to authenticated;
+grant select, insert, delete on public.shoresh_tutors to authenticated;
+
 -- The first tutor has to be added here (later ones can be added in the app).
 -- Replace the address with yours, then run this line:
 -- insert into public.shoresh_tutors (email, name) values ('you@yourschool.com', 'Your name');

@@ -1303,6 +1303,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,
 .door .dt{grid-column:2;grid-row:1;font-size:1.22rem}
 .door .ds{grid-column:2;grid-row:2;font-size:.82rem}
 .door .dgo{grid-column:2;grid-row:3;margin-top:4px}
+#savefail{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:300;background:#B3261E;color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;box-shadow:0 6px 20px #0005;cursor:pointer;max-width:92vw}
 .lvdone{text-align:center;font-weight:800;font-size:1.1rem;color:var(--good);background:var(--good-bg);border-radius:14px;padding:10px 14px;margin:10px auto 4px;max-width:420px}
 .door .dbar{grid-row:3}.door .dbl{grid-row:4}
 .door.hasbar .dgo{grid-row:5}.door.hasbar .di{grid-row:1/6}
@@ -3860,13 +3861,15 @@ const store={db:null,mode:"local",
      /* A failed read must never look like "no learners yet" - that is how a
         boy ends up typing his name again and getting a second, empty record. */
      if(!docs){this.failed=true;}
-     else docs.forEach(r=>{
+     else this.needSync={};
+     if(docs)Object.keys(byId).forEach(id=>{this.needSync[id]=1;});
+     if(docs)docs.forEach(r=>{
        if(GONE[r.id]){  /* a delete that did not land the first time */
          try{this.db.doc("progress/"+r.id).delete();}catch(e){}
          return;
        }
        const l=byId[r.id];
-       if(!l||String(r.updated||"")>=String(l.updated||""))byId[r.id]=r;});
+       if(!l||String(r.updated||"")>=String(l.updated||"")){byId[r.id]=r;delete this.needSync[r.id];}});
    }
    return Object.keys(byId).map(k=>byId[k]);},
  async save(r){
@@ -3894,7 +3897,7 @@ const store={db:null,mode:"local",
            md:r.md||{},hw:r.hw||{},fp:r.fp||{},
            pin:r.pin||"",tlv:r.tlv||{},
            unl:r.unl||{},placed:r.placed||"",park:r.park||{},cst:r.cst||{},skin:r.skin||"",
-           updated:r.updated});}catch(e){}}},
+           updated:r.updated});saveFail(false);}catch(e){saveFail(true);}}},
  /* MY COPY: the teacher's own PIN, kept where every device reads it */
  async getT(){
    if(this.db){try{const d=await this.db.doc("class/settings").get();
@@ -3933,6 +3936,15 @@ async function loadGone(){
   return GONE;
 }
 let saveTimer=null, saveChain=Promise.resolve();
+/* MY COPY: when the database refuses a save, say so instead of failing quietly */
+function saveFail(on){try{
+  let b=document.getElementById("savefail");
+  if(!on){if(b)b.remove();return;}
+  if(b)return;
+  b=document.createElement("div");b.id="savefail";b.setAttribute("dir",tr().dir);
+  b.textContent=lang==="yi"?"⚠ די אַרבעט ווערט נישט געהיט — לייג זיך אַריין נאָכאַמאָל אָדער לאָד איבער די זייט.":"⚠ Work is not being saved - sign in again or reload the page.";
+  b.onclick=()=>location.reload();document.body.appendChild(b);
+}catch(e){}}
 function doSave(){ if(!rec)return; const r=rec; saveChain=saveChain.then(()=>store.save(r)).catch(()=>{}); }
 function queueSave(){
   if(rec&&rec.guest)return;   /* the guest leaves no trace */ if(!rec)return; clearTimeout(saveTimer);
@@ -4044,7 +4056,7 @@ function mark(ids,ok,quiet,hinted){
        100% card, and no medal, which reads as broken. The spaced review below
        is the honest version of that idea: he masters it now, it comes back in
        two days, and if he has lost it the medal comes off. */
-    if(!s.m&&s.st>=4){ s.m=true; rec.pts+=50; lastMastered=id; mastered=true;
+    if(!s.m&&s.st>=4){ s.m=true; if(!s.em){rec.pts+=50;s.em=1;} lastMastered=id; mastered=true;
       s.iv=RVSTEPS[0]; s.rv=dayNum()+s.iv; }
     else if(s.m&&ok&&typeof s.rv==="number"&&s.rv<=dayNum()){
       /* he still has it - push the next look further out */
@@ -4052,7 +4064,7 @@ function mark(ids,ok,quiet,hinted){
     /* he said it plainly: if he messes up something he knew, it is not known
        any more and he masters it again. The level he had already opened stays
        open - only the star and the count come off. */
-    if(s.m&&!ok){s.m=false;s.st=FIT?FIT_N-1:0;s.iv=RVSTEPS[0];delete s.rv;}
+    if(s.m&&!ok){s.m=false;s.st=FIT?FIT_N-2:0;s.iv=RVSTEPS[0];delete s.rv;}
   });
   const wasDone=sessDone();
   if(ok)sessRight(ids);
@@ -7481,7 +7493,20 @@ function nearWords(w,want,pool){
 }
 /* the level he is working on: the first one he has not finished */
 /* MY COPY: the level the teacher put him on; he works up from there */
-function tlvOf(sets){const t=rec&&rec.tlv;const v=t?t[unlKey(sets)]:0;
+let CLASSLV={};
+async function loadClassLv(){
+  if(!store.db)return;
+  try{const d=await store.db.doc("class/levels").get();if(d&&d.exists)CLASSLV=Object.assign({},d.data()||{});}catch(e){}
+}
+async function setClassLv(id,key,v){
+  CLASSLV[id]=Object.assign({},CLASSLV[id]||{});CLASSLV[id][key]=v;
+  if(!store.db)return;
+  try{const d=await store.db.doc("class/levels").get();
+    const cur=Object.assign({},(d&&d.exists&&d.data())||{});
+    cur[id]=Object.assign({},cur[id]||{});cur[id][key]=v;
+    await store.db.doc("class/levels").set(cur);CLASSLV=cur;saveFail(false);}catch(e){saveFail(true);}
+}
+function tlvOf(sets){const t=(rec&&CLASSLV[rec.id])||(rec&&rec.tlv);const v=t?t[unlKey(sets)]:0;
   return Math.max(0,Math.min((typeof v==="number"?v:0),sets.length-1));}
 function myLevel(sets,idsOf){
   for(let i=tlvOf(sets);i<sets.length;i++){
@@ -10625,9 +10650,11 @@ function viewTeacher(){
     const sel=document.createElement("select");sel.className="tsel";
     sets.forEach((st,i)=>{const o=document.createElement("option");o.value=i;
       o.textContent=tr().lvl+" "+st.n;sel.appendChild(o);});
-    const t=(l.tlv&&typeof l.tlv[key]==="number")?l.tlv[key]:0;sel.value=String(t);
-    sel.onchange=async()=>{l.tlv=Object.assign({},l.tlv||{});l.tlv[key]=+sel.value;
-      l.unl=Object.assign({},l.unl||{});l.unl[key]=+sel.value;await store.save(l);};
+    const src=CLASSLV[l.id]||l.tlv||{};
+    const t=(typeof src[key]==="number")?src[key]:0;sel.value=String(t);
+    /* only the class's level sheet is written - never the student's whole record,
+       which may be newer on his own device */
+    sel.onchange=async()=>{l.tlv=Object.assign({},l.tlv||{});l.tlv[key]=+sel.value;await setClassLv(l.id,key,+sel.value);};
     return sel;
   };
   real.forEach(l=>{
@@ -12390,7 +12417,10 @@ function openSettings(){
       const row=el("div","sacts");
       const inp=document.createElement("input");inp.type="text";inp.className="sinp";inp.value=rec.name;
       const go=()=>{const nm=(inp.value||"").trim();
-        if(nm&&nm!==rec.name){rec.name=nm;queueSave();render();}
+        if(nm&&nm!==rec.name){
+          if(learners.some(l=>l!==rec&&(l.name||"").trim().toLowerCase()===nm.toLowerCase())){
+            inp.value=rec.name;inp.focus();mlFlash(lang==="yi"?"דער נאָמען איז שוין דאָ":"That name is already taken");return;}
+          rec.name=nm;queueSave();render();}
         setMode="";openSettings();};
       inp.onkeydown=(e)=>{if(e.key==="Enter")go();if(e.key==="Escape"){setMode="";openSettings();}};
       const ok=el("button","btn",tr().renSave);ok.type="button";ok.onclick=go;
@@ -17117,6 +17147,10 @@ setTimeout(()=>{ if(booting){ booting=false; render(); } },10000);
     else { if(k)byName[k]=r; keep.push(r); }
   });
   learners=keep;
+  try{ await loadClassLv(); }catch(e){}
+  if(store.db&&!store.failed&&store.needSync){
+    for(const l of learners){ if(store.needSync[l.id]&&!absorbed[l.id]){ try{ await store.save(l); }catch(e){} } }
+  }
   let cur=lsGet("cur");
   if(cur&&absorbed[cur])cur=absorbed[cur];
   if(cur){const f=learners.find(l=>l.id===cur);if(f)rec=f;}
