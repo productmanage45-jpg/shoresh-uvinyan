@@ -7889,10 +7889,19 @@ async function setClassLv(id,key,v){
 function lvSetsAll(){return [[VSETS,st=>st.words.map(w=>"w_"+w.k)],[SHSETS,st=>st.roots.map(r=>"r_"+r)],[ASETS,aIdsOf]];}
 function lvCredit(r,dry){
   if(!r||r.guest)return 0;
-  const t=CLASSLV[r.id]||r.tlv; if(!t)return 0;
+  const t=CLASSLV[r.id]||r.tlv||{};
   let n=0;
   lvSetsAll().forEach(([sets,idsOf])=>{
-    const T=t[unlKey(sets)]; if(typeof T!=="number"||T<=0)return;
+    const T0=t[unlKey(sets)], T=(typeof T0==="number"&&T0>0)?T0:0;
+    /* Moses: "whatever level the person is put at, the words are the same."
+       Credit follows the level both ways - put him lower and the words that
+       were only credited (never earned by him) above the new level come off. */
+    for(let i=T;i<sets.length;i++)idsOf(sets[i]).forEach(id=>{
+      const sk=r.skills&&r.skills[id];
+      if(!sk||!sk.lc)return;
+      n++; if(dry)return;
+      sk.m=false;sk.st=0;delete sk.lc;delete sk.rv;
+    });
     for(let i=0;i<Math.min(T,sets.length);i++)idsOf(sets[i]).forEach(id=>{
       const sk=r.skills&&r.skills[id];
       if(sk&&sk.m)return;
@@ -7902,6 +7911,8 @@ function lvCredit(r,dry){
       s2.m=true;s2.st=Math.max(s2.st||0,4);s2.lc=1;s2.em=1;
     });
   });
+  /* medals that only the credit won come off with it */
+  if(n&&!dry&&r.md)MEDALS.forEach(m=>{if(r.md[m.id]==="lc"&&mCur(r,m.m)<m.n)delete r.md[m.id];});
   return n;
 }
 function tlvOf(sets){const t=(rec&&CLASSLV[rec.id])||(rec&&rec.tlv);const v=t?t[unlKey(sets)]:0;
@@ -10873,10 +10884,13 @@ function wHero(t,sub){
 }
 function wordsLearned(l){let wm=0;Object.keys(l.skills||{}).forEach(k=>{
   if(k.indexOf("w_")===0&&l.skills[k]&&l.skills[k].m)wm++;});
-  /* plus the words below the level his teacher set, not yet written to his record */
-  try{const t=CLASSLV[l.id]||l.tlv,T=t&&t[unlKey(VSETS)];
-    if(typeof T==="number")for(let i=0;i<Math.min(T,VSETS.length);i++)VSETS[i].words.forEach(w=>{
-      const sk=l.skills&&l.skills["w_"+w.k];if(!(sk&&sk.m))wm++;});}catch(e){}
+  /* the words always match the level his teacher set: below it they count,
+     and above it only what he earned himself counts */
+  try{const t=CLASSLV[l.id]||l.tlv||{},T0=t[unlKey(VSETS)],T=(typeof T0==="number"&&T0>0)?T0:0;
+    VSETS.forEach((st,i)=>st.words.forEach(w=>{
+      const sk=l.skills&&l.skills["w_"+w.k];
+      if(i<T){if(!(sk&&sk.m))wm++;}
+      else if(sk&&sk.m&&sk.lc)wm--;}));}catch(e){}
   return wm;}
 function viewWelcome(){
   const yi=lang==="yi";
@@ -17505,7 +17519,7 @@ function medSeed(){
 function render(){
   if(!tabOpen(view))view=1;
   {const ti=document.getElementById("topin");if(ti)ti.setAttribute("dir",tr().dir);}
-  try{if(rec&&!rec.guest&&lvCredit(rec)>0){medSweep();queueSave();}}catch(e){}
+  try{if(rec&&!rec.guest&&lvCredit(rec)>0){medSweep().forEach(m=>{rec.md[m.id]="lc";});queueSave();}}catch(e){}
   medSeed();
   applySkin();
   try{ render_(); gameScene(); calmOpts(); emphNot(); maybeGuide(); tipBtns(); medFlush(); }catch(e){ oops("drawing the screen",e); throw e; }
