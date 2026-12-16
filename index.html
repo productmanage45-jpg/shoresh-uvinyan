@@ -2325,6 +2325,28 @@ button.gtask:focus-visible{outline:2px solid var(--eitan);outline-offset:2px}
 .glass.hgreal{position:relative;width:clamp(130px,34vw,180px);aspect-ratio:2/3;height:auto}
 .glass.hgreal canvas,.glass.hgreal img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .glass.hgreal img{filter:drop-shadow(0 8px 10px rgba(60,30,10,.28))}
+
+/* WEBSITE: one fixed header. The bar follows the language - English reads
+   left to right, Yiddish right to left - and the home / help / settings
+   buttons always sit at the far end of it: right in English, left in Yiddish,
+   on every screen. The tabs never push them onto another row; the strip
+   scrolls sideways instead. Moses, 2026-12-16: "they keep on switching sides". */
+.topin{flex-wrap:nowrap!important;justify-content:flex-start!important;max-width:1200px}
+.topin .brand{flex:none}
+.topin .ctrls{flex:1 1 auto!important;flex-wrap:nowrap!important;justify-content:flex-start!important;min-width:0}
+.topin .ctrls .tabs{flex:1 1 auto!important;min-width:0;order:0!important;flex-basis:auto!important;margin-top:0!important}
+.topin .ctrls>.lang,.topin .ctrls>.sndbtn{flex:none}
+.topin .ctrls>.lang:not([hidden]),.topin .ctrls>#homebtn{margin-inline-start:auto}
+.topin .ctrls>.lang:not([hidden])~#homebtn{margin-inline-start:0}
+body.welcoming .topin .ctrls>#homebtn{margin-inline-start:auto}
+@media (max-width:719px){
+  .topin{flex-wrap:wrap!important;row-gap:6px}
+  .topin .ctrls{display:contents!important}
+  .topin .ctrls .tabs{order:9!important;flex-basis:100%!important;width:100%;margin-top:0!important}
+  .topin>.brand{order:0;flex:0 1 auto!important;min-width:0}
+  .topin>.ctrls>.lang,.topin>.ctrls>.sndbtn{order:1!important}
+  .topin>.ctrls>.lang:not([hidden]),.topin>.ctrls>#homebtn{margin-inline-start:auto}
+}
 </style>
 
 <div class="topbar"><div class="lessonbar ui" id="lessonbar">
@@ -15951,8 +15973,12 @@ function gameCatch(){
        `for(const it of G.items)` threw in his face mid-question. Identity,
        not shape: the loop stops the moment G is not the object it was
        started for, whichever exit replaced it. */
-    if(G!==myG||G.over)return;
+    if(G!==myG||G.over){document.removeEventListener("keydown",keyDn);document.removeEventListener("keyup",keyUp);return;}
     const dt=G.lastT?Math.min((ts-G.lastT)/16.67,3):1;G.lastT=ts;
+    /* WEBSITE: a held arrow key glides the basket, it does not hop */
+    if(!!G.kL!==!!G.kR){G.kv=Math.min(.022,(G.kv||.008)+.0012*dt);
+      G.cx=Math.max(.07,Math.min(.93,G.cx+(G.kR?1:-1)*G.kv*dt));placeCatcher();}
+    else G.kv=0;
     const H=field.clientHeight,W=field.clientWidth;
     const mouthTop=H-56, halfW=54;
     for(const it of G.items){
@@ -15992,12 +16018,13 @@ function gameCatch(){
   field.addEventListener("pointerdown",e=>{field.setPointerCapture&&field.setPointerCapture(e.pointerId);moveTo(e.clientX);});
   field.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch")moveTo(e.clientX);});
   field.tabIndex=0;
-  field.addEventListener("keydown",e=>{
-    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
-      G.cx=Math.max(.07,Math.min(.93,G.cx+(e.key==="ArrowRight"?.1:-.1)));
-      placeCatcher();e.preventDefault();
-    }
-  });
+  function keyDn(e){if(G!==myG)return;
+    if(e.key==="ArrowLeft"){G.kL=true;e.preventDefault();}
+    else if(e.key==="ArrowRight"){G.kR=true;e.preventDefault();}}
+  function keyUp(e){if(G!==myG)return;
+    if(e.key==="ArrowLeft")G.kL=false;else if(e.key==="ArrowRight")G.kR=false;}
+  document.addEventListener("keydown",keyDn);document.addEventListener("keyup",keyUp);
+  window.addEventListener("blur",()=>{if(G===myG){G.kL=G.kR=false;}},{once:true});
   drawLives();placeCatcher();newTarget();
   G.raf=requestAnimationFrame(step);
 }
@@ -17290,6 +17317,7 @@ function medSeed(){
 }
 function render(){
   if(!tabOpen(view))view=1;
+  {const ti=document.getElementById("topin");if(ti)ti.setAttribute("dir",tr().dir);}
   medSeed();
   applySkin();
   try{ render_(); gameScene(); calmOpts(); emphNot(); maybeGuide(); tipBtns(); medFlush(); }catch(e){ oops("drawing the screen",e); throw e; }
