@@ -1449,9 +1449,18 @@ body[data-game="sort"] .sboard{background:#FFF8EAd9;border-radius:18px;padding:8
 /* small art touches on the other games */
 body[data-game="catch"] .catcher{background:url(sp_basket.webp) center bottom/contain no-repeat!important;box-shadow:none!important;border:0!important;height:70px;width:110px;margin-left:-55px}
 body[data-game="catch"] .catcher svg{display:none}
-body[data-game="catch"] .fall{padding-inline-start:38px}
-body[data-game="catch"] .fall::before{content:"";position:absolute;inset-inline-start:6px;top:50%;width:26px;height:28px;left:auto;
-  background:url(sp_apple.webp) center/contain no-repeat;border-radius:0;transform:translateY(-55%)}
+/* WEBSITE: the word IS the apple - Moses: "an apple in front of each word
+   ... doesn't allow you to see the words". The apple picture is the tile's
+   own background and the word sits on its face. */
+body[data-game="catch"] .fall{background:url(sp_applew.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;
+  border-radius:0!important;padding:20px 22px 14px!important;min-width:98px;min-height:68px;text-align:center;
+  display:flex;align-items:center;justify-content:center;max-width:56%;
+  color:#fff!important;font-size:clamp(1rem,3.8vw,1.25rem);text-shadow:0 0 3px #5A0A0A,0 1px 2px #5A0A0A,0 0 6px #7A1010!important;
+  filter:drop-shadow(0 6px 6px #0005)}
+body[data-game="catch"] .fall::before{display:none!important;content:none!important}
+body[data-game="catch"] .fall.got{filter:hue-rotate(48deg) saturate(1.3) brightness(1.15) drop-shadow(0 0 10px #FFD54F)}
+body[data-game="catch"] .fall.wrong{filter:grayscale(.85) brightness(.85)}
+body[data-game="catch"] .fall.bonus{background:var(--bad-bg)!important;border:2px solid var(--bad)!important;border-radius:12px!important;padding:6px 10px!important;min-width:0;min-height:0;filter:none}
 body[data-game="match"] .mcol:first-of-type .mtile{position:relative;padding-inline-start:40px}
 body[data-game="match"] .mcol:first-of-type .mtile::before{content:"";position:absolute;inset-inline-start:8px;top:50%;width:24px;height:28px;
   background:url(sp_key.webp) center/contain no-repeat;transform:translateY(-50%) rotate(-20deg)}
@@ -2295,6 +2304,27 @@ button.gtask:focus-visible{outline:2px solid var(--eitan);outline-offset:2px}
   .facts.rep5>:last-child:nth-child(odd){grid-column:auto}
 }
 
+
+/* WEBSITE: Moses wants a word under every icon, always. Tabs stack icon over
+   name; the strip scrolls sideways on a narrow screen instead of hiding names. */
+.tabs{flex-wrap:nowrap!important;overflow-x:auto!important;border-radius:18px!important;justify-content:flex-start}
+.tabs::-webkit-scrollbar{display:none}
+.tab,.tab[aria-selected="true"]{flex-direction:column!important;align-items:center;justify-content:flex-start;gap:3px;padding:5px 6px!important;border-radius:14px!important;min-width:64px;flex:1 0 auto}
+.tab .tl,.tab[aria-selected="true"] .tl{display:block!important;font-size:.72rem;line-height:1.15;text-align:center;white-space:normal;max-width:92px;border:0!important;background:none!important;padding:0 2px!important;box-shadow:none!important}
+@media (max-width:430px){.tab,.tab[aria-selected="true"]{min-width:58px}.tab .tl{font-size:.66rem}}
+
+/* WEBSITE: medal pictures */
+.mdc.hasimg{background:none!important;border:0!important;box-shadow:none!important;overflow:visible}
+.mdc.hasimg::before,.mdc.hasimg::after{display:none!important}
+.mdc.hasimg>svg,.mdc.hasimg>.mi{display:none!important}
+.mdc .mdimg{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;filter:drop-shadow(0 3px 4px #0003)}
+.mdc:not(.on) .mdimg{filter:grayscale(1) opacity(.38)}
+.mdc.hasimg .mpip{z-index:2}
+
+/* WEBSITE: the real hourglass */
+.glass.hgreal{position:relative;width:clamp(130px,34vw,180px);aspect-ratio:2/3;height:auto}
+.glass.hgreal canvas,.glass.hgreal img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glass.hgreal img{filter:drop-shadow(0 8px 10px rgba(60,30,10,.28))}
 </style>
 
 <div class="topbar"><div class="lessonbar ui" id="lessonbar">
@@ -3744,10 +3774,10 @@ const T={
  yi:{dir:"rtl",tabs:["דער פסוק","ווערטער","שורש","גוף און זמן","בנינים","שפּילן","וואָס איך קען","כללים","תחיליות און סופיות"],
   gCatch:"כאַפּ דעם ריכטיגן וואָרט",gCatchT:"פיר דעם קאָרב. כאַפּ דעם ריכטיגן.",gClockT:"דער זאַמד פאַלט. ענטפער ריכטיג און קריג נאָך צייט.",gMatchT:"פאַרבינד אַלע פּאָרן, איינס נאָך אַנאַנדערן.",gBuildT:"נעם די ריכטיגע תחילית און סופית.",gFamilyT:"קלאַפּ אַלע ווערטער פון איין שורש.",gCatchSub:"פיר דעם קאָרב מיטן פינגער. כאַפּ דעם ריכטיגן, און לאָז די אַנדערע דורכפאַלן. אַ רויט האַרץ גיט דיר אַ לעבן צוריק.",gTarget:"כאַפּ",gWhatWord:"וועלכעס וואָרט?",gWhatT:"וועלכער טייטש?",gLife:"אַ לעבן!",
   gClock:"שלאָג דעם זייגער",gClockSub:"טרעף דריי נאָכאַנאַנד און קריג נאָך מער צייט. ווי ווייטער דו גייסט, אַלץ ווייניגער גיט דער זאַמד.",
-  gPlay:"שפּיל",gAgain:"נאָך אַ מאָל",gBack:"צוריק צו די שפּילן",gBackP:"צוריק צום פסוק",gBest:"דיין בעסטער",gScore:"פּונקטן",
+  gPlay:"שפּיל",gAgain:"נאָך אַ מאָל",gBack:"צוריק צו די שפּילן",gBackP:"צוריק צום פסוק",gBest:"דיין בעסטער",gScore:"ריכטיג",
   gOver:"פאַרטיק!",gNewBest:"אַ נייער רעקאָרד!",gRight:"ריכטיג",gTime:"צייט",gTap:"נעם אַ שפּיל",
   stStreak:"נאָכאַנאַנד",stBest:"בעסטע נאָכאַנאַנד",badges:"מעדאַלן",sndOn:"קול אָן",sndOff:"קול אויס",
-  gLvlAll:"אַלע ווערטער",gLvlPick:"פון וועלכע ווערטער?",gTopicPick:"אויף וואָס שפּילן?",place:"וואו האַלט ער?",placeSub:"אַ קורצע פּרובע איבער אַלע פינף זאַכן — ווערטער, שורש, תחיליות און סופיות, גוף און זמן, און בנינים. דאָס ציילט נישט; עס זאָגט בלויז וואו אָנצוהויבן.",placeGo:"הויב אָן",placeRes:"אָנהויבן ביי לעוועל",secWords:"ווערטער",secShoresh:"שורש",secVerb:"גוף און זמן",secBin:"בנינים",plReady:"גרייט",plSoon:"נאָך נישט",plPart:"האַלב",placeUse:"הויב אָן דאָ",plStart:"אָט איז וואו דו הויבסט אָן",placeAgain:"נאָך אַ מאָל פּרואוון",placeMore:"נאָך אַ פּאָר פראַגעס, כדי צו זיין זיכער",report:"אַ באַריכט",repFor:"פאַר",repKnows:"קען שוין",repNeeds:"דאַרף נאָך אַרבעט",repDl:"אַראָפּנעמען",repPdf:"מאַך אַ PDF",repPdfNo:"דאָ קען מען נישט דרוקן.",repSaved:"אַראָפּגענומען ✓",repMaking:"מאַכט אַ PDF…",repNo:"דאָ קען מען נישט אַראָפּנעמען קיין טעקע.",repBack:"צוריק",repNothing:"נאָך גאָרנישט",stepw:"איינס נאָך אַנאַנדערן",nextw:"ווייז דעם קומענדיגן",gMatch:"פאַרבינד",gMatchSub:"פאַרבינד אַלע פּאָרן. ווען די ברעט איז ליידיק קומט אַ גאַנץ נייע. טרעף נאָכאַנאַנד און די פּונקטן וואַקסן.",gClockOn:"מיט אַ זייגער",gChain:"קייט",gGoal:"ציל",gMoves:"דרייען",gFinished:"פאַרטיק!",gPairs:"פּאָרן",gmUpto:"אַלע ביז אַהער",gmPick:"אויסגעקליבענע לעוועלס",gmHard:"נאָר די שווערע",gwNew:"מער פון די לעצטע לעוועלס",fsLbl:"פול סקרין",weakTitle:"וואָס דאַרף נאָך אַרבעט",loadFail:"מ'האָט נישט געקענט אַראָפּברענגען די תלמידים. פּרואוו נאָך אַ מאָל — אָבער שרייב נישט אַריין קיין נאָמען, ווייל דאָס וועט מאַכן אַ נייעם תלמיד.",retry:"פּרואוו נאָך אַ מאָל",weakHint:"ריכטיגע ענטפערס פון אַלע פּרואוון.",inprog:"אין אַרבעט",notyet:"נאָך נישט אָנגערירט",pipHint:"יעדער פּינטל איז איין ריכטיגער ענטפער נאָכאַנאַנד. ביי אַ טעות ווערן די פּינטלעך ליידיג און מען הויבט אָן נאָך אַ מאָל. פיר פּינטלעך — ער קען עס.",weakNone:"נאָך גאָרנישט — קיין טעותים און גאָרנישט אָפּגעלייגט.",revOn:"נאָר וואָס איז שוואַך",revOff:"צוריק צו די לעוועלס",selfNote:"די קאַרטלעך זיינען נאָר פאַר זיך איבערחזרן — זיי ציילן נישט. אַ וואָרט ווערט ערשט געקענט ווען דו טרעפסט עס אין קוויז אָדער אין אַ שפּיל.",selfAgain:"נאָך אַ מאָל קוקן",tpWords:"ווערטער",tpShoresh:"שורש",tpVerb:"גוף און זמן",tpAffix:"תחיליות און סופיות",tpBin:"בנינים",guest:"נאָר קוקן",homeLesson:"מיינע ווערטער",homeLessonS:"ווערטער פון דיין לעוועל",homeReview:"חזר אויף וואָס איז שוואַך",homeReviewS:"וואָס דו האָסט געטראָפן אַ טעות, און וואָס דו האָסט אָפּגעלייגט",homeRoot:"מיינע שרשים",homeRootS:"געפין דעם שורש",homePlay:"שפּילן",homePlayS:"כאַפּן, זייגער, פאַרבינד, בויען",homeAll:"אַלץ",homeBack:"צוריק אַהיים",gReady:"גרייט?",gGo:"הויב אָן",lsStart:"הויב אָן די אַרבעט",delL:"נעם אַראָפּ",delAsk:"נעם אַראָפּ {n}? אַלע זיינע פּונקטן גייען אַוועק מיט אים, און מען קען עס נישט צוריקדרייען.",delYes:"יאָ, נעם אַראָפּ",delNo:"ניין",renL:"בייט דעם נאָמען",renAsk:"אַ נייער נאָמען:",renSave:"היט אויף",fGreat:"אויסגעצייכנט!",fGood:"שיין געטאָן!",fKeep:"גיי ווייטער!",lsLeft:"פראַגעס",lsQuit:"אַרויס פון דער אַרבעט",gBuild:"בוי דעם וואָרט",gBuildSub:"מ'ווייזט דיר דעם טייטש. נעם די ריכטיגע תחילית און סופית, און בוי דערמיט דעם וואָרט.",gSort:"וואו געהערט עס?",gSortT:"יעדער וואָרט האָט זיין אָרט.",gSortSub:"דער קאַרטל אַליין איז די שפּיל. קלאַפּ אויפן ריכטיגן קעסטל, און פיל אָן דעם גאַנצן קאַרטל. הֹוֶה האָט איין ברייטע ריי, ווייל אין הֹוֶה בייט זיך נישט דער וואָרט פאַר יעדן גוף.",sAsk:"וואו געהערט דער וואָרט?",sCells:"קעסטלעך",sBlotHint:"דריי פלעקן און די שפּיל הערט אויף.",sLost:"דריי פלעקן. פּרואוו נאָך אַ מאָל.",sRootLbl:"זאַמל דעם שורש",sRootWin:"אַ גאַנצער שורש! איין פלעק איז אָפּגעווישט.",sRootPts:"אַ גאַנצער שורש! +3",sDrag:"קלאַפּ אויפן קעסטל, אָדער ציען דעם וואָרט אַהין.",sThin:"דאָ זיינען נאָך נישטאָ גענוג ווערטער פאַר דער שפּיל. לערן נאָך אַ ביסל און קום צוריק.",sThinP:"דאָ זיינען נאָך נישטאָ גענוג פּסוקים פאַר דער שפּיל. לערן נאָך אַ ביסל און קום צוריק.",gFamily:"משפּחות",gFamilySub:"איין שורש, און אַ ברעט מיט ווערטער. קלאַפּ אַלע ווערטער וואָס קומען פון דעם שורש.",bMake:"מאַך דעם וואָרט:",bPre:"תחיליות",bSuf:"סופיות",bPieces:"די שטיקלעך",bCheck:"קוק נאָך",bKeysHint:"דריי שליסלען. ביי אַ טעות גייט איינער אַוועק.",bLost:"קיין שליסלען מער. פּרואוו נאָך אַ מאָל.",bBonusOn:"באָנוס! דער קומענדיגער וואָרט איז ווערט דריי מאָל.",bBonusKey:"באָנוס געטראָפן! אַ שליסל צוריק.",bBonusPts:"באָנוס געטראָפן! +3",bWords:"ווערטער",bClear:"אויסמעקן",fWhich:"וועלכע ווערטער קומען פון דעם שורש?",fFams:"משפּחות",fLeft:"נאָך",fPerfect:"גלאַט דורך! +3",gPasuk:"בוי דעם פּסוק",gPasukT:"אַ גאַנצער פּסוק, מיט זיין טייטש.",gPasukSub:"דריי שפּילן אין איינס, אויף גאַנצע פּסוקים: שטעל די ווערטער אין דעם ריכטיגן סדר, געפין דעם פעלנדיגן וואָרט, און טרעף דעם טייטש פון דעם גאַנצן פּסוק.",pOrder:"שטעל די ווערטער אין דעם ריכטיגן סדר",pMissing:"וועלכער וואָרט פעלט?",pMean:"וועלכער טייטש איז דער ריכטיגער?",pBuildQ:"וועלכע פאָרעם פונעם וואָרט פּאַסט דאָ?",pTap:"קלאַפּ די ווערטער איינס נאָך אַנאַנדערן",pPieces:"פּסוקים",pClear:"אויסמעקן",gLock:"פאַרשלאָסן",gLockHow:"עס עפנט זיך ווען דו קענסט {w} ווערטער, {r} שרשים און {a} תחיליות און סופיות.",gLockNow:"ביז איצט: {w} ווערטער · {r} שרשים · {a} תחיליות און סופיות",gUnlocked:"אַ נייע שפּיל האָט זיך געעפנט!",settings:"סעטינגס",sLang:"שפּראַך",sSnd:"קלאַנג",sOn:"אָן",sOff:"אויס",sFs:"פול סקרין",sTalmid:"תלמיד",sClose:"פאַרמאַכן",sDone:"פאַרטיק",
+  gLvlAll:"אַלע ווערטער",gLvlPick:"פון וועלכע ווערטער?",gTopicPick:"אויף וואָס שפּילן?",place:"וואו האַלט ער?",placeSub:"אַ קורצע פּרובע איבער אַלע פינף זאַכן — ווערטער, שורש, תחיליות און סופיות, גוף און זמן, און בנינים. דאָס ציילט נישט; עס זאָגט בלויז וואו אָנצוהויבן.",placeGo:"הויב אָן",placeRes:"אָנהויבן ביי לעוועל",secWords:"ווערטער",secShoresh:"שורש",secVerb:"גוף און זמן",secBin:"בנינים",plReady:"גרייט",plSoon:"נאָך נישט",plPart:"האַלב",placeUse:"הויב אָן דאָ",plStart:"אָט איז וואו דו הויבסט אָן",placeAgain:"נאָך אַ מאָל פּרואוון",placeMore:"נאָך אַ פּאָר פראַגעס, כדי צו זיין זיכער",report:"אַ באַריכט",repFor:"פאַר",repKnows:"קען שוין",repNeeds:"דאַרף נאָך אַרבעט",repDl:"אַראָפּנעמען",repPdf:"מאַך אַ PDF",repPdfNo:"דאָ קען מען נישט דרוקן.",repSaved:"אַראָפּגענומען ✓",repMaking:"מאַכט אַ PDF…",repNo:"דאָ קען מען נישט אַראָפּנעמען קיין טעקע.",repBack:"צוריק",repNothing:"נאָך גאָרנישט",stepw:"איינס נאָך אַנאַנדערן",nextw:"ווייז דעם קומענדיגן",gMatch:"פאַרבינד",gMatchSub:"פאַרבינד אַלע פּאָרן. ווען די ברעט איז ליידיק קומט אַ גאַנץ נייע. טרעף נאָכאַנאַנד און די פּונקטן וואַקסן.",gClockOn:"מיט אַ זייגער",gChain:"קייט",gGoal:"ציל",gMoves:"דרייען",gFinished:"פאַרטיק!",gPairs:"פּאָרן",gmUpto:"אַלע ביז אַהער",gmPick:"אויסגעקליבענע לעוועלס",gmHard:"נאָר די שווערע",gwNew:"מער פון די לעצטע לעוועלס",fsLbl:"פול סקרין",weakTitle:"וואָס דאַרף נאָך אַרבעט",loadFail:"מ'האָט נישט געקענט אַראָפּברענגען די תלמידים. פּרואוו נאָך אַ מאָל — אָבער שרייב נישט אַריין קיין נאָמען, ווייל דאָס וועט מאַכן אַ נייעם תלמיד.",retry:"פּרואוו נאָך אַ מאָל",weakHint:"ריכטיגע ענטפערס פון אַלע פּרואוון.",inprog:"אין אַרבעט",notyet:"נאָך נישט אָנגערירט",pipHint:"יעדער פּינטל איז איין ריכטיגער ענטפער נאָכאַנאַנד. ביי אַ טעות ווערן די פּינטלעך ליידיג און מען הויבט אָן נאָך אַ מאָל. פיר פּינטלעך — ער קען עס.",weakNone:"נאָך גאָרנישט — קיין טעותים און גאָרנישט אָפּגעלייגט.",revOn:"נאָר וואָס איז שוואַך",revOff:"צוריק צו די לעוועלס",selfNote:"די קאַרטלעך זיינען נאָר פאַר זיך איבערחזרן — זיי ציילן נישט. אַ וואָרט ווערט ערשט געקענט ווען דו טרעפסט עס אין קוויז אָדער אין אַ שפּיל.",selfAgain:"נאָך אַ מאָל קוקן",tpWords:"ווערטער",tpShoresh:"שורש",tpVerb:"גוף און זמן",tpAffix:"תחיליות און סופיות",tpBin:"בנינים",guest:"נאָר קוקן",homeLesson:"מיינע ווערטער",homeLessonS:"ווערטער פון דיין לעוועל",homeReview:"חזר אויף וואָס איז שוואַך",homeReviewS:"וואָס דו האָסט געטראָפן אַ טעות, און וואָס דו האָסט אָפּגעלייגט",homeRoot:"מיינע שרשים",homeRootS:"געפין דעם שורש",homePlay:"שפּילן",homePlayS:"כאַפּן, זייגער, פאַרבינד, בויען",homeAll:"אַלץ",homeBack:"צוריק אַהיים",gReady:"גרייט?",gGo:"הויב אָן",lsStart:"הויב אָן די אַרבעט",delL:"נעם אַראָפּ",delAsk:"נעם אַראָפּ {n}? אַלע זיינע פּונקטן גייען אַוועק מיט אים, און מען קען עס נישט צוריקדרייען.",delYes:"יאָ, נעם אַראָפּ",delNo:"ניין",renL:"בייט דעם נאָמען",renAsk:"אַ נייער נאָמען:",renSave:"היט אויף",fGreat:"אויסגעצייכנט!",fGood:"שיין געטאָן!",fKeep:"גיי ווייטער!",lsLeft:"פראַגעס",lsQuit:"אַרויס פון דער אַרבעט",gBuild:"בוי דעם וואָרט",gBuildSub:"מ'ווייזט דיר דעם טייטש. נעם די ריכטיגע תחילית און סופית, און בוי דערמיט דעם וואָרט.",gSort:"וואו געהערט עס?",gSortT:"יעדער וואָרט האָט זיין אָרט.",gSortSub:"דער קאַרטל אַליין איז די שפּיל. קלאַפּ אויפן ריכטיגן קעסטל, און פיל אָן דעם גאַנצן קאַרטל. הֹוֶה האָט איין ברייטע ריי, ווייל אין הֹוֶה בייט זיך נישט דער וואָרט פאַר יעדן גוף.",sAsk:"וואו געהערט דער וואָרט?",sCells:"קעסטלעך",sBlotHint:"דריי פלעקן און די שפּיל הערט אויף.",sLost:"דריי פלעקן. פּרואוו נאָך אַ מאָל.",sRootLbl:"זאַמל דעם שורש",sRootWin:"אַ גאַנצער שורש! איין פלעק איז אָפּגעווישט.",sRootPts:"אַ גאַנצער שורש!",sDrag:"קלאַפּ אויפן קעסטל, אָדער ציען דעם וואָרט אַהין.",sThin:"דאָ זיינען נאָך נישטאָ גענוג ווערטער פאַר דער שפּיל. לערן נאָך אַ ביסל און קום צוריק.",sThinP:"דאָ זיינען נאָך נישטאָ גענוג פּסוקים פאַר דער שפּיל. לערן נאָך אַ ביסל און קום צוריק.",gFamily:"משפּחות",gFamilySub:"איין שורש, און אַ ברעט מיט ווערטער. קלאַפּ אַלע ווערטער וואָס קומען פון דעם שורש.",bMake:"מאַך דעם וואָרט:",bPre:"תחיליות",bSuf:"סופיות",bPieces:"די שטיקלעך",bCheck:"קוק נאָך",bKeysHint:"דריי שליסלען. ביי אַ טעות גייט איינער אַוועק.",bLost:"קיין שליסלען מער. פּרואוו נאָך אַ מאָל.",bBonusOn:"באָנוס! דער קומענדיגער וואָרט איז ווערט דריי מאָל.",bBonusKey:"באָנוס געטראָפן! אַ שליסל צוריק.",bBonusPts:"באָנוס געטראָפן!",bWords:"ווערטער",bClear:"אויסמעקן",fWhich:"וועלכע ווערטער קומען פון דעם שורש?",fFams:"משפּחות",fLeft:"נאָך",fPerfect:"גלאַט דורך!",gPasuk:"בוי דעם פּסוק",gPasukT:"אַ גאַנצער פּסוק, מיט זיין טייטש.",gPasukSub:"דריי שפּילן אין איינס, אויף גאַנצע פּסוקים: שטעל די ווערטער אין דעם ריכטיגן סדר, געפין דעם פעלנדיגן וואָרט, און טרעף דעם טייטש פון דעם גאַנצן פּסוק.",pOrder:"שטעל די ווערטער אין דעם ריכטיגן סדר",pMissing:"וועלכער וואָרט פעלט?",pMean:"וועלכער טייטש איז דער ריכטיגער?",pBuildQ:"וועלכע פאָרעם פונעם וואָרט פּאַסט דאָ?",pTap:"קלאַפּ די ווערטער איינס נאָך אַנאַנדערן",pPieces:"פּסוקים",pClear:"אויסמעקן",gLock:"פאַרשלאָסן",gLockHow:"עס עפנט זיך ווען דו קענסט {w} ווערטער, {r} שרשים און {a} תחיליות און סופיות.",gLockNow:"ביז איצט: {w} ווערטער · {r} שרשים · {a} תחיליות און סופיות",gUnlocked:"אַ נייע שפּיל האָט זיך געעפנט!",settings:"סעטינגס",sLang:"שפּראַך",sSnd:"קלאַנג",sOn:"אָן",sOff:"אויס",sFs:"פול סקרין",sTalmid:"תלמיד",sClose:"פאַרמאַכן",sDone:"פאַרטיק",
 
   sub:"",
   legend:["אות השורש","אות השימוש","נאָך אַן אות"],
@@ -3764,7 +3794,7 @@ const T={
   mlmdNote:"דער חומש איז נאָך אין אַרבעט, אַזוי אַז ער ווייזט זיך נישט פאַר די תלמידים. האַלט אָן דעם נאָמען אויבן אַ פּאָר סעקונדעס צו עפענען און פאַרמאַכן.",
   mdGot:"געקראָגן",mdNext:"די קומענדיגע מעדאַל",mdMore:"נאָך {n}",mdSoon:"נאָך {n} און די מעדאַל איז דיינע",mdRec:"דיין רעקאָרד",mdNow:"איצט {n}",mdNew:"אַ נייע מעדאַל!",mdHave:"דו האָסט שוין {n} מעדאַלן",mdGo:"ווייטער",mdThen:"די קומענדיגע",clPick:"די פאַרב פון די בלעטער",goalT:"דער ציל פון היינט",goalN:"{a} פון {b} ריכטיגע",goalDone:"דו האָסט געענדיגט!",goalSub:"{n} ריכטיגע היינט",goalEnough:"גענוג פאַר היינט",goalPts:"פּונקטן היינט",goalTask:"די אויפגאַבע",goalNew:"נייע זאַכן וואָס דו קענסט",goalMd:"נייע מעדאַלן",
   tkRoots:"געפין {n} שרשים",tkWords:"טרעף {n} ווערטער",tkAfx:"טרעף {n} תחיליות און סופיות",tkCells:"טרעף {n} מאָל גוף און זמן",tkBin:"טרעף {n} בנינים",tkAny:"ענטפער {n} מאָל ריכטיג",
-  repWhere:"וואו ער האַלט",prizes:"פּרייזן",gClimb:"קלעטער אַרויף",gRungs:"טרעפּלעך",gClimbT:"ברענג דעם ספר אַרויף צום אויבערשטן ברעט.",gClimbWin:"דו ביסט אויבן! +100",gClimbNeed:"עפנט זיך ביי {n} פּונקטן",ozTitle:"דיין ביבליאָטעק",ozSub:"{a} פון {b} סעטן ספרים. יעדער סעט עפנט זיך ביי אַ צאָל פּונקטן און שטעלט זיך אַוועק אין ארון.",tlTitle:"דיין טיטל",tlSub:"דער טיטל שטייט ביי דיין נאָמען אויפן ערשטן בלאַט און אין דיין באַריכט.",clTitle:"פאַרבן",prOpen:"אָפן",prOn:"אין נוץ",prUse:"נעם דעם",prNext:"עפנט זיך ביי {n} פּונקטן",prToGo:"נאָך {n} פּונקטן און {w} עפנט זיך.",prHow:"יעדער פּרייז עפנט זיך ביי אַ געוויסע צאָל פּונקטן. מען קויפט זיי נישט — די פּונקטן גייען קיינמאָל נישט אַראָפּ. די פאַרבן פון די אותיות בלייבן אין יעדן פּרייז די זעלבע.",repBars:"יעדער שטריכל ווייזט ווי ווייט ער איז שוין געקומען אין דעם טייל.",repParked:"אָפּגעלייגט אויף שפּעטער",repNote:"פאַר דעם מלמד:",
+  repWhere:"וואו ער האַלט",prizes:"פּרייזן",gClimb:"קלעטער אַרויף",gRungs:"טרעפּלעך",gClimbT:"ברענג דעם ספר אַרויף צום אויבערשטן ברעט.",gClimbWin:"דו ביסט אויבן!",gClimbNeed:"עפנט זיך ביי {n} פּונקטן",ozTitle:"דיין ביבליאָטעק",ozSub:"{a} פון {b} סעטן ספרים. יעדער סעט עפנט זיך ביי אַ צאָל פּונקטן און שטעלט זיך אַוועק אין ארון.",tlTitle:"דיין טיטל",tlSub:"דער טיטל שטייט ביי דיין נאָמען אויפן ערשטן בלאַט און אין דיין באַריכט.",clTitle:"פאַרבן",prOpen:"אָפן",prOn:"אין נוץ",prUse:"נעם דעם",prNext:"עפנט זיך ביי {n} פּונקטן",prToGo:"נאָך {n} פּונקטן און {w} עפנט זיך.",prHow:"יעדער פּרייז עפנט זיך ביי אַ געוויסע צאָל פּונקטן. מען קויפט זיי נישט — די פּונקטן גייען קיינמאָל נישט אַראָפּ. די פאַרבן פון די אותיות בלייבן אין יעדן פּרייז די זעלבע.",repBars:"יעדער שטריכל ווייזט ווי ווייט ער איז שוין געקומען אין דעם טייל.",repParked:"אָפּגעלייגט אויף שפּעטער",repNote:"פאַר דעם מלמד:",
   lvlOf:"לעוועל {a} פון {b}",catShimush:"אותיות השימוש",catGram:"דקדוק",
   tRead:"דער פּסוק",tTest:"מבחן",tEasy:"גרינג",tMid:"מיטל",tHard:"שווער",
   tOn:"מבחן אויף פּרשת",tWhere:"וואו עס שטייט",tFew:"אין דער פּרשה זיינען נישטאָ גענוג ווערטער פאַר אַ מבחן.",
@@ -3823,10 +3853,10 @@ const T={
  en:{dir:"ltr",tabs:["The Posuk","Words","Shoresh","Person & Tense","Binyanim","Games","Mastery","Rules","Prefixes & suffixes"],
   gCatch:"Catch the right word",gCatchT:"Slide the basket. Catch the right one.",gClockT:"The sand is falling. Answer right and buy time back.",gMatchT:"Clear the board, pair by pair.",gBuildT:"Take the right prefix and ending.",gFamilyT:"Tap every word from one shoresh.",gCatchSub:"Slide the basket with your finger. Catch the right one and let the others fall past. A red heart gives you a life back.",gTarget:"Catch",gWhatWord:"Which word?",gWhatT:"Which teitch?",gLife:"A life!",
   gClock:"Beat the clock",gClockSub:"Get three in a row and you earn more time. The further you go, the less the sand gives back.",
-  gPlay:"Play",gAgain:"Again",gBack:"Back to the games",gBackP:"Back to the posuk",gBest:"Your best",gScore:"points",
+  gPlay:"Play",gAgain:"Again",gBack:"Back to the games",gBackP:"Back to the posuk",gBest:"Your best",gScore:"right",
   gOver:"Time!",gNewBest:"New record!",gRight:"right",gTime:"time",gTap:"Pick a game",
   stStreak:"in a row",stBest:"best run",badges:"Medals",sndOn:"Sound on",sndOff:"Sound off",
-  gLvlAll:"All the words",gLvlPick:"Which words?",gTopicPick:"Drill what?",place:"Where is he holding?",placeSub:"A short check across all five - words, shoresh, prefixes and suffixes, person and tense, and binyanim. It does not count; it only says where to begin.",placeGo:"Start",placeRes:"Start at level",secWords:"Words",secShoresh:"Shoresh",secVerb:"Person & tense",secBin:"Binyanim",plReady:"ready",plSoon:"not yet",plPart:"halfway",placeUse:"Start here",plStart:"Here is where you start",placeAgain:"Try again",placeMore:"A few more, just to be sure",report:"Report",repFor:"for",repKnows:"Knows",repNeeds:"Needs work",repDl:"Download",repPdf:"Make a PDF",repPdfNo:"Printing is blocked here.",repSaved:"Saved ✓",repMaking:"Making a PDF…",repNo:"Files cannot be saved from here.",repBack:"Back",repNothing:"Nothing yet",stepw:"One at a time",nextw:"Show the next one",gMatch:"Match",gMatchSub:"Match all the pairs. When the board is clear a whole new one is dealt. Keep a run going and the points grow.",gClockOn:"With a clock",gChain:"chain",gGoal:"goal",gMoves:"turns",gFinished:"Finished!",gPairs:"pairs",gmUpto:"All up to here",gmPick:"Chosen levels",gmHard:"Only the hard ones",gwNew:"More from the latest levels",fsLbl:"Fullscreen",weakTitle:"What still needs work",loadFail:"Could not load the learners. Try again - do not type a name first, it would create a new learner.",retry:"Try again",weakHint:"Correct answers out of all tries.",inprog:"in progress",notyet:"not started",pipHint:"Each dot is one right answer in a row. A mistake empties the dots and he starts again. Four dots and he knows it.",weakNone:"Nothing yet - no mistakes and nothing parked.",revOn:"Only what is shaky",revOff:"Back to the levels",selfNote:"Flashcards are for review only — they do not count toward mastery. A word counts once he gets it right in the quiz or in a game.",selfAgain:"Look again",tpWords:"Words",tpShoresh:"Shoresh",tpVerb:"Person & Tense",tpAffix:"Prefixes & suffixes",tpBin:"Binyanim",guest:"Just looking",homeLesson:"My words",homeLessonS:"Words from your level",homeReview:"Go over what is shaky",homeReviewS:"What you got wrong, and what you parked",homeRoot:"My shoroshim",homeRootS:"Find the shoresh",homePlay:"Play",homePlayS:"Catch, clock, match, build",homeAll:"Everything",homeBack:"Back to home",gReady:"Ready?",gGo:"Start",lsStart:"Start",delL:"Remove",delAsk:"Remove {n}? Everything he has earned goes with him, and it cannot be undone.",delYes:"Yes, remove",delNo:"No",renL:"Rename",renAsk:"A new name:",renSave:"Save",fGreat:"Excellent!",fGood:"Nicely done!",fKeep:"Keep going!",lsLeft:"questions",lsQuit:"Leave the lesson",gBuild:"Build the word",gBuildSub:"You are shown the meaning. Take the right prefix and ending and build the word with them.",gSort:"Where does it go?",gSortT:"Every word has its own place.",gSortSub:"The chart itself is the game. Tap the right box and fill in the whole chart. הֹוֶה is one wide row, because in הֹוֶה the word does not change for who.",sAsk:"Where does this word go?",sCells:"boxes",sBlotHint:"Three blots and the game is over.",sLost:"Three blots. Try again.",sRootLbl:"Collect the shoresh",sRootWin:"A whole shoresh! One blot wiped off.",sRootPts:"A whole shoresh! +3",sDrag:"Tap the box, or drag the word onto it.",sThin:"There are not enough words here for this game yet. Learn a bit more and come back.",sThinP:"There are not enough pesukim here for this game yet. Learn a bit more and come back.",gFamily:"Families",gFamilySub:"One shoresh and a board of words. Tap every word that comes from that shoresh.",bMake:"Make the word:",bPre:"Prefixes",bSuf:"Endings",bPieces:"The pieces",bCheck:"Check",bKeysHint:"Three keys. A mistake costs one.",bLost:"No keys left. Try again.",bBonusOn:"Bonus! The next word is worth triple.",bBonusKey:"Bonus! One key back.",bBonusPts:"Bonus! +3",bWords:"words",bClear:"Clear",fWhich:"Which words come from this shoresh?",fFams:"families",fLeft:"left",fPerfect:"Clean sweep! +3",gPasuk:"Build the pasuk",gPasukT:"A whole pasuk, with its teitch.",gPasukSub:"Three games in one, on whole pesukim: put the words in order, find the missing word, and pick the teitch of the whole pasuk.",pOrder:"Put the words in the right order",pMissing:"Which word is missing?",pMean:"Which teitch is the right one?",pBuildQ:"Which form of the word belongs here?",pTap:"Tap the words one after another",pPieces:"pesukim",pClear:"Clear",gLock:"Locked",gLockHow:"It opens once you know {w} words, {r} shoroshim and {a} prefixes and suffixes.",gLockNow:"So far: {w} words · {r} shoroshim · {a} prefixes and suffixes",gUnlocked:"A new game has opened!",settings:"Settings",sLang:"Language",sSnd:"Sound",sOn:"On",sOff:"Off",sFs:"Fullscreen",sTalmid:"Learner",sClose:"Close",sDone:"Done",
+  gLvlAll:"All the words",gLvlPick:"Which words?",gTopicPick:"Drill what?",place:"Where is he holding?",placeSub:"A short check across all five - words, shoresh, prefixes and suffixes, person and tense, and binyanim. It does not count; it only says where to begin.",placeGo:"Start",placeRes:"Start at level",secWords:"Words",secShoresh:"Shoresh",secVerb:"Person & tense",secBin:"Binyanim",plReady:"ready",plSoon:"not yet",plPart:"halfway",placeUse:"Start here",plStart:"Here is where you start",placeAgain:"Try again",placeMore:"A few more, just to be sure",report:"Report",repFor:"for",repKnows:"Knows",repNeeds:"Needs work",repDl:"Download",repPdf:"Make a PDF",repPdfNo:"Printing is blocked here.",repSaved:"Saved ✓",repMaking:"Making a PDF…",repNo:"Files cannot be saved from here.",repBack:"Back",repNothing:"Nothing yet",stepw:"One at a time",nextw:"Show the next one",gMatch:"Match",gMatchSub:"Match all the pairs. When the board is clear a whole new one is dealt. Keep a run going and the points grow.",gClockOn:"With a clock",gChain:"chain",gGoal:"goal",gMoves:"turns",gFinished:"Finished!",gPairs:"pairs",gmUpto:"All up to here",gmPick:"Chosen levels",gmHard:"Only the hard ones",gwNew:"More from the latest levels",fsLbl:"Fullscreen",weakTitle:"What still needs work",loadFail:"Could not load the learners. Try again - do not type a name first, it would create a new learner.",retry:"Try again",weakHint:"Correct answers out of all tries.",inprog:"in progress",notyet:"not started",pipHint:"Each dot is one right answer in a row. A mistake empties the dots and he starts again. Four dots and he knows it.",weakNone:"Nothing yet - no mistakes and nothing parked.",revOn:"Only what is shaky",revOff:"Back to the levels",selfNote:"Flashcards are for review only — they do not count toward mastery. A word counts once he gets it right in the quiz or in a game.",selfAgain:"Look again",tpWords:"Words",tpShoresh:"Shoresh",tpVerb:"Person & Tense",tpAffix:"Prefixes & suffixes",tpBin:"Binyanim",guest:"Just looking",homeLesson:"My words",homeLessonS:"Words from your level",homeReview:"Go over what is shaky",homeReviewS:"What you got wrong, and what you parked",homeRoot:"My shoroshim",homeRootS:"Find the shoresh",homePlay:"Play",homePlayS:"Catch, clock, match, build",homeAll:"Everything",homeBack:"Back to home",gReady:"Ready?",gGo:"Start",lsStart:"Start",delL:"Remove",delAsk:"Remove {n}? Everything he has earned goes with him, and it cannot be undone.",delYes:"Yes, remove",delNo:"No",renL:"Rename",renAsk:"A new name:",renSave:"Save",fGreat:"Excellent!",fGood:"Nicely done!",fKeep:"Keep going!",lsLeft:"questions",lsQuit:"Leave the lesson",gBuild:"Build the word",gBuildSub:"You are shown the meaning. Take the right prefix and ending and build the word with them.",gSort:"Where does it go?",gSortT:"Every word has its own place.",gSortSub:"The chart itself is the game. Tap the right box and fill in the whole chart. הֹוֶה is one wide row, because in הֹוֶה the word does not change for who.",sAsk:"Where does this word go?",sCells:"boxes",sBlotHint:"Three blots and the game is over.",sLost:"Three blots. Try again.",sRootLbl:"Collect the shoresh",sRootWin:"A whole shoresh! One blot wiped off.",sRootPts:"A whole shoresh!",sDrag:"Tap the box, or drag the word onto it.",sThin:"There are not enough words here for this game yet. Learn a bit more and come back.",sThinP:"There are not enough pesukim here for this game yet. Learn a bit more and come back.",gFamily:"Families",gFamilySub:"One shoresh and a board of words. Tap every word that comes from that shoresh.",bMake:"Make the word:",bPre:"Prefixes",bSuf:"Endings",bPieces:"The pieces",bCheck:"Check",bKeysHint:"Three keys. A mistake costs one.",bLost:"No keys left. Try again.",bBonusOn:"Bonus! The next word is worth triple.",bBonusKey:"Bonus! One key back.",bBonusPts:"Bonus!",bWords:"words",bClear:"Clear",fWhich:"Which words come from this shoresh?",fFams:"families",fLeft:"left",fPerfect:"Clean sweep!",gPasuk:"Build the pasuk",gPasukT:"A whole pasuk, with its teitch.",gPasukSub:"Three games in one, on whole pesukim: put the words in order, find the missing word, and pick the teitch of the whole pasuk.",pOrder:"Put the words in the right order",pMissing:"Which word is missing?",pMean:"Which teitch is the right one?",pBuildQ:"Which form of the word belongs here?",pTap:"Tap the words one after another",pPieces:"pesukim",pClear:"Clear",gLock:"Locked",gLockHow:"It opens once you know {w} words, {r} shoroshim and {a} prefixes and suffixes.",gLockNow:"So far: {w} words · {r} shoroshim · {a} prefixes and suffixes",gUnlocked:"A new game has opened!",settings:"Settings",sLang:"Language",sSnd:"Sound",sOn:"On",sOff:"Off",sFs:"Fullscreen",sTalmid:"Learner",sClose:"Close",sDone:"Done",
 
   sub:"",
   legend:["Root letter","שימוש letter","Added letter"],
@@ -3843,7 +3873,7 @@ const T={
   mlmdNote:"The chumash is still being built, so it does not show for talmidim. Press and hold the name at the top for a couple of seconds to open or close it.",
   mdGot:"Won",mdNext:"Next medal",mdMore:"{n} to go",mdSoon:"{n} more and the medal is yours",mdRec:"Your record",mdNow:"now {n}",mdNew:"A new medal!",mdHave:"You now have {n} medals",mdGo:"Carry on",mdThen:"Next up",clPick:"Page color",goalT:"Goal for today",goalN:"{a} of {b} right",goalDone:"You did it!",goalSub:"{n} right today",goalEnough:"That is enough for today",goalPts:"Points today",goalTask:"The task",goalNew:"New things you know",goalMd:"New medals",
   tkRoots:"Find {n} shoroshim",tkWords:"Get {n} words right",tkAfx:"Get {n} prefixes and endings right",tkCells:"Get person & tense right {n} times",tkBin:"Get {n} binyanim right",tkAny:"Answer {n} right",
-  repWhere:"Where he is holding",prizes:"Prizes",gClimb:"Climb",gRungs:"rungs",gClimbT:"Carry the sefer up to the top shelf.",gClimbWin:"You made it! +100",gClimbNeed:"opens at {n} points",ozTitle:"Your library",ozSub:"{a} of {b} sets of seforim. Each set opens at a number of points and goes up on the shelf.",tlTitle:"Your title",tlSub:"It stands next to your name on the first screen and on your report.",clTitle:"Colors",prOpen:"open",prOn:"in use",prUse:"Use this one",prNext:"opens at {n} points",prToGo:"{n} more points and {w} opens.",prHow:"Each prize opens at a number of points. You do not spend them - points never go down. The letter colors stay the same in every one.",repBars:"Each bar shows how far he has come in that part.",repParked:"Parked for later",repNote:"For the Rebbi:",
+  repWhere:"Where he is holding",prizes:"Prizes",gClimb:"Climb",gRungs:"rungs",gClimbT:"Carry the sefer up to the top shelf.",gClimbWin:"You made it!",gClimbNeed:"opens at {n} points",ozTitle:"Your library",ozSub:"{a} of {b} sets of seforim. Each set opens at a number of points and goes up on the shelf.",tlTitle:"Your title",tlSub:"It stands next to your name on the first screen and on your report.",clTitle:"Colors",prOpen:"open",prOn:"in use",prUse:"Use this one",prNext:"opens at {n} points",prToGo:"{n} more points and {w} opens.",prHow:"Each prize opens at a number of points. You do not spend them - points never go down. The letter colors stay the same in every one.",repBars:"Each bar shows how far he has come in that part.",repParked:"Parked for later",repNote:"For the Rebbi:",
   lvlOf:"Level {a} of {b}",catShimush:"שימוש letters",catGram:"Grammar",
   tRead:"The pasuk",tTest:"Test",tEasy:"Easy",tMid:"Medium",tHard:"Hard",
   tOn:"Test on parshas",tWhere:"Where it says it",tFew:"There are not enough words in this parsha for a test.",
@@ -4748,7 +4778,7 @@ function learnerBar(){
   /* the pencil and the garbage can moved into the settings button - they do
      not belong on the screen a boy looks at every day */
   if(rec){
-    const pts=el("span",null,rec.pts+" "+tr().pts);
+    const pts=el("span");pts.hidden=true;
     pts.style.cssText="margin-inline-start:auto;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums";
     bar.appendChild(pts);
     let n=0,ip=0;
@@ -4790,10 +4820,25 @@ let TG=null, TGfail=false;
    keyed by the Yiddish line it came from - derived, never his own words, and
    it never touches teitch.json. */
 let TGEN=null, TGENfail=false;
+/* WEBSITE: a phone on a weak connection drops a big file now and then; try
+   three times before calling it failed. */
+function fetchJ(url){
+  const go=(n)=>fetch(url).then(r=>r.ok?r.json():Promise.reject(r.status))
+    .catch(e=>n>1?new Promise(res=>setTimeout(res,n===3?800:2500)).then(()=>go(n-1)):Promise.reject(e));
+  return go(3);
+}
+function dataRetry(){CHfail=false;TGfail=false;TGENfail=false;fpPool=null;render();}
+function failNote(host){
+  const d=el("div","note",lang==="yi"
+    ?"מ'האָט נישט געקענט אַראָפברענגען דעם חומש־טעקסט."
+    :"Could not load the chumash text.");
+  const b=el("button","btn",lang==="yi"?"פרוביר נאָך אַ מאָל":"Try again");b.type="button";
+  b.style.marginInlineStart="10px";b.onclick=dataRetry;d.appendChild(b);host.appendChild(d);
+}
 function loadTeitchEn(){
   if(TGEN||TGENfail||loadTeitchEn.busy)return;
   loadTeitchEn.busy=true;
-  fetch("teitch_en.json").then(r=>r.ok?r.json():Promise.reject(0))
+  fetchJ("teitch_en.json")
     .then(j=>{TGEN=j||{};loadTeitchEn.busy=false;render();},
           ()=>{TGENfail=true;loadTeitchEn.busy=false;});
 }
@@ -4801,7 +4846,7 @@ function loadTeitch(){
   loadTeitchEn();
   if(TG||TGfail||loadTeitch.busy)return;
   loadTeitch.busy=true;
-  fetch("teitch.json").then(r=>r.ok?r.json():Promise.reject(0))
+  fetchJ("teitch.json")
     .then(j=>{TG=j.g||{};loadTeitch.busy=false;render();},
           ()=>{TGfail=true;loadTeitch.busy=false;});
 }
@@ -4845,7 +4890,7 @@ function loadChumash(){
   if(CH||CHfail||loadChumash.busy)return;
   loadChumash.busy=true;
   loadTeitch();
-  fetch("chumash.json").then(r=>r.ok?r.json():Promise.reject(0))
+  fetchJ("chumash.json")
     .then(j=>{CHKEY=j.k||[];CH=j.p||j;loadChumash.busy=false;},
           ()=>{CHfail=true;loadChumash.busy=false;})
     .then(()=>render());
@@ -5895,9 +5940,7 @@ function tRight2(q){
 }
 function chumashTestView(){
   loadChumash();
-  if(CHfail){host.appendChild(el("div","note",lang==="yi"
-    ?"מ'האָט נישט געקענט אַראָפּברענגען דעם חומש־טעקסט. לאָד איבער די זייט."
-    :"Could not load the chumash text. Reload the page."));return;}
+  if(CHfail){failNote(host);return;}
   if(!CH){host.appendChild(el("div","note",lang==="yi"?"לאָדט…":"Loading…"));return;}
   const pWk=parshaOfWeek();
   if(!chPicked&&pWk>=0&&pWk<CH.length&&chIdx!==pWk){
@@ -6743,6 +6786,7 @@ function fpWordState(R,key,i){const h=R&&R.h[key];return (h&&h[i])||null;}
 function fpBuildPool(){
   if(fpPool&&fpPoolL===lang)return;
   if(!CH||!(TG||TGfail))return;
+  if(lang!=="yi"&&!(TGEN||TGENfail)){loadTeitchEn();return;}
   fpPool=null; fpAt=0; fpOpen=-1;
   const out=[];
   CH.forEach((pk,pi)=>{
@@ -6807,6 +6851,7 @@ function fpBuildPool(){
   const quarter=Math.ceil(out.length/4);
   out.forEach((p,i)=>{p.lv=Math.min(4,Math.floor(i/quarter)+1);});
   shuffle(out);
+  if(!out.length){fpPool=null;return;}   /* never cache an empty pool */
   fpPool=out;
   fpPoolL=lang;   /* so a switch of language rebuilds it, not reuses it */
 }
@@ -6898,12 +6943,11 @@ function viewLearn(){
   if(gSel==="pasuk"){ if(pasukOpen())return gamePasuk(); gSel=null; }
   host.appendChild(sectionBand(0));
   loadChumash();
-  if(CHfail){host.appendChild(el("div","note",lang==="yi"
-    ?"מ'האָט נישט געקענט אַראָפּברענגען דעם חומש־טעקסט. לאָד איבער די זייט."
-    :"Could not load the chumash text. Reload the page."));return;}
+  if(CHfail){failNote(host);return;}
   if(!CH){host.appendChild(el("div","note",lang==="yi"?"לאָדט…":"Loading…"));return;}
   const p=fpHere();
-  if(!p){host.appendChild(el("div","note",lang==="yi"?"לאָדט…":"Loading…"));return;}
+  if(!p){if(TGfail||(lang!=="yi"&&TGENfail)){failNote(host);return;}
+    host.appendChild(el("div","note",lang==="yi"?"לאָדט…":"Loading…"));return;}
   const pk=CH[p.pi],vv=pk.v[p.vi],toks=vv[1]||[],key=fpKeyOf(p);
   const R=fpRec(), dn=fpDoneRec();
   const graded=dn&&dn[key];
@@ -9103,7 +9147,7 @@ function finishCard(key,right,total,again,nextLab){
   const row=el("div","frow");
   const chip=(t)=>{const x=el("span","fchip",t);row.appendChild(x);};
   chip(pct+"%");
-  if(rec){chip((rec.pts||0)+" "+tr().pts);
+  if(rec){
     if(rec.streak)chip(rec.streak+" "+tr().stStreak);}
   c.appendChild(row);
   const bs=el("div","fbtns");
@@ -10290,7 +10334,7 @@ function viewMastery(){
   SKILLS.forEach(s=>{const d=rec.skills[s.id];if(!d)return;
     if(d.m)return; if(d.a>0)ip++; else nz++;});
   [[tr().mastered,m+" / "+SKILLS.length],[tr().inprog,String(ip)],
-   [tr().notyet,String(nz)],[tr().pts,String(rec.pts)]].forEach(x=>{
+   [tr().notyet,String(nz)]].forEach(x=>{
     const d=el("div","fact");d.appendChild(el("div","k",x[0]));d.appendChild(el("div","v",x[1]));f.appendChild(d);});
   sum.appendChild(f);
   sum.appendChild(whyNote("masterhint",tr().masterhint));
@@ -10703,13 +10747,13 @@ function viewWelcome(){
     w.appendChild(nc);
     if(real.length){
       const lb=el("div","card welcard");
-      lb.appendChild(el("div","welh",yi?"ווער האָט די מערסטע פונקטן":"Leaderboard"));
-      real.slice().sort((a,b)=>(b.pts||0)-(a.pts||0)).slice(0,15).forEach((l,i)=>{
+      lb.appendChild(el("div","welh",yi?"ווער קען די מערסטע":"Who knows the most"));
+      real.slice().sort((a,b)=>(wordsLearned(b)+medCount(b))-(wordsLearned(a)+medCount(a))).slice(0,15).forEach((l,i)=>{
         const r=el("div","welrank");
         r.appendChild(el("span","welno",String(i+1)));
         r.appendChild(el("span","welnm",l.name));
         r.appendChild(el("span","welwd",wordsLearned(l)+" "+(yi?"ווערטער":"words")));
-        r.appendChild(el("span","welpt",(l.pts||0)+" "+tr().pts));
+        r.appendChild(el("span","welpt",medCount(l)+" "+(yi?"מעדאַלן":"medals")));
         lb.appendChild(r);
       });
       w.appendChild(lb);
@@ -10820,7 +10864,7 @@ function viewTeacher(){
     const r=el("div","trow");
     const top=el("div","trtop");
     top.appendChild(el("span","welnm",l.name));
-    top.appendChild(el("span","welwd",wordsLearned(l)+" "+(yi?"ווערטער":"words")+" · "+(l.pts||0)+" "+tr().pts));
+    top.appendChild(el("span","welwd",wordsLearned(l)+" "+(yi?"ווערטער":"words")+" · "+medCount(l)+" "+(yi?"מעדאַלן":"medals")));
     r.appendChild(top);
     const ctl=el("div","trctl");
     const lab=(t,node)=>{const x=el("label","tlab");x.appendChild(el("span",null,t));x.appendChild(node);ctl.appendChild(x);};
@@ -11027,7 +11071,7 @@ function viewHome(){
       row.appendChild(medDisc(md,false,42));
       const t=el("div","mct");
       t.appendChild(el("div","mcn",lang==="yi"?md.he:md.en));
-      t.appendChild(el("div","mcd",tr().mdMore.replace("{n}",nFmt(left))));
+      t.appendChild(el("div","mcd",(lang==="yi"?md.dhe:md.den)+" · "+tr().mdMore.replace("{n}",nFmt(left))));
       const b=el("div","mbar");const f=el("i");
       f.style.width=Math.round(100*cur/md.n)+"%";b.appendChild(f);t.appendChild(b);
       row.appendChild(t);
@@ -11636,13 +11680,108 @@ function levelStars(set){
    - A bar never walks backwards. Every count is kept at its high-water mark
      in rec.hw, so a wrong answer that un-masters a word cannot make the bar
      he is watching shrink. */
+const HGP={"W":1024,"H":1536,"y0":180,"step":4,"cx":511.5,"neck":144,"neckW":10,"max":283.40109085584595,"hw":[223.5,225.9,229.0,232.5,236.2,239.6,242.8,245.8,249.0,251.7,254.3,256.8,259.2,261.4,263.7,265.8,267.6,269.1,270.2,270.8,271.3,271.7,272.1,272.5,273.0,273.4,273.8,274.2,274.7,275.1,275.5,275.9,276.4,276.8,277.2,277.6,278.1,278.5,278.9,279.3,279.8,280.2,280.6,281.0,281.5,281.9,282.3,282.7,283.2,283.4,283.4,283.2,282.8,282.2,281.6,281.0,280.3,279.7,279.1,278.5,277.9,277.3,276.7,276.1,275.5,274.9,274.3,273.7,273.0,272.4,271.8,271.2,270.4,269.3,267.8,266.1,264.0,261.8,259.7,257.4,255.1,252.7,250.1,247.5,244.9,242.0,239.2,236.2,233.1,229.9,226.7,223.3,220.1,216.7,213.3,209.9,206.3,202.7,199.0,195.2,191.2,187.3,183.3,179.2,175.1,171.1,167.1,162.9,158.7,154.5,150.1,145.6,141.3,136.9,132.1,127.5,123.1,118.3,113.7,109.5,105.2,100.6,96.2,91.8,87.1,82.2,77.6,72.8,67.8,63.0,58.4,53.7,49.1,44.7,40.4,36.4,32.7,29.4,26.5,24.1,22.1,20.5,19.4,18.7,18.5,18.7,19.2,20.1,21.2,22.9,25.2,28.0,31.2,35.3,39.8,44.4,49.4,55.2,60.8,66.2,72.0,77.8,83.2,88.8,94.2,99.6,105.0,110.2,115.3,120.8,125.8,130.8,135.8,140.8,145.5,150.3,154.9,159.5,163.9,168.3,172.6,176.8,181.0,185.1,189.1,193.0,196.9,200.7,204.5,208.1,211.8,215.3,218.8,222.1,225.3,228.4,231.5,234.3,237.2,240.1,242.8,245.4,248.0,250.4,252.8,255.1,257.3,259.4,261.5,263.5,265.5,267.2,268.5,269.5,270.2,270.6,271.0,271.3,271.7,272.1,272.5,272.8,273.2,273.6,273.9,274.3,274.7,275.0,275.4,275.8,276.1,276.5,276.9,277.3,277.6,278.0,278.4,278.7,279.1,279.5,279.8,280.2,280.6,281.0,281.3,281.7,282.1,282.4,282.8,283.2,283.4,283.4,283.2,282.8,282.2,281.6,280.9,280.3,279.7,279.0,278.4,277.7,277.1,276.4,275.8,275.1,274.5,273.9,273.2,272.6,271.9,271.3,270.5,269.3,267.9,266.3,264.5,262.5,260.5,258.4,256.1,253.6,251.1,248.6,246.0,243.3,240.4,237.3,234.2,231.6,229.7,228.5,228.0,228.0,228.0]};
+/* WEBSITE: a real hourglass. The glass is a picture (ChatGPT); the sand is
+   drawn underneath it on a canvas, so the glass's own reflections sit on top
+   of the sand. HGP is the inside of the glass, measured from the picture:
+   for every 4th pixel row from the top of the glass, the half-width inside. */
+function hgSand(cv,P){
+  const ctx=cv.getContext("2d");
+  const S=P.step, rows=P.hw.length, cx=P.cx;
+  const yAt=i=>P.y0+i*S;
+  const neckI=P.neck;                          /* row index of the neck */
+  /* area of each row band, for turning "how much sand" into "how high" */
+  const area=P.hw.map(w=>2*w*S);
+  const fullI=Math.round(neckI*0.22);          /* a full top bulb, with headroom */
+  let VMAX=0;for(let i=fullI;i<neckI;i++)VMAX+=area[i];
+  /* grain texture, made once */
+  const tex=document.createElement("canvas");tex.width=tex.height=96;
+  {const t=tex.getContext("2d");t.fillStyle="#D7A04A";t.fillRect(0,0,96,96);
+   for(let k=0;k<2600;k++){const r=Math.random();
+     t.fillStyle=r<.33?"rgba(140,82,25,.6)":r<.66?"rgba(255,236,190,.55)":"rgba(196,136,62,.6)";
+     t.fillRect(Math.random()*96,Math.random()*96,1+Math.random()*1.2,1+Math.random()*1.2);}}
+  let pat=null;
+  const grains=[];let lastT=0;
+  function topLevel(v){ /* row (fractional) where the top sand surface is */
+    let acc=0;for(let i=neckI-1;i>=0;i--){if(acc+area[i]>=v)return i+1-(v-acc)/area[i];acc+=area[i];}
+    return 0;}
+  function botLevel(v){
+    let acc=0;for(let i=rows-1;i>neckI;i--){if(acc+area[i]>=v)return i+1-(v-acc)/area[i];acc+=area[i];}
+    return neckI+1;}
+  function sandFill(path,k){
+    if(!pat)pat=ctx.createPattern(tex,"repeat");
+    ctx.save();ctx.clip(path);
+    ctx.fillStyle=pat;ctx.fillRect(0,0,cv.width,cv.height);
+    /* roundness: darker at the sides of the bulb, a little light in front */
+    const g=ctx.createLinearGradient(cx*k-P.max*k,0,cx*k+P.max*k,0);
+    g.addColorStop(0,"rgba(90,50,15,.55)");g.addColorStop(.3,"rgba(90,50,15,.05)");
+    g.addColorStop(.5,"rgba(255,240,200,.12)");g.addColorStop(.7,"rgba(90,50,15,.05)");g.addColorStop(1,"rgba(90,50,15,.55)");
+    ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.restore();}
+  /* the inside of the glass between two rows, as a closed path; surface(x) bends the top edge */
+  function region(iA,iB,k,surface){
+    const p=new Path2D();const a=Math.max(0,Math.floor(iA)),b=Math.min(rows-1,Math.ceil(iB));
+    const yA=yAt(iA);
+    /* top edge, left to right, following the surface */
+    const wA=P.hw[a];const N=24;
+    for(let n=0;n<=N;n++){const x=cx-wA+2*wA*n/N;const y=yA+(surface?surface(x,wA):0);
+      n?p.lineTo(x*k,y*k):p.moveTo(x*k,y*k);}
+    for(let i=a;i<=b;i++)p.lineTo((cx+P.hw[i])*k,yAt(i)*k);
+    for(let i=b;i>=a;i--)p.lineTo((cx-P.hw[i])*k,yAt(i)*k);
+    p.closePath();return p;}
+  return function draw(frac,flowing,low){
+    const k=cv.width/P.W;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    const now=performance.now(),dt=Math.min(.05,(now-(lastT||now))/1000);lastT=now;
+    const vt=VMAX*Math.max(0,Math.min(1,frac)), vb=VMAX-vt;
+    /* top: level, with a funnel dipping into the middle as it drains */
+    if(vt>VMAX*0.004){
+      const lt=topLevel(vt);
+      const dip=Math.min((neckI-lt)*S*0.7,(1-frac)*P.max*0.35+P.max*0.06);
+      const surf=(x,w)=>{const d=(x-cx)/(w*0.55);return dip*Math.exp(-d*d);};
+      sandFill(region(lt,neckI+0.5,k,surf),k);
+    }
+    /* bottom: a pile - a flat bed with a cone on top of it */
+    let pileTopY=yAt(rows-1);
+    if(vb>VMAX*0.002){
+      const lb=botLevel(vb*0.78);
+      const wB=P.hw[Math.min(rows-1,Math.max(0,Math.floor(lb)))];
+      const cone=Math.min((lb-neckI-2)*S,Math.sqrt(vb/VMAX)*P.max*0.55+4);
+      const surf=(x,w)=>{const d=Math.abs(x-cx)/w;return -cone*Math.max(0,1-d)*(1-d*0.25)+cone*0.05;};
+      sandFill(region(lb,rows-1,k,surf),k);
+      pileTopY=yAt(lb)-cone*0.95;
+    }
+    /* the falling stream: a thin column of grains from the neck to the pile */
+    const yN=yAt(neckI);
+    if(flowing&&vt>VMAX*0.004){
+      ctx.save();
+      const sg=ctx.createLinearGradient(0,yN*k,0,pileTopY*k);
+      sg.addColorStop(0,"rgba(210,160,80,.95)");sg.addColorStop(1,"rgba(210,160,80,.7)");
+      ctx.fillStyle=sg;
+      const sw=Math.max(1.2,P.neckW*0.5)*k;
+      ctx.fillRect(cx*k-sw/2,yN*k,sw,(pileTopY-yN)*k);
+      /* grains riding it, and a few bouncing off the top of the pile */
+      for(let n=0;n<4;n++)grains.push({x:cx+(Math.random()-.5)*P.neckW*.6,y:yN,vy:40+Math.random()*30,vx:0,f:0});
+      for(let n=0;n<2;n++)grains.push({x:cx,y:pileTopY,vy:-20-Math.random()*30,vx:(Math.random()-.5)*60,f:1});
+      ctx.restore();
+    }
+    for(let i=grains.length-1;i>=0;i--){const g=grains[i];
+      g.vy+=900*dt;g.y+=g.vy*dt;g.x+=g.vx*dt;
+      if((g.f===0&&g.y>=pileTopY)||(g.f===1&&g.y>pileTopY+6)||grains.length>260){grains.splice(i,1);continue;}
+      ctx.fillStyle=g.f?"rgba(170,115,45,.9)":"rgba(240,200,120,.95)";
+      ctx.fillRect(g.x*k-1,g.y*k-1,2.2,2.2);}
+    if(low){ctx.save();ctx.globalCompositeOperation="source-atop";ctx.fillStyle="rgba(220,40,40,.10)";
+      ctx.fillRect(0,0,cv.width,cv.height);ctx.restore();}
+  };
+}
+
 const MFAM={
  wd:{he:"ווערטער",         en:"Words",            v:"wd", i:"sefer"},
  rt:{he:"שרשים",            en:"Shoroshim",        v:"rt", i:"root"},
  sh:{he:"תחיליות און סופיות",en:"Prefixes & endings",v:"sh",i:"shim"},
  et:{he:"גוף און זמן",      en:"Person & tense",   v:"et", i:"grid"},
  bn:{he:"בנינים",           en:"Binyanim",         v:"bn", i:"pillar"},
- pt:{he:"פּונקטן",           en:"Points",           v:"pt", i:"flame"},
+ pt:{he:"נאָכאַנאַנד",        en:"Streaks",           v:"pt", i:"flame"},
  pk:{he:"פסוקים",           en:"Pesukim",          v:"pk", i:"posuk"}
 };
 /* פסוקים sits after the parts and before the points, because it is what the
@@ -11949,8 +12088,6 @@ const MEDALS=(function(){
      grey tiles stretching to a million is the same fault in a new costume -
      a boy cannot see what his next answer buys him. A boy on day one still
      sees exactly the fifteen points medals he saw before. */
-  PTS_RUNGS.forEach(n=>{const m=mk("pt","pts",n,nFmt(n)+" פּונקטן",nFmt(n)+" points","","");
-    if(n>PTS_NEAR_TOP)m.far=true; out.push(m);});
   [5,10,20,35,60].forEach(n=>out.push(
     mk("pt","run",n,n+" נאָכאַנאַנד",n+" in a row","אָן אַ טעות","no mistakes")));
   /* His call, 2026-12-15: a game score does not buy a medal any more.
@@ -11964,6 +12101,40 @@ const MEDALS=(function(){
   MFORD.forEach(f=>{
     const l=out.filter(x=>x.f===f);
     l.forEach((x,i)=>{x.t=Math.min(3,Math.floor(i*3/l.length)+1);x.fi=i;x.fn=l.length;});
+  });
+  /* WEBSITE: titles, the way a game hands them out - one name per family,
+     three tiers (X, Super X, X Master), a numeral inside the tier, and what
+     the medal was for underneath as its description. Moses, 2026-12-16. */
+  const MTITLE={
+    wd:["ווערטער־קענער","Word Expert"],
+    rt:["שורש־גרעבער","Root Digger"],
+    sh:["שימוש־יעגער","Prefix Hunter"],
+    et:["זמן־שאַרפשיסער","Tense Sharpshooter"],
+    bn:["בנין־בויער","Binyan Builder"],
+    pk:["פסוק־טייטשער","Posuk Translator"],
+    pt:["נאָכאַנאַנד־העלד","Streak Hero"]};
+  const ROM=["I","II","III","IV","V","VI","VII","VIII"];
+  /* a tier is per ladder, by how far up it the medal sits - a family can hold
+     several ladders (pesukim: words teitched AND pesukim finished), and the
+     first rung of the second one is not a "Super" anything. A one-rung
+     ladder ("every prefix") is the top of its kind. */
+  const byLad={};out.forEach(x=>{(byLad[x.f+"|"+x.m]=byLad[x.f+"|"+x.m]||[]).push(x);});
+  Object.keys(byLad).forEach(k=>{const l=byLad[k].slice().sort((a,b)=>a.n-b.n);
+    l.forEach((x,i)=>{x.t=l.length===1?3:Math.min(3,Math.floor(i*3/l.length)+1);});});
+  MFORD.forEach(f=>{
+    const T=MTITLE[f]; if(!T)return;
+    const l=out.filter(x=>x.f===f);
+    [1,2,3].forEach(t=>{
+      const inT=l.filter(x=>x.t===t);
+      inT.forEach((x,k)=>{
+        const num=inT.length>1?" "+ROM[Math.min(k,ROM.length-1)]:"";
+        const he=t===1?T[0]:t===2?"גרויסער "+T[0]:"מייסטער "+T[0];
+        const en=t===1?T[1]:t===2?"Super "+T[1]:T[1]+" Master";
+        x.dhe=x.he+(x.dhe?" "+x.dhe:"");
+        x.den=x.en+(x.den?" "+x.den:"");
+        x.he=he+num; x.en=en+num;
+      });
+    });
   });
   return out;
 })();
@@ -12053,6 +12224,11 @@ function medDisc(md,got,size){
   d.style.setProperty("--mf",'var(--mf-'+md.f+')');
   d.style.setProperty("--mfb",'var(--mf-'+md.f+'-b)');
   d.style.setProperty("--mfd",'var(--mf-'+md.f+'-d)');
+  /* WEBSITE: a real medal picture per family and tier (bronze, silver, gold) */
+  {const im=document.createElement("img");im.className="mdimg";im.alt="";
+   im.src=ART+"md_"+md.f+"_"+(md.t||1)+".webp";
+   im.onerror=()=>{im.remove();d.classList.remove("hasimg");};
+   d.classList.add("hasimg");d.appendChild(im);}
   d.appendChild(medIcon(md.f,got));
   /* the tier pips say which of a family's rungs this was, which is worth
      having on a wall of sixty-five. Under a 112px medal on its own screen
@@ -12261,7 +12437,6 @@ function sessShow(){
   const l=el("div","lst");
   const row=(a,b2)=>{const r2=el("div");r2.appendChild(el("span",null,a));
     const bb=el("b");bb.textContent=b2;r2.appendChild(bb);l.appendChild(r2);};
-  row(tr().goalPts,"+"+nFmt(ss.pts||0));
   if(ss.mast)row(tr().goalNew,"+"+ss.mast);
   if(ss.md)row(tr().goalMd,String(ss.md));
   box.appendChild(l);
@@ -13527,7 +13702,7 @@ function gameSort(){
     paintRoot();
     if(G.got>=shLetters(G.root).length){
       if(G.blots>0){G.blots--;paintBlots();rootSay.textContent=tr().sRootWin;}
-      else{G.score+=3;pScore.innerHTML="<b>"+G.score+"</b> "+tr().gScore;
+      else{pScore.innerHTML="<b>"+G.score+"</b> "+tr().gScore;
            rootSay.textContent=tr().sRootPts;}
       confetti(22);
       const say=rootSay;
@@ -13641,7 +13816,7 @@ function gameSort(){
     if(ok){
       G.filled[t.k]=G.word;
       G.run++;if(G.run>G.best)G.best=G.run;
-      G.score+=1+Math.min(G.run-1,4);
+      G.score+=1;
       pScore.innerHTML="<b>"+G.score+"</b> "+tr().gScore;
       b.classList.add("lit","justlit");
       card.className="sword gone";
@@ -14247,7 +14422,7 @@ function gameMatch(){
         ea.className="mtile tied";eb.className="mtile tied";
         drawWire(ea,eb);},330);
       G.run++;if(G.run>G.best)G.best=G.run;
-      G.score+=1+Math.min(G.run-1,4);          /* a run is worth up to five a pair */
+      G.score+=1;          /* a run is worth up to five a pair */
       G.done++;G.open--;
       pScore.innerHTML="<b>"+G.score+"</b> "+tr().gScore;
       paintGoal();paintChain();
@@ -14635,15 +14810,14 @@ function gameBuild(){
       lockw.className="blockw open";
       whole.textContent=it.w.t;
       G.run++;if(G.run>G.best)G.best=G.run;
-      G.score+=1+Math.min(G.run-1,4);
+      G.score+=1;
       if(G.bonus){
         /* worth triple, and it buys a key back when one is missing. When he
            is already carrying all three it is worth three points instead -
            a reward he cannot use is not a reward, which is what the shoresh
            in וואו געהערט עס taught. */
-        G.score+=2;
         if(G.keys<KEYS){G.keys++;paintKeys();bSay.textContent=tr().bBonusKey;}
-        else{G.score+=3;bSay.textContent=tr().bBonusPts;}
+        else{bSay.textContent=tr().bBonusPts;}
         confetti(24);
       }
       G.clean++;
@@ -14831,9 +15005,7 @@ function gamePasuk(){
   host.appendChild(gameHead(tr().gPasuk));
   if(!rec)host.appendChild(el("div","note",tr().nolearner));
   loadChumash();loadTeitch();
-  if(CHfail||TGfail){host.appendChild(el("div","note",lang==="yi"
-    ?"מ'האָט נישט געקענט אַראָפּברענגען דעם חומש־טעקסט. לאָד איבער די זייט."
-    :"Could not load the chumash text. Reload the page."));return;}
+  if(CHfail||TGfail){failNote(host);return;}
   if(!CH||!TG){host.appendChild(el("div","note",lang==="yi"?"לאָדט…":"Loading…"));return;}
   const pool=pasukFull();
   if(pool.length<4){host.appendChild(el("div","note",tr().sThinP));return;}
@@ -14890,7 +15062,7 @@ function gamePasuk(){
     if(showAll)wrap.appendChild(sayIt(p));
     if(ok){
       G.run++;if(G.run>G.best)G.best=G.run;
-      G.score+=1+Math.min(G.run-1,4);G.done++;
+      G.score+=1;G.done++;
       pScore.innerHTML="<b>"+G.score+"</b> "+tr().gScore;
       paintGoal();paintChain();
       beep(640+Math.min(G.run,6)*70,.13,"triangle",.13);
@@ -15426,7 +15598,6 @@ function gameFamily(){
         G.lock=true;G.done++;G.run++;if(G.run>G.best)G.best=G.run;
         let add=Math.min(G.run,5);
         if(G.clean){add+=3;flash(tr().fPerfect,"good");}
-        G.score+=add;
         pScore.innerHTML="<b>"+G.score+"</b> "+tr().gScore;
         paintGoal();paintChain();confetti(G.clean?44:26);
         setTimeout(()=>{if(!G||G.over)return;if(G.done>=GOAL){finish();return;}round();},880);
@@ -15872,38 +16043,13 @@ function gameClock(){
   host.appendChild(hud);
 
   /* ---- the hourglass ---- */
+  /* WEBSITE: a real hourglass picture with the sand drawn under the glass */
   const gw=el("div","glasswrap");
-  const NS="http://www.w3.org/2000/svg";
-  const sv=document.createElementNS(NS,"svg");
-  sv.setAttribute("viewBox","0 0 120 168");sv.setAttribute("class","glass");
-  sv.setAttribute("aria-hidden","true");
-  const TOPD="M20 20 L100 20 L60 82 Z", BOTD="M60 86 L100 148 L20 148 Z";
-  const defs=document.createElementNS(NS,"defs");
-  function clip(id,d){
-    const c=document.createElementNS(NS,"clipPath");c.setAttribute("id",id);
-    const p=document.createElementNS(NS,"path");p.setAttribute("d",d);
-    c.appendChild(p);defs.appendChild(c);
-  }
-  clip("ghTop",TOPD);clip("ghBot",BOTD);sv.appendChild(defs);
-  function shape(d,cls){const p=document.createElementNS(NS,"path");
-    p.setAttribute("d",d);p.setAttribute("class",cls);sv.appendChild(p);return p;}
-  shape(TOPD,"gbulb");shape(BOTD,"gbulb");
-  function sandRect(cid){
-    const r=document.createElementNS(NS,"rect");
-    r.setAttribute("x","18");r.setAttribute("width","84");
-    r.setAttribute("class","gsand");r.setAttribute("clip-path","url(#"+cid+")");
-    sv.appendChild(r);return r;
-  }
-  const sTop=sandRect("ghTop"), sBot=sandRect("ghBot");
-  const stream=document.createElementNS(NS,"rect");
-  stream.setAttribute("x","58.6");stream.setAttribute("y","78");
-  stream.setAttribute("width","2.8");stream.setAttribute("height","72");
-  stream.setAttribute("class","gstream");sv.appendChild(stream);
-  function cap(y){const r=document.createElementNS(NS,"rect");
-    r.setAttribute("x","12");r.setAttribute("y",y);r.setAttribute("width","96");
-    r.setAttribute("height","8");r.setAttribute("rx","4");
-    r.setAttribute("class","gcap");sv.appendChild(r);}
-  cap(12);cap(148);
+  const sv=el("div","glass hgreal");
+  const hgCv=document.createElement("canvas");hgCv.width=300;hgCv.height=450;hgCv.className="hgsand";
+  const hgIm=document.createElement("img");hgIm.src=ART+"hg_glass.webp";hgIm.alt="";hgIm.className="hgimg";
+  sv.appendChild(hgCv);sv.appendChild(hgIm);
+  const hgDraw=hgSand(hgCv,HGP);
   gw.appendChild(sv);
   const pTime=el("div","gtime");gw.appendChild(pTime);
   host.appendChild(gw);
@@ -15987,12 +16133,7 @@ function gameClock(){
     const L=left(), frac=Math.max(0,Math.min(1,L/CSTART));
     pTime.textContent=(L>=10?Math.ceil(L):L.toFixed(1))+"s";
     pTime.className="gtime"+(L<=8?" low":"");
-    const H=62;
-    sTop.setAttribute("y",String(20+H*(1-frac)));
-    sTop.setAttribute("height",String(H*frac));
-    sBot.setAttribute("y",String(148-H*(1-frac)));
-    sBot.setAttribute("height",String(H*(1-frac)));
-    stream.style.opacity=L>0?"1":"0";
+    G.hgFrac=frac;G.hgLow=L<=8;
     sv.classList.toggle("low",L<=8);
   }
   function endRun(){
@@ -16001,6 +16142,11 @@ function gameClock(){
     gameOver("clockrun",G.score);
   }
   const myG=G;                /* this timer belongs to THIS game only */
+  (function hgLoop(){
+    if(G!==myG||!hgCv.isConnected)return;
+    hgDraw(G.over?0:(G.hgFrac==null?1:G.hgFrac),!G.over&&left()>0,!!G.hgLow);
+    requestAnimationFrame(hgLoop);
+  })();
   G.tick=setInterval(()=>{
     if(G!==myG||G.over)return;
     const L=left();paintTime();
@@ -16766,7 +16912,6 @@ function reportHTML(forPrint){
         "<div class=\"date\">"+esc(d)+"</div></div>"+
       "<div class=\"pad\">"+
         "<div class=\"stats\">"+
-          stat(rec.pts,tr().pts)+
           stat(r.knows.length,tr().repKnows)+
           stat(r.needs.length,tr().repNeeds)+
           stat(rec.bestStreak||0,tr().stBest)+"</div>"+
@@ -16940,7 +17085,7 @@ function viewReport(){
   const r=reportRows();
   const sum=el("div","card");
   const f=el("div","facts rep5");
-  [[tr().pts,String(rec.pts)],[tr().repKnows,String(r.knows.length)],
+  [[tr().repKnows,String(r.knows.length)],
    [tr().repNeeds,String(r.needs.length)],[tr().dueLab,String(dueTotal())],
    [tr().stBest,String(rec.bestStreak||0)]].forEach(x=>{
     const d2=el("div","fact");d2.appendChild(el("div","k",x[0]));d2.appendChild(el("div","v",x[1]));f.appendChild(d2);});
@@ -17438,7 +17583,7 @@ function fbBandify(){
       /* MY COPY: right = move on by itself after 2 s; wrong = no timer at
          all, he reads the answer and taps Next himself. */
       if(!ok)return;
-      const wait=1000;
+      const wait=500;
       let live=true,t=0;
       const stop=()=>{if(!live)return;live=false;clearTimeout(t);
         document.removeEventListener("pointerdown",stop,true);
