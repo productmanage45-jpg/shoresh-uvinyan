@@ -525,47 +525,81 @@ function binName(id){
 const BINYANIM=[
  {id:"קל",lab:"פּשוט",labe:"Plain",formula:"הוּא עוֹשֶׂה",fyi:"ער טוט",efyi:"He does it",he:"קַל (פָּעַל)",avar:"פָּעַל",hove:"פּוֹעֵל",asid:"יִפְעַל",
   mean:"הַפְּעֻלָּה הַפְּשׁוּטָה — הוּא עָשָׂה.",
-  sign:"אֵין אוֹת נוֹסֶפֶת בֶּעָבָר. בַּהֹוֶה וָי\"ו אַחַר הָאוֹת הָרִאשׁוֹנָה.",
-  signy:"אין עבר קומט נישט צו קיין אות. אין הוה קומט אַ וא\"ו נאָך דער ערשטער אות.",signe:"Nothing is added in the past. In the present there is a vav after the first letter.",
+  sign:"בֶּעָבָר אֵין שׁוּם אוֹת נוֹסֶפֶת לַשֹּׁרֶשׁ, וְאֵין דָּגֵשׁ בְּאוֹת הַשֹּׁרֶשׁ הָאֶמְצָעִית: שָׁמַר. בַּהֹוֶה חוֹלָם אַחַר אוֹת הַשֹּׁרֶשׁ הָרִאשׁוֹנָה: שׁוֹמֵר. בֶּעָתִיד אוֹת אית\"ן בְּחִירִיק לְפָנִים, וְחוֹלָם לִפְנֵי אוֹת הַשֹּׁרֶשׁ הָאַחֲרוֹנָה: יִשְׁמֹר.",
+  signy:"אין עבר קומט גאָרנישט צו צום שורש, און אין דער מיטלסטער שורש־אות איז נישטאָ קיין דגש: שָׁמַר. אין הוה איז אַ חולם נאָך דער ערשטער שורש־אות: שׁוֹמֵר. אין עתיד שטייט פאָרנט אַן אות פון אית\"ן מיט אַ חיריק, און אַ חולם פאַר דער לעצטער שורש־אות: יִשְׁמֹר.",signe:"In the past nothing is added to the shoresh, and the middle ROOT letter has no dagesh: שָׁמַר. In the present a cholam comes after the first ROOT letter: שׁוֹמֵר. In the future an אית\"ן letter stands in front with a chirik, and a cholam comes before the last ROOT letter: יִשְׁמֹר.",
   yi:"די פּשוטע פּעולה — ער האָט געטאָן.",en:"The plain action — he did it.",
   ex:["בָּרָא","אָמַר","שָׁמַר","הָיָה"]},
  {id:"נפעל",lab:"מען טוט צו אים",labe:"Done to him",formula:"עוֹשִׂים לוֹ",fyi:"מען טוט צו אים",efyi:"It is done to him",he:"נִפְעַל",avar:"נִפְעַל",hove:"נִפְעָל",asid:"יִפָּעֵל",
   mean:"סָבִיל שֶׁל קַל — הַפְּעֻלָּה נַעֲשֵׂית לוֹ.",
-  sign:"נוּ\"ן בָּרֹאשׁ בֶּעָבָר וּבַהֹוֶה. בֶּעָתִיד הַנּוּ\"ן נִבְלַעַת וְנִשְׁאָר דָּגֵשׁ.",
-  signy:"אַ נו\"ן פאָרנט אין עבר און אין הוה. אין עתיד ווערט די נו\"ן איינגעשלונגען, און עס בלייבט אַ דגש.",signe:"A nun in front in the past and present. In the future the nun is swallowed and a dagesh is left behind.",
+  sign:"נוּ\"ן לִפְנֵי הַשֹּׁרֶשׁ בֶּעָבָר וּבַהֹוֶה: נִשְׁמַר. בֶּעָתִיד הַנּוּ\"ן נִבְלַעַת, וְנִשְׁאָר דָּגֵשׁ בְּאוֹת הַשֹּׁרֶשׁ הָרִאשׁוֹנָה: יִשָּׁמֵר — אֵין שָׁם נוּ\"ן כְּלָל. בְּא ה ח ע ר אֵין דָּגֵשׁ, וְצֵירֵי בָּאוֹת שֶׁלְּפָנִים: וְתֵרָאֶה.",
+  signy:"אַ נו\"ן פאַרן שורש אין עבר און אין הוה: נִשְׁמַר. אין עתיד ווערט די נו\"ן איינגעשלונגען, און עס בלייבט אַ דגש אין דער ערשטער שורש־אות: יִשָּׁמֵר. דאָ זעסטו בכלל נישט קיין נו\"ן! איז די ערשטע שורש־אות א ה ח ע ר, קען זי נישט נעמען קיין דגש — דאַן האָט די אות פאָרנט אַ צירי: וְתֵרָאֶה.",signe:"A nun in front of the shoresh in the past and present: נִשְׁמַר. In the future the nun is swallowed and leaves a dagesh in the FIRST ROOT letter: יִשָּׁמֵר — no nun at all. If that root letter is א ה ח ע ר it cannot take the dagesh, and the letter in front takes a tsere instead: וְתֵרָאֶה.",
   yi:"פּאַסיוו פון קל — מען טוט עס צו אים.",en:"The passive of קל — it was done to him.",
-  ex:["יִקָּווּ","וְתֵרָאֶה"]},
- {id:"פיעל",lab:"שטאַרק",labe:"Strong",formula:"הוּא עוֹשֶׂה בְּחָזְקָה",fyi:"ער טוט שטאַרק",efyi:"He does it strongly",he:"פִּעֵל",avar:"פִּעֵל",hove:"מְפַעֵל",asid:"יְפַעֵל",
+  ex:["נִשְׁמַר","יִשָּׁמֵר","יִקָּווּ","וְתֵרָאֶה"]},
+ {id:"פיעל",lab:"אָפט שטאַרק",labe:"Often strong",formula:"הוּא עוֹשֶׂה בְּחָזְקָה",fyi:"ער טוט שטאַרק",efyi:"He does it strongly",he:"פִּעֵל",avar:"פִּעֵל",hove:"מְפַעֵל",asid:"יְפַעֵל",
   mean:"פְּעֻלָּה חֲזָקָה אוֹ חוֹזֶרֶת.",
-  sign:"דָּגֵשׁ בָּאוֹת הָאֶמְצָעִית. מֵ\"ם בִּשְׁוָא בַּהֹוֶה.",
-  signy:"אַ דגש אין דער מיטלסטער אות. אין הוה אַ מ\"ם מיט אַ שוא.",signe:"A dagesh in the middle letter. A mem with a sheva in the present.",
-  yi:"אַ שטאַרקע אָדער איבערגעחזרטע פּעולה.",en:"A strengthened or repeated action.",
-  ex:["דִּבֵּר","צִוָּה","מְרַחֶפֶת","וַיְבָרֶךְ"]},
+  sign:"דָּגֵשׁ בְּאוֹת הַשֹּׁרֶשׁ הָאֶמְצָעִית. בֶּעָבָר חִירִיק בְּאוֹת הַשֹּׁרֶשׁ הָרִאשׁוֹנָה: דִּבֵּר. בַּהֹוֶה מְדַבֵּר, בֶּעָתִיד יְדַבֵּר — שְׁוָא בָּאוֹת שֶׁלְּפָנִים. בְּא ה ח ע ר בָּאֶמְצַע אֵין דָּגֵשׁ, וְהַנְּקֻדּוֹת מְלַמְּדוֹת: בֵּרֵךְ.",
+  signy:"אַ דגש אין דער מיטלסטער שורש־אות. אין עבר אַ חיריק אונטער דער ערשטער שורש־אות: דִּבֵּר. אין הוה מְדַבֵּר, אין עתיד יְדַבֵּר — די אות פאָרנט האָט אַ שוא. איז די מיטלסטע שורש־אות א ה ח ע ר, קען זי נישט נעמען קיין דגש — דאַן קוק אויף די נקודות: בֵּרֵךְ.",signe:"A dagesh in the middle ROOT letter. In the past a chirik under the first ROOT letter: דִּבֵּר. In the present מְדַבֵּר and the future יְדַבֵּר the letter in front carries a sheva. If the middle root letter is א ה ח ע ר it takes no dagesh — go by the vowels: בֵּרֵךְ.",
+  yi:"אָפט אַ שטאַרקע אָדער איבערגעחזרטע פעולה — אָבער נישט תמיד.",en:"Often a strengthened or repeated action — but not always.",
+  hy:"אָפט טוט ער עס שטאַרקער — אָבער נישט תמיד. דִּבֵּר איז פשוט רעדן.",he2:"Often he does it more strongly — but not always. דִּבֵּר is simply speaking.",
+  hfyi:"אָפט: ער טוט שטאַרק",hefyi:"Often: he does it strongly",
+  ex:["דִּבֵּר","צִוָּה","יְדַבֵּר","וַיְקַדֵּשׁ"]},
  {id:"פועל",lab:"מען טוט צו אים",labe:"Done to him",formula:"עוֹשִׂים לוֹ בְּחָזְקָה",fyi:"מען טוט שטאַרק צו אים",efyi:"It is done to him strongly",he:"פֻּעַל",avar:"פֻּעַל",hove:"מְפֻעָל",asid:"יְפֻעַל",
   mean:"סָבִיל שֶׁל פִּעֵל.",
-  sign:"דָּגֵשׁ בָּאֶמְצָעִית, וְקֻבּוּץ אוֹ שׁוּרוּק בָּרִאשׁוֹנָה.",
-  signy:"אַ דגש אין דער מיטלסטער אות, און אַ קובוץ אָדער שורוק אונטער דער ערשטער.",signe:"A dagesh in the middle letter, and a kubutz or shuruk under the first one.",
+  sign:"דָּגֵשׁ בְּאוֹת הַשֹּׁרֶשׁ הָאֶמְצָעִית, כְּמוֹ בְּפִעֵל — אֲבָל בְּאוֹת הַשֹּׁרֶשׁ הָרִאשׁוֹנָה תְּנוּעַת אוּ: קֻבּוּץ אוֹ שׁוּרוּק. עָבָר: לֻמַּד. הֹוֶה: מְקֻלָּל. עָתִיד: וַיְכֻלּוּ — שְׁוָא בָּאוֹת שֶׁלְּפָנִים.",
+  signy:"אַ דגש אין דער מיטלסטער שורש־אות, ווי ביי פִּעֵל — נאָר די ערשטע שורש־אות האָט אַן ״אוּ״: אַ קובוץ אָדער אַ שורוק. עבר: לֻמַּד. הוה: מְקֻלָּל. עתיד: וַיְכֻלּוּ — די אות פאָרנט האָט אַ שוא.",signe:"A dagesh in the middle ROOT letter, as in פיעל — but the FIRST ROOT letter carries an \"oo\": a kubutz or a shuruk. Past לֻמַּד. Present מְקֻלָּל. Future וַיְכֻלּוּ — the letter in front carries a sheva.",
   yi:"פּאַסיוו פון פִּעֵל.",en:"The passive of פיעל.",
-  ex:["לֻקֳחָה","יֻקַּח"]},
- {id:"הפעיל",lab:"גורם",labe:"Causing",formula:"הוּא גּוֹרֵם לְאַחֵר לַעֲשׂוֹת",fyi:"ער מאַכט אַז אַן אַנדערער זאָל טאָן",efyi:"He makes someone else do it",he:"הִפְעִיל",avar:"הִפְעִיל",hove:"מַפְעִיל",asid:"יַפְעִיל",
+  ex:["וַיְכֻלּוּ","לֻמַּד","צֻוֵּיתִי","קֻבַּר"]},
+ {id:"הפעיל",lab:"געווענליך גורם",labe:"Usually causing",formula:"הוּא גּוֹרֵם לְאַחֵר לַעֲשׂוֹת",fyi:"ער מאַכט אַז אַן אַנדערער זאָל טאָן",efyi:"He makes someone else do it",he:"הִפְעִיל",avar:"הִפְעִיל",hove:"מַפְעִיל",asid:"יַפְעִיל",
   mean:"גְּרִימָה — הוּא גָּרַם שֶׁאַחֵר יַעֲשֶׂה.",
-  sign:"הֵ\"א בָּרֹאשׁ בֶּעָבָר, מֵ\"ם בְּפַתָּח בַּהֹוֶה, יוֹ\"ד לִפְנֵי הָאוֹת הָאַחֲרוֹנָה.",
-  signy:"אַ ה\"א פאָרנט אין עבר, אַ מ\"ם מיט אַ פתח אין הוה, און אַ יו\"ד פאַר דער לעצטער אות.",signe:"A hey in front in the past, a mem with a patach in the present, and a yud before the last letter.",
-  yi:"ער האָט געמאַכט אַז אַן אַנדערער זאָל טאָן.",en:"Causing — he made someone else do it.",
-  ex:["הִבְדִּיל","וַיַּבְדֵּל","מַבְדִּיל","וַיּוֹלֶד"]},
+  sign:"אוֹת נוֹסֶפֶת לִפְנֵי הַשֹּׁרֶשׁ: הֵ\"א בֶּעָבָר, מֵ\"ם בַּהֹוֶה, יוֹ\"ד בֶּעָתִיד — בַּהֹוֶה וּבֶעָתִיד בְּפַתָּח. וְחִירִיק עִם יוֹ\"ד לִפְנֵי אוֹת הַשֹּׁרֶשׁ הָאַחֲרוֹנָה: הִבְדִּיל · מַבְדִּיל · יַבְדִּיל. אַחֲרֵי וַ הוּא נַעֲשֶׂה צֵירֵי: וַיַּבְדֵּל.",
+  signy:"אַן אות פאַרן שורש: אַ ה\"א אין עבר, אַ מ\"ם אין הוה, אַ יו\"ד אין עתיד — אין הוה און אין עתיד מיט אַ פתח. און פאַר דער לעצטער שורש־אות אַ חיריק מיט אַ יו\"ד: הִבְדִּיל · מַבְדִּיל · יַבְדִּיל. נאָך אַ וַ ווערט עס אַ צירי: וַיַּבְדֵּל.",signe:"A letter added in front of the shoresh: ה in the past, מ in the present, י in the future — with a patach in the present and future. And a chirik-yud before the last ROOT letter: הִבְדִּיל · מַבְדִּיל · יַבְדִּיל. After a וַ it becomes a tsere: וַיַּבְדֵּל.",
+  yi:"געווענליך: ער מאַכט אַז אַן אַנדערער זאָל טאָן — אָבער נישט תמיד.",en:"Usually causing — he makes someone else do it. But not always.",
+  hy:"געווענליך מאַכט ער אַן אַנדערן טאָן — אָבער אַ סך פעלים וואוינען פשוט אין הפעיל. הִגִּיד (ער האָט דערציילט) מאַכט קיינעם נישט טאָן.",he2:"Usually he makes someone else do it — but many verbs simply live in הפעיל. הִגִּיד (he told) makes nobody do anything.",
+  hfyi:"געווענליך: ער מאַכט אַן אַנדערן טאָן",hefyi:"Usually: he makes someone else do it",
+  ex:["הִבְדִּיל","מַבְדִּיל","וַיַּבְדֵּל","הִגִּיד"]},
  {id:"הופעל",lab:"מען מאַכט אַז ער זאָל",labe:"Made to",formula:"גּוֹרְמִים שֶׁיֵּעָשֶׂה לוֹ",fyi:"מען מאַכט אַז מען זאָל טאָן צו אים",efyi:"Someone makes it be done to him",he:"הֻפְעַל",avar:"הֻפְעַל",hove:"מֻפְעָל",asid:"יֻפְעַל",
   mean:"סָבִיל שֶׁל הִפְעִיל.",
-  sign:"הֵ\"א בְּקֻבּוּץ בָּרֹאשׁ, מֵ\"ם בְּקֻבּוּץ בַּהֹוֶה.",
-  signy:"אַ ה\"א מיט אַ קובוץ פאָרנט, און אַ מ\"ם מיט אַ קובוץ אין הוה.",signe:"A hey with a kubutz in front, and a mem with a kubutz in the present.",
+  sign:"אוֹת נוֹסֶפֶת לִפְנֵי הַשֹּׁרֶשׁ — הֵ\"א בֶּעָבָר, מֵ\"ם בַּהֹוֶה, יוֹ\"ד בֶּעָתִיד — וּבָאוֹת הַנּוֹסֶפֶת תְּנוּעַת אוּ: קֻבּוּץ, שׁוּרוּק, אוֹ קָמַץ קָטָן. הַשֹּׁרֶשׁ עַצְמוֹ לֹא מִשְׁתַּנֶּה: הֻגַּד · מֻגָּד · וַיֻּגַּד.",
+  signy:"אַן אות פאַרן שורש — אַ ה\"א אין עבר, אַ מ\"ם אין הוה, אַ יו\"ד אין עתיד — און די צוגעלייגטע אות האָט אַן ״אוּ״: אַ קובוץ, אַ שורוק, אָדער אַ קמץ קטן. דער שורש אַליין בלייבט ווי ער איז: הֻגַּד · מֻגָּד · וַיֻּגַּד.",signe:"A letter added in front of the shoresh — ה in the past, מ in the present, י in the future — and that ADDED letter carries an \"oo\": a kubutz, a shuruk, or a kamatz katan. The shoresh itself is untouched: הֻגַּד · מֻגָּד · וַיֻּגַּד.",
   yi:"פּאַסיוו פון הִפְעִיל.",en:"The passive of הפעיל.",
-  ex:["וַיֻּגַּד","הֻגַּד"]},
+  ex:["הֻגַּד","וַיֻּגַּד","הוּרַד","מֻשְׁלָךְ"]},
  {id:"התפעל",lab:"צו זיך אַליין",labe:"To himself",formula:"הוּא עוֹשֶׂה לְעַצְמוֹ",fyi:"ער טוט צו זיך אַליין",efyi:"He does it to himself",he:"הִתְפַּעֵל",avar:"הִתְפַּעֵל",hove:"מִתְפַּעֵל",asid:"יִתְפַּעֵל",
   mean:"חוֹזֵר — הוּא עוֹשֶׂה לְעַצְמוֹ.",
-  sign:"הִתְ בָּרֹאשׁ בֶּעָבָר, מִתְ בַּהֹוֶה.",
-  signy:"הִתְ פאָרנט אין עבר, מִתְ אין הוה.",signe:"הִתְ in front in the past, מִתְ in the present.",
+  sign:"הִתְ לִפְנֵי הַשֹּׁרֶשׁ בֶּעָבָר, מִתְ בַּהֹוֶה, יִתְ בֶּעָתִיד — וְדָגֵשׁ בְּאוֹת הַשֹּׁרֶשׁ הָאֶמְצָעִית. כְּשֶׁאוֹת הַשֹּׁרֶשׁ הָרִאשׁוֹנָה שׁ שׂ ס אוֹ צ, הַתָּי\"ו מִתְחַלֶּפֶת עִמָּהּ: הִשְׁתַּמֵּר · מִסְתַּתֵּר.",
+  signy:"הִתְ פאַרן שורש אין עבר, מִתְ אין הוה, יִתְ אין עתיד — און אַ דגש אין דער מיטלסטער שורש־אות. איז די ערשטע שורש־אות אַ שׁ, שׂ, ס אָדער צ, בייטן זיך די תּי\"ו און די אות אויס די ערטער: הִשְׁתַּמֵּר · מִסְתַּתֵּר. ביי אַ צ ווערט די ת אַפילו אַ ט: הִצְטַיַּדְנוּ.",signe:"הִתְ in front of the shoresh in the past, מִתְ in the present, יִתְ in the future — and a dagesh in the middle ROOT letter. If the first root letter is שׁ, שׂ, ס or צ, the ת swaps places with it: הִשְׁתַּמֵּר · מִסְתַּתֵּר. With a צ the ת even becomes a ט: הִצְטַיַּדְנוּ.",
   yi:"ער טוט עס צו זיך אַליין.",en:"Reflexive — he does it to himself.",
-  ex:["וַיִּתְהַלֵּךְ","מִתְהַלֵּךְ","הִתְפַּלֵּל"]}
+  ex:["הִתְפַּלֵּל","מִתְהַלֵּךְ","וַיִּתְהַלֵּךְ","יִשְׁתַּמֵּר"]}
 ];
+/* Words that stay OUT of every binyan question, though the bank keeps them
+   for everything else. Drills' handover, 2026-12-17: where the lexicons
+   disagree, or the word cannot show the sign the card prints, it is not a
+   fair thing to ask a boy to name.
+     יֻקַּח     BDB and Gesenius call it הופעל; some call it a qal passive; no
+               one calls it פועל, and its first root letter has vanished.
+     לֻקֳחָה    correct פועל, but its middle letter takes no דגש - it cannot
+               show the sign on the card.
+     אוּכַל נוּכַל יוּכַל   קל of י-כ-ל wearing a הופעל shape; the lexicons
+               argue over it, and an "oo" on the front letter is the very
+               thing the card teaches as הופעל.
+     יְעוֹפֵף   a polel; the grammars do not agree that it is פיעל.
+     נִבְנֶה    קל ("we shall build"), but letter for letter it is the נפעל
+               נִבְנָה with one vowel changed. */
+const BIN_SKIP_T=["יֻקַּח","לֻקֳחָה","אוּכַל","נוּכַל","יוּכַל","יְעוֹפֵף","נִבְנֶה"];
+/* its own key, marks sorted inside each letter, so two spellings of the same
+   pointing match - canonHe lives in an inner scope this table cannot see */
+function binKey(t){const out=[];let cur=null;
+  for(const ch of String(t)){const c=ch.codePointAt(0);
+    if(c>=0x0591&&c<=0x05C7){if(cur)cur.m.push(ch);}
+    else{cur={b:ch,m:[]};out.push(cur);}}
+  return out.map(x=>x.b+x.m.sort().join("")).join("");}
+let BIN_SKIP=null;
+function binUsable(t){
+  if(!BIN_SKIP){BIN_SKIP={};BIN_SKIP_T.forEach(x=>{BIN_SKIP[binKey(x)]=1;});}
+  return !!t&&!BIN_SKIP[binKey(t)];}
+/* Said on the learn board and in the rules, both languages, word for word. */
+const BMEANLINE={
+  yi:"די באַדייטונגען זאָגן וואָס אַ בנין טוט געווענליך. נישט דערפון דערקענסטו דעם בנין! דעם בנין דערקענסטו פון זיין פאָרעם — די אותיות און די נקודות.",
+  en:"THESE MEANINGS ARE WHAT EACH BINYAN USUALLY DOES. THEY ARE NOT HOW YOU IDENTIFY IT. You identify a binyan by its shape — its letters and its vowels."};
 /* one shoresh, several binyanim — the nekudos are the only thing that changes the meaning */
 const BMEAN=[
  {sh:"ל-מ-ד",rows:[
@@ -597,15 +631,21 @@ const BPOOL=[
  {t:"בָּרָא",b:"קל",sh:"ב-ר-א",yi:"ער האָט באַשאַפן",en:"he created"},{t:"אָמַר",b:"קל",sh:"א-מ-ר",yi:"ער האָט געזאָגט",en:"he said"},{t:"שָׁמַר",b:"קל",sh:"שׁ-מ-ר",yi:"ער האָט געהיט",en:"he watched"},
  {t:"וַיֹּאמֶר",b:"קל",sh:"א-מ-ר",yi:"און ער האָט געזאָגט",en:"and he said"},{t:"וַיַּעַשׂ",b:"קל",sh:"ע-שׂ-ה",yi:"און ער האָט געמאַכט",en:"and he made"},{t:"הָיָה",b:"קל",sh:"ה-י-ה",yi:"ער איז געווען",en:"he was"},
  {t:"וַיִּקְרָא",b:"קל",sh:"ק-ר-א",yi:"און ער האָט גערופן",en:"and he called"},{t:"שׁוֹמֵר",b:"קל",sh:"שׁ-מ-ר",yi:"ער היט",en:"he watches"},
- {t:"יִקָּווּ",b:"נפעל",sh:null,yi:"מען זאָל זיי צוזאַמענזאַמלען",en:"they are to be gathered"},{t:"וְתֵרָאֶה",b:"נפעל",sh:"ר-א-ה",yi:"און עס זאָל געזען ווערן",en:"and let it be seen"},{t:"נִשְׁמַר",b:"נפעל",sh:"שׁ-מ-ר",yi:"מען האָט אים געהיט",en:"he was watched"},
+ {t:"יִקָּווּ",b:"נפעל",sh:"ק-ו-ה",yi:"מען זאָל זיי צוזאַמענזאַמלען",en:"they are to be gathered"},{t:"וְתֵרָאֶה",b:"נפעל",sh:"ר-א-ה",yi:"און עס זאָל געזען ווערן",en:"and let it be seen"},{t:"נִשְׁמַר",b:"נפעל",sh:"שׁ-מ-ר",yi:"מען האָט אים געהיט",en:"he was watched"},
  {t:"יִשָּׁמֵר",b:"נפעל",sh:"שׁ-מ-ר",yi:"מען וועט אים היטן",en:"he will be watched"},
- {t:"דִּבֵּר",b:"פיעל",sh:"ד-ב-ר",yi:"ער האָט גערעדט",en:"he spoke"},{t:"צִוָּה",b:"פיעל",sh:"צ-ו-ה",yi:"ער האָט באַפוילן",en:"he commanded"},{t:"מְרַחֶפֶת",b:"פיעל",sh:null,yi:"זי שוועבט",en:"she hovers"},
+ {t:"דִּבֵּר",b:"פיעל",sh:"ד-ב-ר",yi:"ער האָט גערעדט",en:"he spoke"},{t:"צִוָּה",b:"פיעל",sh:"צ-ו-ה",yi:"ער האָט באַפוילן",en:"he commanded"},{t:"מְרַחֶפֶת",b:"פיעל",sh:"ר-ח-ף",yi:"זי שוועבט",en:"she hovers"},
  {t:"וַיְבָרֶךְ",b:"פיעל",sh:"ב-ר-ך",yi:"און ער האָט געבענטשט",en:"and he blessed"},{t:"יְדַבֵּר",b:"פיעל",sh:"ד-ב-ר",yi:"ער וועט רעדן",en:"he will speak"},
- {t:"לֻקֳחָה",b:"פועל",sh:"ל-ק-ח",yi:"מען האָט זי גענומען",en:"she was taken"},{t:"יֻקַּח",b:"פועל",sh:"ל-ק-ח",yi:"מען וועט אים נעמען",en:"he will be taken"},
+ {t:"וַיְכֻלּוּ",b:"פועל",sh:"כ-ל-ה",yi:"און זיי זיינען פאַרטיק געוואָרן",en:"and they were finished"},{t:"לֻמַּד",b:"פועל",sh:"ל-מ-ד",yi:"מען האָט אים געלערנט",en:"he was taught"},
+ {t:"צֻוֵּיתִי",b:"פועל",sh:"צ-ו-ה",yi:"מען האָט מיר באַפוילן",en:"I was commanded"},{t:"קֻבַּר",b:"פועל",sh:"ק-ב-ר",yi:"מען האָט אים באַגראָבן",en:"he was buried"},{t:"יֻלַּד",b:"פועל",sh:"י-ל-ד",yi:"עס איז געבוירן געוואָרן",en:"was born"},
  {t:"הִבְדִּיל",b:"הפעיל",sh:"ב-ד-ל",yi:"ער האָט געמאַכט אַז אַן אַנדערער זאָל אָפּטיילן",en:"he made someone else separate"},{t:"וַיַּבְדֵּל",b:"הפעיל",sh:"ב-ד-ל",yi:"און ער האָט געמאַכט אַן אָפּטיילונג",en:"and he made a separation"},{t:"מַבְדִּיל",b:"הפעיל",sh:"ב-ד-ל",yi:"ער מאַכט אַן אָפּטיילונג",en:"he makes a separation"},
- {t:"וַיּוֹלֶד",b:"הפעיל",sh:"י-ל-ד",yi:"און ער האָט געמאַכט אַז קינדער זאָלן געבוירן ווערן",en:"and he fathered children"},{t:"יַשְׁמִיר",b:"הפעיל",sh:"שׁ-מ-ר",yi:"ער וועט מאַכן אַז אַן אַנדערער זאָל היטן",en:"he will make someone else watch"},
+ {t:"הִגִּיד",b:"הפעיל",sh:"נ-ג-ד",yi:"ער האָט דערציילט",en:"he told"},{t:"מַגִּיד",b:"הפעיל",sh:"נ-ג-ד",yi:"ער דערציילט",en:"he tells"},
+
  {t:"וַיֻּגַּד",b:"הופעל",sh:"נ-ג-ד",yi:"און מען האָט אים דערציילט",en:"and he was told"},{t:"הֻגַּד",b:"הופעל",sh:"נ-ג-ד",yi:"מען האָט אים דערציילט",en:"he was told"},
- {t:"וַיִּתְהַלֵּךְ",b:"התפעל",sh:"ה-ל-ך",yi:"און ער איז זיך געגאַנגען",en:"and he walked about"},{t:"מִתְהַלֵּךְ",b:"התפעל",sh:"ה-ל-ך",yi:"ער גייט זיך",en:"he walks about"},{t:"הִתְפַּלֵּל",b:"התפעל",sh:"פ-ל-ל",yi:"ער האָט זיך געדאַוונט",en:"he prayed"}
+ {t:"הֻלְבַּשׁ",b:"הופעל",sh:"ל-ב-שׁ",yi:"מען האָט אים אָנגעטאָן",en:"he was dressed"},{t:"הוּרַד",b:"הופעל",sh:"י-ר-ד",yi:"מען האָט אים אַראָפגעברענגט",en:"he was brought down"},
+ {t:"מֻשְׁלָךְ",b:"הופעל",sh:"שׁ-ל-ך",yi:"אַוועקגעוואָרפן",en:"thrown down"},{t:"וְהוּבָא",b:"הופעל",sh:"ב-ו-א",yi:"און מען וועט אים ברענגען",en:"and he shall be brought"},
+ {t:"וַיִּתְהַלֵּךְ",b:"התפעל",sh:"ה-ל-ך",yi:"און ער איז זיך געגאַנגען",en:"and he walked about"},{t:"מִתְהַלֵּךְ",b:"התפעל",sh:"ה-ל-ך",yi:"ער גייט זיך",en:"he walks about"},{t:"הִתְפַּלֵּל",b:"התפעל",sh:"פ-ל-ל",yi:"ער האָט זיך געדאַוונט",en:"he prayed"},
+ {t:"יִשְׁתַּמֵּר",b:"התפעל",sh:"שׁ-מ-ר",yi:"ער וועט זיך היטן",en:"he will keep himself"},{t:"מִסְתַּתֵּר",b:"התפעל",sh:"ס-ת-ר",yi:"ער באַהאַלט זיך",en:"he hides himself"},
+ {t:"וַיִּתְחַבֵּא",b:"התפעל",sh:"ח-ב-א",yi:"און ער האָט זיך באַהאַלטן",en:"and he hid himself"}
 ];
 
 /* ---------------- תחיליות וסופיות (from the cheder chart) ---------------- */

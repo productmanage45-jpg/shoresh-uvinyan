@@ -8,7 +8,7 @@ const W = {
    the שורש drill, the משפּחות game and the pasuk teitch something to work
    with. Roles come from the Westminster morphology plus a root alignment. */
  sw3:{t:"תֹּאכַל",tt:"דו זאָלסט עסן",te:"you shall eat",r:"arrr",sh:"א-כ-ל",k:"verb",g:"פֹּעַל",b:"קל",sw:1},
- sw168:{t:"יְמַלֵּא",tt:"ער וועט אָנפילן",te:"he will fill",r:"arrr",sh:"מ-ל-א",k:"verb",g:"פֹּעַל",b:"קל",sw:1},
+ sw168:{t:"יְמַלֵּא",tt:"ער וועט אָנפילן",te:"he will fill",r:"arrr",sh:"מ-ל-א",k:"verb",g:"פֹּעַל",b:"פיעל",sw:1},
  sw169:{t:"וְיָלְדוּ",tt:"און זיי האָבן געבוירן",te:"and they bore",r:"sarrx",sh:"י-ל-ד",k:"verb",g:"פֹּעַל",b:"קל",sw:1},
  sw4:{t:"בָּא",tt:"ער איז געקומען",te:"he came",r:"rr",sh:"ב-ו-א",k:"verb",g:"פֹּעַל",b:"קל",sw:1},
  sw5:{t:"וַיָּבֹאוּ",tt:"און זיי זיינען געקומען",te:"and they came",r:"sarrx",sh:"ב-ו-א",k:"verb",g:"פֹּעַל",b:"קל",sw:1},
