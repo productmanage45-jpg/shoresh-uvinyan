@@ -8997,8 +8997,8 @@ function affixDrill(){
     const big=el("div","bigword");
     if(exw)big.appendChild(affixSpans(exw,a)); else big.appendChild(el("span",a.c||"",a.t));
     c.appendChild(big);
-    if(exw){const chip=el("div","aft");chip.style.fontSize="1.3rem";chip.style.marginTop="-4px";
-      chip.appendChild(el("span",a.c||"",a.t));c.appendChild(chip);}
+    /* Moses: the little letter under the word was clutter - the word already
+       shows the piece in its own colour. Removed. */
   }
   /* AFFIX entries carry no id, so the option's identity is its index.
      The four foils are kept on the question, not on the letter, so the same
@@ -11117,6 +11117,7 @@ function viewTeacher(){
     const lab=(t,node)=>{const x=el("label","tlab");x.appendChild(el("span",null,t));x.appendChild(node);ctl.appendChild(x);};
     lab(yi?"ווערטער":"Words",lvSel(l,VSETS,unlKey(VSETS)));
     lab(yi?"שרשים":"Shoroshim",lvSel(l,SHSETS,unlKey(SHSETS)));
+    lab(yi?"תחיליות און סופיות":"Prefixes & endings",lvSel(l,ASETS,unlKey(ASETS)));
     if(tDel===l.id){
       const y=el("button","btn sdanger",yi?"יאָ, אַראָפנעמען":"Yes, remove");y.type="button";
       y.onclick=async()=>{tDel=null;try{await store.drop(l.id);}catch(e){}
@@ -15156,7 +15157,10 @@ function gameBuild(){
 const PGATE={words:30,roots:10,affix:6};
 function pCount(){
   if(!rec)return {words:0,roots:0,affix:0};
-  return {words:cntCat(rec,"words"),roots:cntCat(rec,"roots"),affix:cntCat(rec,"affix")};
+  /* not cntCat("affix"): ב כ ל מ ה ו are kept under their שימוש skills
+     (AFXMERGE), so the category count missed six of them - a boy who knew
+     eight was told he knew one or two. Count the chart itself, as the medals do. */
+  return {words:cntCat(rec,"words"),roots:cntCat(rec,"roots"),affix:affCount(rec,"pre")+affCount(rec,"suf")};
 }
 function pasukOpen(){
   /* the melamed switch opens it too - he has to be able to play through every
