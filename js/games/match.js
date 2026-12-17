@@ -14,8 +14,8 @@ function pairMaker(){
        BPOOL is folded in because the rare binyanim live only there. */
     const byB={};
     Object.keys(W).forEach(k=>{const w=W[k];
-      if(w&&w.b&&w.t)(byB[w.b]=byB[w.b]||[]).push(w);});
-    BPOOL.forEach(x=>{if(x&&x.b&&x.t)(byB[x.b]=byB[x.b]||[]).push(x);});
+      if(w&&w.b&&w.t&&binUsable(w.t))(byB[w.b]=byB[w.b]||[]).push(w);});
+    BPOOL.forEach(x=>{if(x&&x.b&&x.t&&binUsable(x.t))(byB[x.b]=byB[x.b]||[]).push(x);});
     const all=Object.keys(byB);
     return ()=>{
       /* i104 again, same floor, same game shelf. A board of pairs needs at

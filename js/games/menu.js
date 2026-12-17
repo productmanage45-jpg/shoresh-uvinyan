@@ -162,8 +162,8 @@ function makeRound(n){
        התפעל have any words. */
     const byB={};
     Object.keys(W).forEach(k=>{const w=W[k];
-      if(w&&w.b&&w.t)(byB[w.b]=byB[w.b]||[]).push(w);});
-    BPOOL.forEach(x=>{if(x&&x.b&&x.t)(byB[x.b]=byB[x.b]||[]).push(x);});
+      if(w&&w.b&&w.t&&binUsable(w.t))(byB[w.b]=byB[w.b]||[]).push(w);});
+    BPOOL.forEach(x=>{if(x&&x.b&&x.t&&binUsable(x.t))(byB[x.b]=byB[x.b]||[]).push(x);});
     let kinds=Object.keys(byB);
     /* Focusing picks what he PRACTISES, never what the answer can be. The
        answer set must never be smaller than the row of buttons, or a boy who

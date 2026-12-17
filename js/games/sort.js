@@ -40,7 +40,7 @@ function sortSupply(targets){
   if(gTopic==="binyan"){
     const seen={};
     const add=(txt,bin)=>{const k="b|"+bin;
-      if(!sup[k]||!txt)return; if(seen[txt+k])return; seen[txt+k]=1; sup[k].push(txt);};
+      if(!sup[k]||!txt||!binUsable(txt))return; if(seen[txt+k])return; seen[txt+k]=1; sup[k].push(txt);};
     try{(BPOOL||[]).forEach(w=>add(w.t||w.inf,w.b));}catch(e){}
     try{allWords().forEach(w=>{if(w.d&&w.d.b)add(w.t,w.d.b);});}catch(e){}
     try{VERBS.forEach(v=>add(v.inf,v.b));}catch(e){}
