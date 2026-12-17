@@ -1,0 +1,2339 @@
+/* Layout: a sefer-like reading column; each word's letters are color-coded by their grammatical role. */
+/* Layout: a bright classroom column - big rounded tiles a 7-year-old can hit with a thumb.
+   Color: sky paper, white tiles, one violet accent, and four letter-role hues kept saturated
+   enough to read as "the green letters" / "the orange letters" from across a desk. */
+:root{
+  --paper:#F1EEFB; --panel:#FFFFFF; --panel2:#F7F4FE;
+  --ink:#1A1733; --muted:#6B6590; --line:#E3DDF6;
+  --accent:#5B3DF5; --accent-soft:#5B3DF51C; --accent-deep:#3F27C4;
+  --accent-glow:#5B3DF53D; --dot:#5B3DF50F;
+  --hero1:#5B3DF5; --hero2:#7C3AED; --hero3:#A638D4;
+  --sefer:#FFFBF0; --sefer-edge:#EADFC4;
+  --root:#0E9E6E; --root-bg:#0E9E6E1F;
+  --shimush:#E8622B; --shimush-bg:#E8622B1F;
+  --extra:#7C4DD4; --extra-bg:#7C4DD41F;
+  --eitan:#C98400; --eitan-bg:#C984001F;
+  --hot:#E8352F;
+  --good:#0E9E6E; --good-bg:#0E9E6E1F;
+  --bad:#E0397A; --bad-bg:#E0397A1F;
+  --sun:#FFC32B; --sky:#2BB7F0; --berry:#E0398B;
+  --d1a:#FFFBF0; --d1b:#FFF0D2; --d1e:#E9D9B3; --d1i:#8A6410;
+  --d2a:#FFF4EE; --d2b:#FFE2D2; --d2e:#F6C5A8; --d2i:#9A3C10;
+  --d3a:#EEF8FF; --d3b:#D8ECFF; --d3e:#B2D9F6; --d3i:#0B4F7A;
+  --d4a:#EDFBF4; --d4b:#D3F3E3; --d4e:#A8DEC6; --d4i:#0A6B46;
+  /* the six medal families. A family wears a letter-role colour only where
+     the family IS that role, so the code a boy reads by is never muddied:
+     shoresh green, shimush orange, eisan gold, binyan violet. Words and
+     points are given colours of their own that no letter ever wears. */
+  --mdoff:#C3BDD6;
+  --mf-wd:#1F6FB2; --mf-wd-b:#D8EAFA; --mf-wd-d:#14537F;
+  --mf-rt:#0E9E6E; --mf-rt-b:#D3F3E5; --mf-rt-d:#0A7A55;
+  --mf-sh:#E8622B; --mf-sh-b:#FFE3D6; --mf-sh-d:#B9471A;
+  --mf-et:#C98400; --mf-et-b:#FFEFCC; --mf-et-d:#9A6400;
+  --mf-bn:#7C4DD4; --mf-bn-b:#EBE1FF; --mf-bn-d:#5B33A8;
+  --mf-pt:#5B3DF5; --mf-pt-b:#E3DCFF; --mf-pt-d:#3F27C4;
+  --mf-pk:#0F7B8A; --mf-pk-b:#D2F1F5; --mf-pk-d:#0A5C67;
+  --medal-1:#FFF8DE; --medal-2:#FFDE7A; --medal-3:#FFBE1A; --medal-edge:#E09B00;
+  --medal-ink:#4A3400; --medal-sub:#7A5A00; --medal-glow:#FFC32B66; --medal-drop:#D99100;
+  --medal-off-bg:#FFF7E3; --medal-off-edge:#E7C47A; --medal-off-ink:#8A7231;
+  --medal-off-icon:#DCBA68; --medal-off-disc:#F6E6BC;
+  --shadow:0 2px 0 #DED6F7, 0 6px 18px #5B3DF514;
+  --shadow-lift:0 4px 0 #DED6F7, 0 14px 30px #5B3DF524;
+  /* Frank Ruhl Libre draws a kamatz straight through the descender of a final
+     nun - תִּהְיֶיןָ came out with the bar crossing the stroke. Noto Serif Hebrew
+     sets the mark clear of it, and reads the same on the page otherwise. */
+  --f-heb:"Noto Serif Hebrew","Frank Ruhl Libre",'Times New Roman',serif;
+  --f-ui:"Rubik","Segoe UI",system-ui,sans-serif;
+  --f-disp:"Suez One","Noto Serif Hebrew",serif;
+  --f-en:"Inter","Segoe UI",system-ui,sans-serif;
+  --r:18px; --r-sm:12px;
+  --pop:cubic-bezier(.34,1.56,.64,1);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#14122B; --panel:#1E1B3C; --panel2:#272348;
+  --ink:#EDEAFF; --muted:#A49DCC; --line:#383263;
+  --accent:#A78BFA; --accent-soft:#A78BFA24; --accent-deep:#6D4FD6;
+  --accent-glow:#A78BFA3D; --dot:#A78BFA12;
+  --hero1:#4A33B8; --hero2:#5F3BC4; --hero3:#7A35A8;
+  --sefer:#1E1B14; --sefer-edge:#3B3426;
+  --root:#3FD9A4; --root-bg:#3FD9A422;
+  --shimush:#FF9A63; --shimush-bg:#FF9A6322;
+  --extra:#C0A6FF; --extra-bg:#C0A6FF22;
+  --eitan:#F3C256; --eitan-bg:#F3C25622;
+  --hot:#FF7A72;
+  --good:#3FD9A4; --good-bg:#3FD9A422;
+  --bad:#FF7FB0; --bad-bg:#FF7FB022;
+  --sun:#FFD469; --sky:#64D2FF; --berry:#FF8FC4;
+  --d1a:#272013; --d1b:#332A18; --d1e:#4E4127; --d1i:#F3C256;
+  --d2a:#2C1E17; --d2b:#3A271D; --d2e:#5C3A28; --d2i:#FF9A63;
+  --d3a:#152638; --d3b:#1B3047; --d3e:#2C4C6D; --d3i:#64D2FF;
+  --d4a:#122A20; --d4b:#17382A; --d4e:#28563F; --d4i:#3FD9A4;
+  --mdoff:#6A6391;
+  --mf-wd:#6FB4EC; --mf-wd-b:#17304A; --mf-wd-d:#0C1F31;
+  --mf-rt:#3FD9A4; --mf-rt-b:#10352A; --mf-rt-d:#09211A;
+  --mf-sh:#FF9A63; --mf-sh-b:#3A2118; --mf-sh-d:#24140E;
+  --mf-et:#F3C256; --mf-et-b:#3A2E12; --mf-et-d:#241C0A;
+  --mf-bn:#C0A6FF; --mf-bn-b:#2B2150; --mf-bn-d:#1B1535;
+  --mf-pt:#A78BFA; --mf-pt-b:#262046; --mf-pt-d:#17132C;
+  --mf-pk:#5CC7D6; --mf-pk-b:#103034; --mf-pk-d:#081E21;
+  --medal-1:#8A6410; --medal-2:#C79318; --medal-3:#FFCB45; --medal-edge:#FFD469;
+  --medal-ink:#FFF8E2; --medal-sub:#F2DCA6; --medal-glow:#FFC32B3D; --medal-drop:#5A4208;
+  --medal-off-bg:#302A16; --medal-off-edge:#73602A; --medal-off-ink:#C6AF72;
+  --medal-off-icon:#8F7A37; --medal-off-disc:#413722;
+  --shadow:0 2px 0 #0E0C20, 0 6px 18px #0008;
+  --shadow-lift:0 4px 0 #0E0C20, 0 14px 30px #0009;
+  color-scheme: dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#14122B; --panel:#1E1B3C; --panel2:#272348;
+  --ink:#EDEAFF; --muted:#A49DCC; --line:#383263;
+  --accent:#A78BFA; --accent-soft:#A78BFA24; --accent-deep:#6D4FD6;
+  --accent-glow:#A78BFA3D; --dot:#A78BFA12;
+  --sefer:#1E1B14; --sefer-edge:#3B3426;
+  --root:#3FD9A4; --root-bg:#3FD9A422;
+  --shimush:#FF9A63; --shimush-bg:#FF9A6322;
+  --extra:#C0A6FF; --extra-bg:#C0A6FF22;
+  --eitan:#F3C256; --eitan-bg:#F3C25622;
+  --hot:#FF7A72;
+  --good:#3FD9A4; --good-bg:#3FD9A422;
+  --bad:#FF7FB0; --bad-bg:#FF7FB022;
+  --sun:#FFD469; --sky:#64D2FF; --berry:#FF8FC4;
+  --d1a:#272013; --d1b:#332A18; --d1e:#4E4127; --d1i:#F3C256;
+  --d2a:#2C1E17; --d2b:#3A271D; --d2e:#5C3A28; --d2i:#FF9A63;
+  --d3a:#152638; --d3b:#1B3047; --d3e:#2C4C6D; --d3i:#64D2FF;
+  --mdoff:#6A6391;
+  --mf-wd:#6FB4EC; --mf-wd-b:#17304A; --mf-wd-d:#0C1F31;
+  --mf-rt:#3FD9A4; --mf-rt-b:#10352A; --mf-rt-d:#09211A;
+  --mf-sh:#FF9A63; --mf-sh-b:#3A2118; --mf-sh-d:#24140E;
+  --mf-et:#F3C256; --mf-et-b:#3A2E12; --mf-et-d:#241C0A;
+  --mf-bn:#C0A6FF; --mf-bn-b:#2B2150; --mf-bn-d:#1B1535;
+  --mf-pt:#A78BFA; --mf-pt-b:#262046; --mf-pt-d:#17132C;
+  --mf-pk:#5CC7D6; --mf-pk-b:#103034; --mf-pk-d:#081E21;
+  --medal-1:#8A6410; --medal-2:#C79318; --medal-3:#FFCB45; --medal-edge:#FFD469;
+  --medal-ink:#FFF8E2; --medal-sub:#F2DCA6; --medal-glow:#FFC32B3D; --medal-drop:#5A4208;
+  --medal-off-bg:#302A16; --medal-off-edge:#73602A; --medal-off-ink:#C6AF72;
+  --medal-off-icon:#8F7A37; --medal-off-disc:#413722;
+  --shadow:0 2px 0 #0E0C20, 0 6px 18px #0008;
+  --shadow-lift:0 4px 0 #0E0C20, 0 14px 30px #0009;
+  color-scheme: dark;
+}
+
+/* ---------- kid-friendly skin ---------- */
+.brand b{font-family:var(--f-disp);font-weight:400;font-size:1.4rem}
+.card{border-width:2px;box-shadow:var(--shadow);transition:transform .18s var(--pop),box-shadow .18s ease}
+.tabs{border-width:2px;padding:4px}
+.tab{font-size:.9rem;font-weight:600}
+.tab[aria-selected="true"]{box-shadow:none}
+.btn{border-radius:999px!important;font-weight:700;box-shadow:0 3px 0 #0001;transition:transform .12s var(--pop),box-shadow .12s ease}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0001}
+.optbtn{border-width:2px!important;border-radius:var(--r-sm)!important;font-weight:600;
+  box-shadow:0 2px 0 var(--line);transition:transform .12s var(--pop),background .12s ease,border-color .12s ease}
+.optbtn:active{transform:translateY(2px);box-shadow:none}
+.lt{border-width:2px!important;border-radius:12px!important}
+.prog{height:12px;border-width:2px}
+.prog i{background:linear-gradient(90deg,var(--sky),var(--accent))}
+.vcard{border-width:2px;border-radius:14px;box-shadow:var(--shadow)}
+.pbtn{border-width:2px;border-radius:12px;font-weight:700}
+
+/* streak pips - progress toward mastery */
+.pips{display:inline-flex;gap:3px;vertical-align:middle}
+.pip{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none}
+.pip.on{background:var(--accent)}
+.pips.done .pip{background:var(--good)}
+
+/* stars */
+.stars{display:inline-flex;gap:2px;vertical-align:middle}
+.star{width:15px;height:15px;flex:none}
+.star path{fill:var(--line)}
+.star.on path{fill:var(--sun)}
+
+/* streak */
+.streak{display:inline-flex;align-items:center;gap:5px;background:var(--shimush-bg);color:var(--shimush);
+  border-radius:999px;padding:3px 11px;font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums}
+.streak.big{font-size:1rem;padding:5px 14px}
+.streak svg{width:14px;height:14px;flex:none}
+
+/* badge wall */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:10px}
+.badge{position:relative;overflow:hidden;background:var(--medal-off-bg);
+  border:2px dashed var(--medal-off-edge);
+  border-radius:16px;padding:13px 8px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.badge.got{opacity:1;border-style:solid;border-color:var(--medal-edge);
+  background:linear-gradient(160deg,var(--medal-1),var(--medal-2) 48%,var(--medal-3));
+  box-shadow:0 3px 0 var(--medal-drop),0 10px 22px var(--medal-glow);
+  transition:transform .18s var(--pop),box-shadow .18s ease}
+.badge.got:hover{transform:translateY(-3px);box-shadow:0 5px 0 var(--medal-drop),0 16px 30px var(--medal-glow)}
+.badge.got::after{content:"";position:absolute;top:-60%;inset-inline-start:-40%;width:45%;height:220%;
+  background:linear-gradient(90deg,#fff0,#ffffff80,#fff0);transform:rotate(18deg);
+  opacity:0;pointer-events:none}
+.badge.got:hover::after{animation:shine .75s ease}
+@keyframes shine{from{opacity:.9;inset-inline-start:-45%}to{opacity:0;inset-inline-start:115%}}
+.badge .bi{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:var(--medal-off-disc);flex:none}
+.badge.got .bi{background:radial-gradient(circle at 34% 28%,#fff,var(--medal-3) 52%,var(--medal-drop));
+  box-shadow:inset 0 1px 2px #ffffffb3,0 2px 5px #00000026}
+.badge .bi svg{width:24px;height:24px}
+.badge .bn{font-family:var(--f-heb);font-size:.86rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere;
+  position:relative;color:var(--medal-off-ink)}
+.badge .bd{font-size:.68rem;color:var(--medal-off-ink);opacity:.8;line-height:1.3;position:relative}
+.badge.got .bn{color:var(--medal-ink)}
+.badge.got .bd{color:var(--medal-sub)}
+
+/* game chooser */
+.gpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+.gtile{border:2px solid var(--line);border-radius:var(--r);padding:18px 14px;background:var(--panel);cursor:pointer;
+  font:inherit;color:var(--ink);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;
+  box-shadow:var(--shadow);transition:transform .16s var(--pop),box-shadow .16s ease}
+.gtile:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+.gtile:active{transform:translateY(1px)}
+.gtile .gi{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;flex:none}
+.gtile .gi svg{width:32px;height:32px}
+.gtile .gt{font-family:var(--f-disp);font-size:1.12rem;line-height:1.3}
+.gtile .gs{font-size:.78rem;color:var(--muted);line-height:1.45}
+/* A line that ends with one word on its own looks like a mistake. Short
+   display text breaks at its own punctuation instead (see splitLines), and
+   everything else gets the browser's own orphan guard. */
+.gtile .gs,.gtile .gt,.door .ds,.door .dt,.hname,.pask,.ssub,
+.sband .sub,.lvl .lv,.gsub,.note{text-wrap:pretty}
+.gtile .gs,.door .ds{white-space:pre-line}
+.gtile .gb{font-size:.74rem;color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* catch-the-word field */
+.field{position:relative;height:min(68vh,540px);border:2px solid var(--line);border-radius:var(--r);
+  background:linear-gradient(180deg,var(--panel2),var(--panel));overflow:hidden;margin-top:12px;touch-action:none}
+.faller{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--f-heb);
+  font-size:clamp(1.7rem,7vw,2.4rem);font-weight:700;color:var(--ink);white-space:nowrap;
+  background:var(--panel);border:2px solid var(--accent);border-radius:14px;padding:4px 14px;
+  box-shadow:var(--shadow);will-change:top}
+.catcher{position:absolute;bottom:8px;width:104px;height:48px;margin-left:-52px;border:3px solid var(--accent);border-top:0;border-radius:4px 4px 18px 18px;background:linear-gradient(180deg,transparent,var(--accent-soft));display:grid;place-items:end center;padding-bottom:4px;will-change:left;pointer-events:none}
+.catcher svg{width:26px;height:26px;color:var(--accent)}
+.catcher.flash{border-color:var(--good);background:var(--good-bg)}
+.catcher.flashbad{border-color:var(--bad);background:var(--bad-bg)}
+.fall{position:absolute;transform:translateX(-50%);font-family:var(--f-heb);font-weight:700;font-size:clamp(.9rem,3.6vw,1.15rem);line-height:1.25;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:5px 11px;box-shadow:var(--shadow);will-change:top;pointer-events:none}
+.fall.got{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.fall.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.fall.bonus{border-color:var(--bad);background:var(--bad-bg);padding:6px 10px;display:grid;place-items:center}
+.fall.bonus svg{width:26px;height:26px;color:var(--bad);display:block}
+/* ---- כאַפּ: a place for things to fall through ---- */
+.field{background:linear-gradient(180deg,#DCEEFB 0%,#EAF4FD 42%,#F7F4FE 100%)}
+.field .sky{position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(60% 38% at 50% -6%,#FFFFFFAA,transparent 70%)}
+.field .ground{position:absolute;left:0;right:0;bottom:0;height:62px;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,transparent,#EADFC447);
+  border-top:2px dashed #C9BEEA}
+/* the falling word was a white pill on a white field - all but invisible */
+.fall{background:var(--panel);border-color:#C9BEEA;
+  box-shadow:0 4px 0 rgba(26,14,74,.16),0 8px 18px rgba(26,14,74,.10);
+  font-size:clamp(1rem,4.2vw,1.3rem);padding:8px 14px;z-index:2}
+.catcher{z-index:3;background:linear-gradient(180deg,var(--accent-soft),var(--accent-glow));
+  box-shadow:0 4px 0 rgba(26,14,74,.18)}
+.catcher.bump{animation:cbump .26s var(--pop)}
+@keyframes cbump{0%{transform:translateY(0) scaleX(1)}
+  40%{transform:translateY(5px) scaleX(1.10)}
+  100%{transform:translateY(0) scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.catcher.bump{animation:none}}
+.target .tl{min-width:0}
+.target{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px;background:var(--panel);border:2px solid var(--accent);border-radius:var(--r);padding:10px 14px;box-shadow:var(--shadow)}
+.target .tl{font-size:.78rem;color:var(--muted);font-weight:700}
+.target .tw{font-family:var(--f-heb);font-size:clamp(1.6rem,7vw,2.3rem);font-weight:700;direction:rtl}
+.basket{flex:1 1 0;min-width:0;border:2px solid var(--line);border-radius:14px;background:var(--panel2);
+  padding:10px 4px;text-align:center;font-family:var(--f-heb);font-size:clamp(.82rem,3.2vw,1.05rem);
+  font-weight:700;color:var(--ink);cursor:pointer;line-height:1.3;overflow-wrap:anywhere;
+  transition:transform .12s var(--pop),background .12s,border-color .12s}
+.basket.on{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-4px)}
+.basket.hit{border-color:var(--good);background:var(--good-bg)}
+.basket.miss{border-color:var(--bad);background:var(--bad-bg)}
+.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-variant-numeric:tabular-nums}
+.hud .pill{background:var(--panel2);border:2px solid var(--line);border-radius:999px;padding:4px 12px;
+  font-size:.85rem;font-weight:700}
+.hud .pill b{color:var(--accent)}
+.lives{display:inline-flex;gap:3px}
+.lives svg{width:17px;height:17px}
+.lives .gone{opacity:.22}
+
+/* beat-the-clock */
+.timerbar{height:14px;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel2);margin-top:12px}
+.timerbar i{display:block;height:100%;background:linear-gradient(90deg,var(--good),var(--sun));transition:width .25s linear}
+.timerbar.low i{background:linear-gradient(90deg,var(--shimush),var(--hot))}
+/* ---- שלאָג דעם זייגער: the hourglass ---- */
+/* ---- כאַפּ stage picker ---- */
+.cstgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+.cstile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:start;
+  padding:14px 15px;border-radius:18px;border:2px solid var(--line);background:var(--panel);
+  box-shadow:0 5px 0 rgba(26,14,74,.15);cursor:pointer;min-height:84px;
+  transition:transform .12s,box-shadow .12s}
+.cstile:hover:not([disabled]){transform:translateY(-2px) rotate(-.4deg)}
+.cstile:active:not([disabled]){transform:translateY(5px);box-shadow:0 0 0 rgba(0,0,0,0)}
+.cstile.endless{grid-column:1/-1;border-color:var(--accent);background:var(--accent-soft)}
+.cstile.won{border-color:var(--good);background:var(--good-bg)}
+.cstile.shut{opacity:.55;cursor:default;box-shadow:none;background:var(--panel2)}
+.cstn{font-family:var(--f-heb);font-weight:800;font-size:1.02rem;color:var(--ink);line-height:1.25}
+.cstg{font-size:.82rem;color:var(--muted)}
+.cstw{font-size:.82rem;font-weight:800;color:var(--good)}
+.cstb{font-size:.82rem;color:var(--accent);font-weight:700}
+.pill.goal{background:var(--accent-soft);color:var(--accent);font-weight:800}
+.pill.goal.done{background:var(--good-bg);color:var(--good)}
+@media (prefers-reduced-motion:reduce){.cstile{transition:none}}
+.glasswrap{position:relative;display:flex;flex-direction:column;align-items:center;
+  margin:10px 0 4px;gap:2px}
+.glass{width:clamp(96px,26vw,132px);height:auto;display:block;overflow:visible}
+.gbulb{fill:var(--panel2);stroke:var(--line);stroke-width:3;stroke-linejoin:round}
+/* parchment, deliberately NOT var(--eitan) #C98400 - gold means an eisan
+   letter and nothing else, the same reason כאַפּ's ground is not green */
+.gsand{fill:#D9C7A0}
+.gstream{fill:#D9C7A0;opacity:.95;transition:opacity .2s}
+.gcap{fill:var(--accent);opacity:.86}
+.glass.low .gsand,.glass.low .gstream{fill:var(--shimush)}
+.glass.pour{animation:gpour .42s var(--pop)}
+.glass.spill{animation:gspill .32s ease}
+@keyframes gpour{0%{transform:none}35%{transform:translateY(-5px) scale(1.05)}100%{transform:none}}
+@keyframes gspill{0%,100%{transform:none}25%{transform:translateX(-4px) rotate(-2deg)}
+  70%{transform:translateX(4px) rotate(2deg)}}
+.gtime{font-weight:800;font-size:1.22rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.gtime.low{color:var(--shimush)}
+.gplus{position:absolute;top:4px;left:50%;transform:translateX(-50%);
+  font-weight:800;color:var(--good);background:var(--good-bg);
+  border-radius:999px;padding:2px 10px;font-size:.92rem;
+  pointer-events:none;animation:gplus .76s ease forwards}
+@keyframes gplus{0%{opacity:0;transform:translate(-50%,6px)}
+  25%{opacity:1;transform:translate(-50%,-4px)}
+  100%{opacity:0;transform:translate(-50%,-26px)}}
+.pill.run{background:var(--shimush-bg);color:var(--shimush);font-weight:800}
+@media (prefers-reduced-motion:reduce){
+  .glass.pour,.glass.spill{animation:none}
+  .gplus{animation:none;opacity:1}
+}
+.bigq{font-family:var(--f-heb);font-size:clamp(2.2rem,11vw,3.4rem);text-align:center;direction:rtl;
+  line-height:1.5;margin:14px 0 4px;font-weight:700}
+.bcopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.bcopt{border:2px solid var(--line);border-radius:var(--r-sm);background:var(--panel2);color:var(--ink);
+  font:inherit;font-family:var(--f-heb);font-size:clamp(1rem,4.2vw,1.25rem);font-weight:700;padding:16px 8px;
+  cursor:pointer;min-height:64px;line-height:1.3;overflow-wrap:anywhere;box-shadow:0 2px 0 var(--line);
+  transition:transform .1s var(--pop)}
+.bcopt:active{transform:translateY(2px);box-shadow:none}
+.bcopt.ok{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.bcopt.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.gover{text-align:center;padding:10px 4px}
+.gover .num{font-family:var(--f-disp);font-size:3.2rem;color:var(--accent);line-height:1.1}
+.gover .lbl{color:var(--muted);font-size:.9rem;margin-bottom:10px}
+.newbest{display:inline-block;background:var(--sun);color:#3A2A00;font-weight:800;border-radius:999px;
+  padding:4px 14px;font-size:.85rem;margin-bottom:10px}
+
+/* matching + memory boards */
+.mboard{display:grid;grid-template-columns:1fr 1fr;gap:clamp(42px,13vw,74px);margin-top:14px;align-items:start}
+.mcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mtile{border:2px solid var(--line);border-radius:var(--r-sm);background:var(--panel);color:var(--ink);
+  font:inherit;font-family:var(--f-heb);font-size:clamp(.95rem,3.8vw,1.18rem);font-weight:700;
+  padding:13px 8px;cursor:pointer;line-height:1.3;overflow-wrap:anywhere;min-height:54px;
+  box-shadow:0 2px 0 var(--line);transition:transform .1s var(--pop),background .12s,border-color .12s}
+.mtile:active{transform:translateY(2px);box-shadow:none}
+.mtile.on{border-color:var(--accent);background:var(--accent-soft)}
+.mtile.ok{border-color:var(--good);background:var(--good-bg);color:var(--good);opacity:.55;
+  cursor:default;box-shadow:none;transform:none}
+.mtile.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad);animation:shk .3s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.mtile.pop{border-color:var(--good);background:var(--good-bg);color:var(--good);
+  animation:pop .34s var(--pop) forwards}
+@keyframes pop{60%{transform:scale(1.09)}100%{transform:scale(.6);opacity:0}}
+.mtile.gone{border-style:dashed;border-color:var(--line);background:transparent;color:var(--muted);
+  opacity:.35;pointer-events:none;box-shadow:none;transform:none}
+.mtile.arrive{animation:arr .34s var(--pop)}
+/* ---- פאַרבינד: the thread ---- */
+.mboard{position:relative}
+.mwire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+.mwire path{fill:none;stroke-linecap:round}
+.mwire .wl{stroke:var(--root)}
+.mwire .wh{stroke:var(--root);opacity:.16}
+.mwire .wd{fill:var(--root)}
+@keyframes wdraw{to{stroke-dashoffset:0}}
+.mcol{position:relative;z-index:1}
+/* a tied pair stays readable - the thread has to join two words he can see,
+   not two grey ghosts. .gone at .22 made the finished board look broken. */
+.mtile.tied{border-color:var(--root);background:var(--root-bg);box-shadow:none;
+  cursor:default;transition:background .2s,border-color .2s}
+.mtile.tied .r{color:var(--root)}
+.mtile.tied .s{color:var(--shimush)}
+.mtile.tied .x,.mtile.tied .k{color:var(--extra)}
+.mtile.pop .r{color:var(--root)}
+.mtile.pop .s{color:var(--shimush)}
+.mtile.pop .x,.mtile.pop .k{color:var(--extra)}
+@media (prefers-reduced-motion:reduce){
+  .mwire path{animation:none!important;stroke-dashoffset:0!important}
+}
+@keyframes arr{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.chain{display:inline-flex;align-items:center;gap:5px;background:var(--sun);color:#3A2A00;
+  border-radius:999px;padding:3px 12px;font-weight:800;font-size:.9rem}
+.chain svg{width:14px;height:14px}
+.chain[hidden]{display:none}
+/* if something breaks, say so instead of looking dead */
+#oops{position:fixed;left:8px;right:8px;top:8px;z-index:200;background:#B3261E;color:#fff;
+  border-radius:12px;padding:10px 12px;font:600 .82rem/1.45 var(--f-ui);box-shadow:0 6px 20px #0005;
+  direction:ltr;text-align:left;word-break:break-word}
+#oops b{display:block;font-size:.9rem;margin-bottom:2px}
+#oops button{float:right;background:#fff3;border:0;color:#fff;border-radius:8px;
+  padding:3px 9px;font:inherit;cursor:pointer;margin-inline-start:8px}
+
+/* confetti */
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+/* sound toggle */
+.sndbtn{border:2px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;
+  width:36px;height:34px;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.sndbtn svg{width:17px;height:17px}
+.sndbtn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  .gtile:hover{transform:none}
+}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-ui);margin:0;-webkit-text-size-adjust:100%}
+/* The 48px is the page's own breathing room at the bottom. Anything PINNED
+   to the bottom of the viewport has to be added to it, not guessed at: such
+   a bar measures itself and publishes --qabar, and the wrap adds it here.
+   The QA walk-through bar was the first publisher and was removed at i72;
+   the MECHANISM stays, because the next fixed bar will want it and because
+   .fbband reads the same property. With no publisher at all the fallback
+   var(--qabar,0px) leaves exactly the 48px - measured, not assumed. The
+   name --qabar is now historical; it means "whatever is pinned down there".
+   Before i11 the wrap kept a flat 48px, so with the
+   bar up at 390px (182px tall) the last 133px of a long page sat behind
+   it. Reserve the real height. SHELL RULE: a fixed-position bar publishes
+   its measured height as a custom property, and the wrap adds it here -
+   never a second hard-coded number that has to be kept in step by hand. */
+.wrap{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(48px + var(--qabar,0px))}
+[dir="ltr"] .ui{font-family:var(--f-en)}
+
+/* header */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.topin{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:baseline;gap:8px;min-width:0}
+/* inside a section the big title is just noise taking up the tab strip's room */
+body.insec .brand span{display:none}
+/* the header may run wider than the reading column, so nine labelled tabs fit
+   on one line on a big screen instead of scrolling */
+/* 1240 left a third of a wide screen empty while the gear sat alone on a
+   second row. The header takes the width it is given, up to a point. */
+@media (min-width:1260px){.topin{max-width:min(1560px,calc(100vw - 32px))}}
+@media (min-width:900px){body.insec .brand{display:none}}
+.brand b{font-family:var(--f-heb);font-weight:900;font-size:1.25rem;letter-spacing:.01em}
+.brand span{color:var(--muted);font-size:.78rem}
+/* The row used to wrap, so the last button - the cog - dropped to a line of
+   its own with space still to spare beside it. Nothing wraps now: the tab
+   strip gives up width first (it scrolls), and the buttons hold their size. */
+.ctrls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0;max-width:100%}
+.ctrls>.sndbtn,.ctrls>.lang{flex:0 0 auto}
+.tabs{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px;flex-wrap:wrap;row-gap:3px;overflow-x:visible;max-width:100%;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* The strip stays on one line and scrolls if it must. To buy that line room,
+   the title block shrinks away above tablet width - see .topin below. */
+@media (min-width:900px){.tabs{flex:1 1 auto}}
+.tabs::-webkit-scrollbar{display:none}
+[hidden]{display:none!important}
+.tab{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.86rem;padding:4px 10px 4px 4px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none;
+  display:inline-flex;align-items:center;gap:6px}
+/* Each tab wears its own section's colour on a little tile, white glyph on a
+   gradient, so the strip reads as a row of bright buttons a boy can aim at
+   rather than a line of grey text. The open one grows, gets a ring in its own
+   colour and a tint behind the whole pill. */
+.tab .ti{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;flex:none;
+  background:var(--tabg,var(--accent));box-shadow:0 2px 0 rgba(0,0,0,.14);transition:all .18s}
+.tab .ti svg{width:20px;height:20px;fill:#fff;flex:none}
+.tab:hover .ti{transform:translateY(-1px)}
+.tab[aria-selected="true"] .ti{width:34px;height:34px;border-radius:12px;
+  box-shadow:0 0 0 3px var(--tabt),0 3px 0 rgba(0,0,0,.16)}
+.tab[aria-selected="true"] .ti svg{width:22px;height:22px}
+/* i90, his call: THE STRIP IS TILES AT EVERY WIDTH - only the open tab says its
+   name. Nine names on one line needed about 1500px of strip and clipped below
+   that, and wrapping to a second row he did not want: "i don't like the wrap to
+   2 rows. it's messy." Tiles fit one row everywhere above a phone, so the strip
+   looks the same on his screen and on a boy's, and nothing is ever cut off.
+   These four lines lived in @media (max-width:1259px) until seq 327. */
+.tab{padding:4px}
+.tab[aria-selected="true"]{padding:4px 11px 4px 4px}
+.tab .tl{display:none}
+.tab[aria-selected="true"] .tl{display:inline}
+/* on a phone nine names will not fit on one line, so the strip is all tiles -
+   the coloured band under it says which section is open */
+/* i90: below 640px even the open tab's name pushes the strip onto a second row -
+   it is the two long ones that do it, תחיליות און סופיות and וואָס איך קען. Measured:
+   two rows at 520, 560 and 600, none at 640 and up. So the name waits for room. */
+@media (max-width:639px){.tab .tl,.tab[aria-selected="true"] .tl{display:none}
+  .tab,.tab[aria-selected="true"]{padding:3px}}
+/* on a phone the nine icons have to fit without a sideways scroll */
+@media (max-width:430px){.tabs{gap:2px;padding:3px}
+  .tab .ti{width:32px;height:32px;border-radius:11px}.tab .ti svg{width:20px;height:20px}
+  .tab[aria-selected="true"] .ti{width:34px;height:34px}}
+.tab[aria-selected="true"]{background:var(--tabt);color:var(--tabc);font-weight:800}
+.tab:focus-visible,.btn:focus-visible,.lw:focus-visible,.optbtn:focus-visible,.pbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lang{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:5px 12px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:600}
+
+h2.sec{font-family:var(--f-heb);font-weight:700;font-size:1.05rem;margin:28px 0 10px;text-wrap:balance}
+.note{color:var(--muted);font-size:.84rem;line-height:1.6}
+
+/* pasuk picker */
+.pnav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 14px}
+.pnav .peek{margin-inline-start:auto}
+.pbtn{font-family:var(--f-heb);font-size:1rem;min-width:40px;padding:6px 10px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;cursor:pointer}
+.pbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+
+/* pasuk */
+/* the three doors a boy sees first */
+/* the first thing a boy sees: a coloured band with his name and where he
+   holds, then three doors that each carry their own colour */
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:20px 22px 22px;margin-top:14px;
+  background:linear-gradient(135deg,#4C5BD4 0%,#6B49D6 52%,#9044C6 100%);
+  color:#fff;box-shadow:0 12px 34px #4C5BD440}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero::before{inset-inline-end:-56px;top:-70px;width:220px;height:220px;background:rgba(255,255,255,.10)}
+.hero::after{inset-inline-end:62px;bottom:-96px;width:160px;height:160px;background:rgba(255,255,255,.07)}
+.hero>*{position:relative;z-index:1}
+.htop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;max-width:100%}
+.htop>select{flex:0 1 auto;min-width:0}
+/* A boy with four names had his cut off mid-word at 190px. The switcher now
+   takes the width of the card, and the type steps down for a long name. */
+.hero select{font:inherit;font-size:.9rem;padding:6px 12px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);color:#fff;
+  max-width:100%;min-width:0}
+.hero select.long{font-size:.78rem;padding:6px 10px}
+.hero select option{color:#1B2240;background:#fff}
+.hicon{width:32px;height:32px;flex:none;display:grid;place-items:center;cursor:pointer;
+  border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.16);
+  color:#fff;padding:0}
+.hicon svg{width:16px;height:16px;fill:currentColor}
+.hicon:hover{background:rgba(255,255,255,.3)}
+.hall{margin-inline-start:auto;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;
+  padding:6px 14px;border-radius:999px;color:#fff;
+  border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12)}
+.hall:hover{background:rgba(255,255,255,.22)}
+.heyebrow{font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;opacity:.8}
+[dir="rtl"] .heyebrow{letter-spacing:0;text-transform:none;font-family:var(--f-heb);font-size:.9rem}
+.hname{font-family:var(--f-disp);font-size:clamp(1.7rem,6.6vw,2.4rem);line-height:1.25;margin-top:2px}
+[dir="ltr"] .hname{font-family:var(--f-en);font-weight:800}
+.hstats{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.hstat{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.17);
+  border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 11px;
+  font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums}
+.hstat svg{width:14px;height:14px;fill:#fff}
+.hbar{margin-top:14px;height:10px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden}
+.hbar i{display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,#FFD469,#FF9A2B);transition:width .5s var(--pop)}
+.hbarlab{font-size:.78rem;opacity:.92;margin-top:7px;font-variant-numeric:tabular-nums}
+.door.d1{background:linear-gradient(158deg,var(--d1a),var(--d1b));border-color:var(--d1e)}
+.door.d2{background:linear-gradient(158deg,var(--d2a),var(--d2b));border-color:var(--d2e)}
+.door.d3{background:linear-gradient(158deg,var(--d3a),var(--d3b));border-color:var(--d3e)}
+.door.d4{background:linear-gradient(158deg,var(--d4a),var(--d4b));border-color:var(--d4e)}
+.door.d1 .dt{color:var(--d1i)} .door.d2 .dt{color:var(--d2i)} .door.d3 .dt{color:var(--d3i)}
+.door.d4 .dt{color:var(--d4i)}
+.door .dgo{margin-top:4px;font-size:.78rem;font-weight:700;opacity:.75;display:flex;align-items:center;gap:4px}
+.door .dgo svg{width:13px;height:13px}
+body.welcoming .ctrls .tabs{display:none}
+.wel{max-width:560px;margin:18px auto 0;display:flex;flex-direction:column;gap:14px}
+.welhero{border-radius:24px;padding:26px 22px;color:#fff;text-align:center;
+  background:linear-gradient(135deg,var(--hero1),var(--hero2) 50%,var(--hero3));box-shadow:0 12px 32px var(--accent-glow)}
+.welt{font-family:var(--f-disp);font-size:clamp(2rem,8vw,2.7rem);line-height:1.15}
+[dir="ltr"] .welt{font-family:var(--f-en);font-weight:800}
+.wels{margin-top:8px;font-size:1rem;line-height:1.55;opacity:.95}
+.welgo{width:100%;font-size:1.15rem;padding:16px 20px}
+.welcard{margin-top:0}
+.welh{font-weight:800;font-size:1.1rem;margin-bottom:12px}
+[dir="rtl"] .welh{font-family:var(--f-heb)}
+.welrow{display:flex;gap:8px}
+.welin{flex:1 1 auto;min-width:0;font:inherit;font-size:1.1rem;padding:12px 14px;border-radius:14px;
+  border:2px solid var(--line);background:var(--panel2);color:var(--ink)}
+.welin:focus{border-color:var(--accent);outline:none}
+.welrank{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin-bottom:6px;
+  border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;
+  cursor:pointer;text-align:start;min-height:48px}
+.welrank:hover{border-color:var(--accent)}
+.welrank.me{border-color:var(--accent);background:var(--accent-soft)}
+.welno{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;
+  font-size:.85rem;background:var(--panel2);color:var(--muted);font-variant-numeric:tabular-nums}
+.welrank:nth-of-type(1) .welno{background:var(--medal-3);color:var(--medal-ink)}
+.welnm{flex:1 1 auto;min-width:0;font-weight:700;font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.welwd{flex:none;font-size:.8rem;color:var(--muted)}
+.welpt{flex:none;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.welgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.welkid{min-height:52px;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--panel);
+  color:var(--ink);font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer;overflow-wrap:anywhere}
+.welkid:hover{border-color:var(--accent)}
+.welkid.last{border-style:dashed;border-color:var(--accent)}
+.welkid.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+.welpin{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.welpin.shake{animation:shk .34s}
+.welerr{color:var(--bad);font-weight:700;font-size:.9rem;min-height:1.3em;margin-top:6px}
+.welfoot{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+.welin.pin{flex:0 0 110px;letter-spacing:.15em;text-align:center}
+.wel.wide{max-width:760px}
+.trow{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.trtop{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.trctl{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.tlab{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--muted);font-weight:700}
+.tlab .welin.pin{flex:none;width:110px;padding:8px 10px;font-size:1rem}
+.tsel{font:inherit;font-size:.95rem;padding:8px 10px;border-radius:10px;border:2px solid var(--line);
+  background:var(--panel2);color:var(--ink);min-height:44px}
+.tdel{color:var(--bad);margin-inline-start:auto}
+.sdanger{background:var(--bad);border-color:var(--bad);box-shadow:0 4px 0 #A82259}
+.welguest{align-self:center;border:0;background:none;color:var(--muted);text-decoration:underline;
+  font:inherit;font-size:.92rem;cursor:pointer;padding:10px;min-height:44px}
+.door .dbar{grid-column:2;height:9px;border-radius:999px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:6px}
+.door .dbar i{display:block;height:100%;border-radius:999px;background:currentColor;opacity:.75;transition:width .5s var(--pop)}
+.door .dbl{grid-column:2;font-size:.76rem;font-weight:700;opacity:.8;margin-top:3px;font-variant-numeric:tabular-nums}
+.door.d1 .dbar,.door.d1 .dbl{color:var(--d1i)} .door.d4 .dbar,.door.d4 .dbl{color:var(--d4i)}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+.door{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+  padding:24px 18px;border-radius:22px;border:2px solid var(--line);background:var(--panel);
+  cursor:pointer;font:inherit;color:var(--ink);transition:transform .16s var(--pop),box-shadow .16s ease}
+.door:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.09)}
+.door .di{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 16px rgba(0,0,0,.16)}
+.door .di svg{width:34px;height:34px;fill:#fff}
+.door .dt{font-family:var(--f-heb);font-size:1.35rem;font-weight:800}
+[dir="ltr"] .door .dt{font-family:var(--f-en);font-size:1.2rem}
+.door .ds{font-size:.86rem;color:var(--muted);line-height:1.45}
+/* the pasuk reads like a sefer: warm paper, big crisp letters, room to breathe */
+.pasuk{background:var(--sefer);border:1px solid var(--sefer-edge);border-radius:var(--r);padding:30px 24px 26px;direction:rtl;text-align:right;font-family:var(--f-heb);font-size:clamp(1.7rem,6.2vw,2.5rem);line-height:2.45;margin-top:10px;box-shadow:0 1px 0 var(--sefer-edge),0 10px 26px rgba(80,60,20,.07)}
+/* a tapped word comes apart into its pieces, then they settle */
+.bapart{display:flex;flex-wrap:wrap;gap:0;justify-content:center;align-items:flex-start;direction:rtl;margin:6px 0 2px}
+.bseg{display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:7px 11px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);
+  transform:translateX(0);opacity:0;transition:transform .42s var(--pop),opacity .3s ease,margin .42s var(--pop)}
+.bapart.go .bseg{opacity:1;margin-inline:5px}
+.bseg .bl{font-family:var(--f-heb);font-size:clamp(1.5rem,5.5vw,2.1rem);line-height:1.5;direction:rtl}
+.bseg .bc{font-family:var(--f-heb);font-size:.74rem;color:var(--muted);white-space:nowrap}
+[dir="ltr"] .bseg .bc{font-family:var(--f-en);font-size:.68rem}
+.bseg.s{border-color:var(--shimush)} .bseg.s .bl{color:var(--shimush)} .bseg.s .bc{color:var(--shimush)}
+.bseg.k{border-color:var(--extra)}   .bseg.k .bl{color:var(--extra)}   .bseg.k .bc{color:var(--extra)}
+.bseg.x{border-color:var(--extra)}   .bseg.x .bl{color:var(--extra)}   .bseg.x .bc{color:var(--extra)}
+.bseg.a{border-color:var(--eitan)}   .bseg.a .bl{color:var(--eitan)}   .bseg.a .bc{color:var(--eitan)}
+.bseg.r{border-color:var(--root)}    .bseg.r .bl{color:var(--root)}    .bseg.r .bc{color:var(--root)}
+.smgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+/* the card no longer opens on a tap, so it is not a pointer and there is no
+   .open state left to style. direction is NOT set here: the two loshon-kodesh
+   lines ask for rtl themselves, and the meaning line underneath has to follow
+   the page, or the English reads in an rtl box. Same fault shape as i36. */
+.smcard{border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 8px;
+  text-align:center;transition:border-color .18s ease,background .18s ease}
+.smcard .sma,.smcard .smb,.smcard .smar{direction:rtl}
+.smcard .sma{font-family:var(--f-heb);font-size:clamp(1.05rem,4vw,1.35rem);color:var(--ink)}
+.smcard .smar{color:var(--muted);font-size:.95rem;line-height:1.4}
+.smcard .smb{font-family:var(--f-heb);font-size:clamp(1.05rem,4vw,1.35rem);color:var(--root);font-weight:700}
+.smcard .smm{font-size:.78rem;color:var(--muted);margin-top:3px}
+[dir="ltr"] .smcard .smm{font-family:var(--f-en)}
+/* the seven בנינים, one card each, grouped into their three pairs. Spacing
+   reuses the values already in the sheet - 8/10/12/14 - rather than adding
+   new ones; see the shell rules in how-we-work.md. */
+.b7grp{margin-top:14px}
+.b7gh{font-weight:700;font-size:.92rem;color:var(--muted);margin-bottom:6px}
+.b7card{border:2px solid var(--line);background:var(--panel);border-radius:14px;
+  padding:10px 12px;margin-bottom:8px}
+.b7top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:6px}
+.b7n{font-family:var(--f-heb);font-size:clamp(1.1rem,4.4vw,1.4rem);font-weight:700;color:var(--ink)}
+.b7m{font-weight:700;color:var(--ink)}
+.b7r{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px}
+.b7k{font-size:.74rem;color:var(--muted);flex:0 0 auto;min-width:78px}
+.b7v{flex:1 1 160px;font-size:.95rem;line-height:1.5}
+.b7v.heb{font-family:var(--f-heb);font-size:1.05rem}
+.b7more{margin-top:7px;font-size:.95rem;line-height:1.55}
+[dir="ltr"] .b7m,[dir="ltr"] .b7more,[dir="ltr"] .b7v,[dir="ltr"] .b7k,
+[dir="ltr"] .b7gh{font-family:var(--f-en)}
+/* i22: this game used 65% of a phone screen and the slot board read as the
+   emptiest thing on it. The cause was not the box - it was that the pieces a
+   boy taps were too small: 56x54 slots and 40px-high tray options, under the
+   44px a thumb needs. Everything he touches is bigger now, which fills the
+   board and makes it tappable at the same time. */
+
+
+/* בוי דעם וואָרט: the teitch is a locked door, the word is the key. The lock is
+   deliberately neutral grey while it is shut - the role colours are what a boy
+   reads by and they stay the loudest thing on the screen. It turns --good when
+   it opens, which is the same vocabulary .bstrip.good already uses for a right
+   answer everywhere else in the program, not a new meaning for green. */
+.blockw{display:flex;justify-content:center;margin:0 0 -6px}
+.blocksvg{width:92px;height:112px;overflow:visible}
+.lkshackle{fill:none;stroke:var(--muted);stroke-width:7;stroke-linecap:round;
+  transform-box:fill-box;transform-origin:88% 100%;
+  transition:transform .44s var(--pop),stroke .3s ease}
+.lkbody{fill:var(--panel2);stroke:var(--line);stroke-width:2.5;transition:fill .3s ease,stroke .3s ease}
+.lkpin{fill:var(--muted);transition:fill .3s ease}
+.blockw.open .lkshackle{transform:translateY(-9px) rotate(26deg);stroke:var(--good)}
+.blockw.open .lkbody{fill:var(--good-bg);stroke:var(--good)}
+.blockw.open .lkpin{fill:var(--good)}
+.blockw.stuck{animation:shk .34s}
+@media(max-width:430px){.blocksvg{width:72px;height:88px}}
+@media(prefers-reduced-motion:reduce){.lkshackle{transition:none}.blockw.stuck{animation:none}}
+.bwrap{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:12px}
+.btarget{font-size:clamp(1.15rem,4.6vw,1.6rem);font-weight:700;text-align:center;line-height:1.5}
+.bstrip{display:flex;direction:rtl;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;
+  background:var(--panel2);border:2px dashed var(--line);border-radius:18px;padding:18px 16px;min-height:112px;width:100%}
+.bslotw{display:flex;flex-direction:column;align-items:center;gap:4px}
+/* .bcap is gone - 2026-12-15, his call. It captioned each empty box with the
+   name of the piece that belonged in it (אות השימוש / סופית / דער וואָרט),
+   which with one shared tray simply printed the answer above the tray. The
+   rule it carried is kept here because it will be wanted again the next time
+   a mixed Hebrew-and-English label sits inside a direction:rtl box: such a
+   label needs its own [dir="ltr"] rule, or an English reader gets the Hebrew
+   run placed rightmost and reads "letter שימוש". Same shape as .srow at seq
+   276 and .lhbox at seq 260. */
+.bslot{min-width:74px;height:74px;border-radius:14px;border:2px dashed var(--line);
+  display:flex;align-items:center;justify-content:center;font-family:var(--f-heb);
+  font-size:clamp(1.55rem,6vw,2.1rem);background:var(--panel);cursor:pointer;
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s var(--pop)}
+/* THE BOX HE IS FILLING NEXT, and it must not be mistaken for a role colour.
+   It used to be drawn in --accent (#5B3DF5), which is a hair from --extra
+   (#7C4DD4), the violet of a סופית. That did no harm while every empty box
+   carried its own role class - the ring sat on a box that had already said
+   what it was. Now the boxes are blank, so the highlighted one is the only
+   coloured empty box on the board, and a boy who reads by colour would read
+   it as "an ending goes here". Drawn in the ink colour instead: it says
+   HERE, and says nothing about the piece. */
+.bslot.on{border-style:solid;border-color:var(--ink);box-shadow:0 0 0 3px var(--line)}
+.bslot.full{border-style:solid;transform:scale(1.04)}
+.bslot.full.s{border-color:var(--shimush);color:var(--shimush);background:var(--shimush-bg)}
+/* An EISAN piece in a filled slot is GOLD, not orange. These two used to share
+   one rule, so the 8 vav-hahipuch words this game serves - וַיָּשָׁב, וַיֵּשֶׁב,
+   וַיִּמְצָא and the rest, open from affix rung 1 - showed a boy the yud in the
+   SHIMUSH colour while the caption under it said אות אית״ן. In the one game
+   whose whole subject is which piece is which.
+   HIS CALL 2026-12-11: gold in the SLOT ONLY. The tray buttons stay uniformly
+   orange on purpose (see .bopt below) - a slot colours AFTER he has placed the
+   piece, so it teaches as feedback, while a gold button in the tray would be
+   the only gold thing on the row and tappable without reading. That is i75,
+   which Drills closed this morning. */
+.bslot.full.a{border-color:var(--eitan);color:var(--eitan);background:var(--eitan-bg)}
+.bslot.full.k{border-color:var(--extra);color:var(--extra);background:var(--extra-bg)}
+.bcore{font-family:var(--f-heb);font-size:clamp(1.55rem,6vw,2.1rem);padding:0 16px;
+  min-height:74px;display:flex;align-items:center;
+  border-radius:14px;background:var(--panel);border:2px solid var(--line);color:var(--ink)}
+.btray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;direction:rtl;width:100%}
+.btraylab{font-size:.82rem;color:var(--muted);width:100%;text-align:center;margin-bottom:0}
+.bopt{font-family:var(--f-heb);font-size:clamp(1.3rem,5vw,1.8rem);padding:0 18px;border-radius:14px;
+  min-height:56px;display:inline-flex;align-items:center;justify-content:center;
+  border:2px solid var(--line);background:var(--panel);cursor:pointer;min-width:62px;color:var(--ink)}
+.bopt[disabled]{opacity:.3}
+/* A TRAY BUTTON CARRIES NO ROLE COLOUR AT ALL - 2026-12-15.
+   i75 had already taken the eisan gold off the tray, for the reason written
+   above the slot rules: a tray button is painted BEFORE he chooses, so a gold
+   button would be the only gold thing on the row and tappable without
+   reading. Both halves of that argument now apply to the whole tray, because
+   the trays have been merged into one and a piece may go in any box. A violet
+   סופית button standing among orange תחילית ones would say "I belong in the
+   last box" before he has read a letter - the same giveaway in the same game,
+   one row lower. So the tray is neutral and the COLOUR CODE IS TOLD IN THE
+   SLOT, where it teaches as feedback on a choice he has already made.
+   The code itself is untouched: shimush orange, eisan gold, added violet, in
+   .bslot.full.s / .a / .k above, and everywhere else in the program. */
+/* ---- וואו געהערט עס?: three blots and a shoresh to collect ----
+   HIS WORDS 2026-12-15: "there's no game to it. I can easily click on each
+   box... what do I lose from clicking the wrong things? What is pushing me
+   to get it right and use my brain?" So a wrong box costs something, and
+   something is worth collecting on the way.
+   The STAKE is drawn as what it is on a worksheet - an ink blot. Not a
+   heart: כאַפּ has hearts, and he asked for the games not to all look the
+   same. The blot sits grey until it is spent and goes dark ink when it is.
+   The PICKUP is a שורש, built one letter at a time in the shoresh green -
+   chumash-connected, which is what he asked for, and it teaches while it
+   rewards: he watches a root come together letter by letter. */
+.sblots{display:flex;gap:7px;justify-content:center;align-items:center;margin:2px 0 10px}
+.sblot{width:26px;height:26px;color:var(--line);transition:color .25s ease,transform .25s var(--pop)}
+.sblot svg{width:100%;height:100%;display:block}
+.sblot.spent{color:#2E2A4A;transform:scale(1.12) rotate(-8deg)}
+.sblothint{font-size:.78rem;color:var(--muted);text-align:center;margin:-6px 0 8px}
+.sroot{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.srootlab{font-size:.8rem;color:var(--muted)}
+.srl{min-width:34px;height:38px;border-radius:9px;border:2px dashed var(--line);
+  display:flex;align-items:center;justify-content:center;font-family:var(--f-heb);
+  font-size:1.15rem;color:var(--line);background:var(--panel);
+  transition:border-color .2s ease,color .2s ease,transform .25s var(--pop)}
+.srl.got{border-style:solid;border-color:var(--root);color:var(--root);
+  background:var(--root-bg);transform:scale(1.06)}
+.srootdone{text-align:center;color:var(--root);font-size:.92rem;min-height:1.3em;margin:-4px 0 8px}
+.goverwhy{font-size:.95rem;color:var(--muted);margin-top:4px;text-align:center}
+/* ---- בוי דעם וואָרט: three keys, and a bonus lock ----
+   HIS WORDS: "what do I lose from clicking the wrong things?" - and "it's
+   lame if all the games look the same. So it has to have different features,
+   has to look different."
+   The stake is drawn out of this game's OWN story: the teitch is a locked
+   door and the word is the key that opens it, so the thing he spends is a
+   KEY. Not hearts (that is כאַפּ) and not blots (that is וואו געהערט עס).
+   The second feature is not a collection at all - it is a BONUS LOCK, earned
+   by three right builds in a row, worth triple and worth a key back. A
+   collection rewards patience; this rewards a run of clean work, which is a
+   different thing to feel.
+   The bonus lock is drawn in --accent, not in gold: gold is the eisan colour
+   and the code does not lend itself out. */
+.bkeys{display:flex;gap:8px;justify-content:center;align-items:center;margin:4px 0 2px}
+/* STEEL, not gold. A key is not a letter, so the colour code is not
+   broken by a gold key - but this is the one game where the eisan
+   distinction IS the lesson, and a placed eisan letter is gold two
+   inches below. Two gold things on one screen meaning different things
+   is how a boy who reads by colour gets taught the wrong thing. The
+   same reason the bonus lock is drawn in --accent. */
+.bkey{width:26px;height:26px;color:#5A6B8C;transition:color .25s ease,transform .3s var(--pop),opacity .25s ease}
+.bkey svg{width:100%;height:100%;display:block}
+.bkey.gone{color:var(--line);opacity:.5;transform:rotate(-34deg) scale(.86)}
+.bkeyhint{font-size:.78rem;color:var(--muted);text-align:center;margin:2px 0 6px}
+.bsay{text-align:center;color:var(--accent);font-size:.95rem;min-height:1.3em;margin:4px 0 0}
+.blockw.bonus .lkbody,.blockw.bonus .lkshackle{stroke:var(--accent)}
+.blockw.bonus .lkbody{fill:var(--accent-soft)}
+.blockw.bonus{animation:bpulse 1.1s ease-in-out infinite}
+@keyframes bpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.bact{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.bact .btn[disabled]{opacity:.4;cursor:default}
+.bstrip.good{border-style:solid;border-color:var(--good);background:var(--good-bg)}
+.bstrip.bad{border-style:solid;border-color:var(--bad);background:var(--bad-bg);animation:shk .34s}
+.bwhole{font-family:var(--f-heb);font-size:clamp(1.35rem,5.2vw,1.8rem);color:var(--good);text-align:center;min-height:1.6em}
+/* ---- בוי דעם פּסוק: the capstone game, unlocked once he knows the pieces ---- */
+.pwrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:12px}
+.pask{font-size:clamp(.95rem,3.6vw,1.12rem);color:var(--muted);text-align:center}
+.pgloss{font-size:clamp(1.05rem,4.2vw,1.4rem);font-weight:700;text-align:center;line-height:1.6;
+  padding:10px 14px;border-radius:16px;background:var(--panel2);border:2px solid var(--line);max-width:46ch}
+.pslots{display:flex;direction:rtl;flex-wrap:wrap;gap:8px;justify-content:center;
+  padding:10px;border-radius:18px;border:2px dashed var(--line);min-height:62px;width:100%;
+  box-sizing:border-box;transition:background .2s,border-color .2s}
+.pslot{min-width:72px;height:50px;border-radius:12px;border:2px dashed var(--line);
+  display:grid;place-items:center;font-family:var(--f-heb);
+  font-size:clamp(1.1rem,4.2vw,1.5rem);font-weight:700;padding:0 10px;cursor:pointer;
+  background:var(--panel);transition:all .18s}
+.pslot.on{border-style:solid;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.pslot.full{border-style:solid;border-color:var(--accent);color:var(--ink)}
+.pslots.good{border-style:solid;border-color:var(--good);background:var(--good-bg)}
+.pslots.bad{border-style:solid;border-color:var(--bad);background:var(--bad-bg);animation:shk .34s}
+.ptray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:rtl;width:100%}
+.ptile{font-family:var(--f-heb);font-size:clamp(1.1rem,4.2vw,1.5rem);font-weight:700;
+  padding:8px 15px;border-radius:12px;border:2px solid var(--line);background:var(--panel);
+  color:var(--ink);cursor:pointer;transition:all .15s}
+.ptile:hover{border-color:var(--accent)}
+.ptile[disabled]{opacity:.28}
+.pline{font-family:var(--f-heb);direction:rtl;display:flex;flex-wrap:wrap;gap:10px;
+  justify-content:center;font-size:clamp(1.15rem,4.6vw,1.7rem);line-height:1.9;max-width:40ch}
+.pline .gap{border-bottom:3px solid var(--accent);min-width:64px;display:inline-block}
+.popts{display:grid;grid-template-columns:1fr;gap:9px;width:100%;max-width:520px}
+@media (min-width:560px){.popts.two{grid-template-columns:1fr 1fr}}
+.popt{padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel);
+  color:var(--ink);font-size:clamp(1rem,3.8vw,1.22rem);font-weight:600;cursor:pointer;
+  text-align:center;transition:all .15s}
+.popt.heb{font-family:var(--f-heb);font-size:clamp(1.15rem,4.4vw,1.6rem)}
+.popt:hover{border-color:var(--accent)}
+.popt.good{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.popt.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.psay{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--panel2);
+  border:1px solid var(--line)}
+.psay .pline{margin:0}
+.psay .pgloss{margin-top:6px}
+.pline.done span{opacity:1}
+.pref{font-size:.8rem;color:var(--muted);font-family:var(--f-heb)}
+/* words his teitch binds together read as one unit, and never split over two lines */
+.lwg{display:inline-block;vertical-align:top}
+.pasuk.teitch .lwg{display:inline-flex;flex-direction:column;align-items:stretch;margin-bottom:16px}
+.lwr{display:inline-flex;flex-direction:row;align-items:flex-end;justify-content:center;
+  flex-wrap:nowrap;white-space:nowrap}
+.lwg.ing{background:var(--panel2);border-radius:10px;padding:0 3px}
+.lwg.ing .lwr{box-shadow:inset 0 -2px 0 var(--line)}
+.lwg .lwtt{margin-top:3px}
+[dir="ltr"] .pref{font-family:var(--f-en)}
+.glock{position:relative}
+.gtile.locked{opacity:.72}
+.gtile.locked .gi{filter:grayscale(1)}
+/* NOT .ptile - that name was already taken by this very game's word buttons
+   further down the file, and because this rule would sit later it would have
+   won and put display:flex and a 390px cap on every one of them. Grep a class
+   name BEFORE you use it; this is the .srow fault from seq 276 again. */
+.fpgtile{max-width:390px;margin:18px auto 0;display:flex}
+.fpgtile>.gtile{flex:1 1 auto}
+.gneed{font-size:.74rem;color:var(--muted);margin-top:4px;line-height:1.45}
+.gneed b{color:var(--accent);font-variant-numeric:tabular-nums}
+/* the family tree the game fills in: leaves on top, trunk, shoresh in the ground */
+.ftree{position:relative;margin-top:10px;padding:6px 8px 0;border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,var(--panel2),var(--root-bg));border:2px solid var(--line)}
+.ftsvg{display:block;width:100%;max-width:420px;margin:0 auto;height:auto}
+/* a leaf does not blink on, it grows */
+.fpod.grown{animation:fgrow .42s var(--pop) both;transform-origin:center}
+@keyframes fgrow{
+  0%{transform:scale(.2);opacity:0}
+  62%{transform:scale(1.12);opacity:1}
+  100%{transform:scale(1);opacity:1}}
+.fleaves{display:flex;flex-wrap:wrap;gap:11px;justify-content:center;min-height:42px;direction:rtl}
+/* the empty leaves are what he counts to know how many are left, so they
+   have to be seen from across a desk, not guessed at. They used to be a 3px
+   DASHED outline sitting 7px apart: the dashes broke each ring open and the
+   rings nearly touched, so the eye could not close the shapes and count them.
+   The green never was the problem. Solid ring, wider gap - and "found" is now
+   told by what is INSIDE the ring (the word, a white middle, a lift), not by
+   the stroke, so an empty slot stays as strong as a full one. */
+.fleaf{min-width:74px;min-height:40px;display:grid;place-items:center;padding:4px 10px;
+  border-radius:999px;border:3px solid var(--root);background:var(--panel2);
+  color:transparent;opacity:1;
+  font-family:var(--f-heb);font-size:1.15rem;font-weight:700;transition:all .22s}
+.fleaf.on{border-color:var(--root);background:var(--panel);
+  color:var(--root);opacity:1;transform:scale(1.04);
+  box-shadow:0 2px 7px rgba(14,158,110,.3)}
+.ftrunk{width:14px;height:34px;margin:0 auto;border-radius:4px;background:#9A6B3C;position:relative}
+.ftrunk::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:96px;height:14px;border:3px solid #9A6B3C;border-bottom:0;
+  border-radius:14px 14px 0 0}
+.fleaves{margin-bottom:2px}
+.fground{display:flex;gap:8px;justify-content:center;direction:rtl;margin-top:2px}
+.fseed{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:var(--root);color:#fff;font-family:var(--f-heb);font-weight:700;font-size:1.15rem}
+.fflash{position:absolute;inset-inline-start:50%;top:6px;transform:translateX(-50%);
+  padding:4px 14px;border-radius:999px;font-weight:800;font-size:.95rem;
+  background:var(--good-bg);color:var(--good);animation:pop .3s}
+@keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.froot{font-family:var(--f-heb);font-size:clamp(1.5rem,6vw,2.2rem);text-align:center;color:var(--root);
+  font-weight:700;letter-spacing:.04em;margin:6px 0 2px}
+.fboard{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;direction:rtl}
+.ftile{font-family:var(--f-heb);font-size:clamp(.95rem,3.8vw,1.35rem);padding:13px 5px;border-radius:14px;
+  border:2px solid var(--line);background:var(--panel);cursor:pointer;min-height:58px;color:var(--ink);
+  transition:transform .18s var(--pop),background .18s ease,border-color .18s ease}
+.ftile.hit{border-color:var(--good);background:var(--good-bg);color:var(--good);transform:scale(1.05)}
+.ftile.miss{border-color:var(--bad);background:var(--bad-bg);color:var(--bad);opacity:.55;animation:shk .34s}
+.ftile[disabled]{cursor:default}
+.bplus{align-self:center;color:var(--muted);font-size:1.1rem;padding:0 2px;opacity:0;transition:opacity .3s ease .15s}
+.bapart.go .bplus{opacity:1}
+@media (prefers-reduced-motion:reduce){.bseg,.bplus{transition:none}}
+.pasuk.teitch{line-height:1.62}
+.pasuk.teitch .lw{display:inline-block;vertical-align:bottom}
+.lwtt{display:block;font-family:var(--f-heb);font-size:.44em;color:var(--muted);line-height:1.3;text-align:center;margin-top:2px}
+.lwtt .s{color:var(--shimush);font-weight:700}
+.lwtt .a{color:var(--eitan);font-weight:700}
+.lwtt .x{color:var(--extra);font-weight:700}
+[dir="ltr"] .lwtt{font-family:var(--f-en);font-size:.38em}
+.lw.inlist{border-bottom:2px solid var(--accent)}
+.lw.inlist-m{border-bottom:2px solid var(--good)}
+.lw.inlist.base{border-bottom-style:dotted}
+.lw.inlist-m.base{border-bottom-style:dotted}
+.lw{display:inline-block;border:0;background:transparent;font:inherit;color:var(--ink);cursor:pointer;padding:2px 5px;border-radius:7px;border-bottom:2px solid transparent}
+.lw:hover{background:var(--accent-soft)}
+.lw.sel{background:var(--accent-soft);border-bottom-color:var(--accent)}
+.lw .r{color:var(--root)}
+.lw .s{color:var(--shimush)}
+.lw .x{color:var(--extra)} .lw .k{color:var(--extra)}
+.lw .a{color:var(--eitan)}
+.gap{display:inline-block;width:.3em}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:12px 2px 0;font-size:.8rem;color:var(--muted)}
+/* each item is its own bidi island: in English the Hebrew sample letter used
+   to glue itself onto the Hebrew word of the label (בשימוש letter) */
+.legend>span{display:inline-flex;align-items:baseline;gap:6px;unicode-bidi:isolate}
+.legend i{font-style:normal;font-family:var(--f-heb);font-weight:700;font-size:1.05rem;unicode-bidi:isolate}
+.lg-r i{color:var(--root)} .lg-s i{color:var(--shimush)} .lg-x i{color:var(--extra)}
+.lg-a i{color:var(--eitan)}
+
+/* detail card */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-top:16px}
+.bigword{font-family:var(--f-heb);font-size:clamp(2.1rem,9vw,3rem);direction:rtl;text-align:center;line-height:1.7;margin:2px 0 14px}
+.bigword .r{color:var(--root)} .bigword .s{color:var(--shimush)} .bigword .x{color:var(--extra)} .bigword .k{color:var(--extra)}
+/* the games show the same coloured words, so the roles have to reach there too */
+.bigq .r,.tw .r{color:var(--root)} .bigq .s,.tw .s{color:var(--shimush)}
+.bigq .x,.tw .x{color:var(--extra)} .bigq .k,.tw .k{color:var(--extra)}
+.bigq .a,.tw .a{color:var(--eitan)}
+.bigword .a{color:var(--eitan)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.fact{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+.fact .k{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-family:var(--f-en)}
+.k2{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-family:var(--f-en);margin-bottom:3px}
+.fact .v{font-family:var(--f-heb);font-size:1.25rem;font-weight:700;direction:rtl;margin-top:2px;overflow-wrap:anywhere}
+/* these are numbers, and in English they belong on the left like the label */
+[dir="ltr"] .fact{text-align:left}
+[dir="ltr"] .fact .v{direction:ltr;font-family:var(--f-en);font-variant-numeric:tabular-nums}
+[dir="ltr"] .fact .k{text-align:left}
+.fact.k-root .v{color:var(--root)}
+.lhbox{direction:rtl;text-align:right;font-family:var(--f-heb);font-size:1.12rem;line-height:1.95;border-inline-start:3px solid var(--accent);padding-inline-start:12px}
+/* the explanation boxes hold loshon kodesh and are forced rtl - an English
+   sentence put in one came out scrambled, so it gets its own direction */
+.answ{font-family:var(--f-heb);font-size:1.15rem;font-weight:700;color:var(--hot);margin-top:10px;direction:rtl;text-align:center}
+[dir="ltr"] .answ{direction:ltr;text-align:left}
+.lhbox.en{direction:ltr;text-align:left;font-family:var(--f-en);font-size:1rem;line-height:1.75}
+.help{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:.95rem;line-height:1.75}
+.help.yi{direction:rtl;text-align:right;font-family:var(--f-heb);font-size:1.05rem;line-height:1.9}
+.help.en{direction:ltr;text-align:left;font-family:var(--f-en);font-size:.93rem}
+
+/* practice */
+.prog{height:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:16px 0 6px}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .25s ease}
+.pmeta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:14px}
+.q{font-size:.95rem;margin-bottom:12px;color:var(--muted)}
+.q b{color:var(--ink);font-weight:600}
+.tapword{font-family:var(--f-heb);font-size:clamp(2rem,9vw,3rem);direction:rtl;text-align:center;line-height:1.7;display:flex;justify-content:center;flex-wrap:wrap;gap:0;margin:6px 0 16px}
+/* The three tenses used to sit 6px apart with the time word repeated on every
+   one of the nine cards - the column header says it once, so the cards drop it
+   and the space goes into telling עבר, הווה and עתיד apart. */
+.vgrid{display:grid;grid-template-columns:minmax(54px,auto) repeat(3,minmax(0,1fr));
+  column-gap:16px;row-gap:10px;direction:rtl;align-items:stretch}
+@media (max-width:520px){.vgrid{column-gap:9px;row-gap:8px}}
+.vcorner{min-height:1px}
+.vrow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:var(--f-heb);font-size:clamp(.66rem,2.4vw,.88rem);font-weight:700;color:var(--muted);text-align:center;padding:4px 2px;border-inline-end:1px solid var(--line)}
+.vtname{font-family:var(--f-heb);font-weight:700;font-size:clamp(.78rem,2.8vw,.95rem);
+  color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 8px;
+  direction:rtl;display:inline-block;white-space:nowrap}
+.vtime{font-family:var(--f-heb);font-weight:600;font-size:clamp(.72rem,2.6vw,.88rem);font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 8px;display:inline-block;white-space:nowrap}
+.vhead{font-family:var(--f-heb);font-size:clamp(.78rem,2.7vw,1.05rem);font-weight:700;color:var(--ink);text-align:center;padding:2px 2px 9px;border-bottom:2px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px}
+.vcard{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 8px 10px;text-align:center;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:flex-start;min-width:0}
+.vcard .vtime{position:absolute;top:5px;inset-inline-start:6px}
+.vfaces{width:100%;display:flex;justify-content:center;margin-top:auto;padding-top:6px}
+.lvlmap{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.afgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.afcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-align:center;direction:rtl}
+.afcard.done{border-color:var(--good);background:var(--good-bg)}
+.aft{font-family:var(--f-heb);font-size:2rem;font-weight:700;color:var(--shimush);line-height:1.4}
+.aft .s{color:var(--shimush)} .aft .a{color:var(--eitan)} .aft .x{color:var(--extra)}
+/* the same colours when a piece is offered as an answer */
+.optbtn .s{color:var(--shimush)} .optbtn .a{color:var(--eitan)} .optbtn .x{color:var(--extra)}
+.optbtn .hot{color:var(--hot);font-weight:800}
+.afm{font-family:var(--f-heb);font-size:1.05rem;margin-top:2px}
+[dir="ltr"] .afm{font-family:var(--f-en);font-size:.9rem;direction:ltr}
+.afp{margin-top:7px;display:flex;justify-content:center}
+.afex{font-family:var(--f-heb);font-size:.92rem;color:var(--muted);margin-top:6px;border-top:1px solid var(--line);padding-top:5px}
+.afex .s{color:var(--shimush);font-weight:700} .afex .a{color:var(--eitan);font-weight:700} .afex .x{color:var(--extra);font-weight:700}
+.chiplab{font-size:.78rem;color:var(--muted);min-width:78px}
+.lvl{width:34px;height:34px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;font:inherit;font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;font-family:var(--f-en)}
+.lvl.part{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.lvl.full{border-color:var(--good);color:var(--good);background:var(--good-bg)}
+.lvl.on{outline:2px solid var(--accent);outline-offset:1px;color:#fff;background:var(--accent);border-color:var(--accent)}
+.btab{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px}
+.formula{margin-top:8px;padding:8px 11px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent);display:flex;flex-direction:column;gap:3px;direction:rtl;text-align:right}
+.fheb{font-family:var(--f-heb);font-size:1.12rem;font-weight:700;color:var(--accent)}
+.fyi{font-size:.88rem;color:var(--muted)}
+[dir="ltr"] .fyi{font-family:var(--f-en);direction:ltr;text-align:left}
+[dir="ltr"] .formula{direction:ltr;text-align:left}
+.fsvg{width:100%;max-width:104px;height:auto;display:block}
+.vcard .vf{font-family:var(--f-heb);font-size:clamp(.95rem,3.8vw,1.5rem);font-weight:700;direction:rtl;line-height:1.6;overflow-wrap:anywhere}
+.hot{color:var(--hot)}
+.bigword .hot,.vf .hot{color:var(--hot);font-weight:800}
+.vcard .bare{font-family:var(--f-heb);font-size:clamp(.6rem,2.2vw,.76rem);color:var(--hot);border:1px dashed var(--hot);border-radius:5px;padding:0 5px;direction:rtl;opacity:.85}
+.hotkey i{font-style:normal;color:var(--hot);font-family:var(--f-heb);font-weight:700;font-size:1.05rem;margin-inline-end:5px}
+.vcard .vl{font-family:var(--f-heb);font-size:clamp(.66rem,2.4vw,.85rem);color:var(--muted);direction:rtl}
+.vicons{display:flex;gap:6px;align-items:center;color:var(--accent)}
+.lt{border:2px solid transparent;background:transparent;font:inherit;color:var(--ink);cursor:pointer;border-radius:8px;padding:0 4px;line-height:1.5}
+.lt.on{background:var(--shimush-bg);border-color:var(--shimush);color:var(--shimush)}
+.lt.eit{background:var(--eitan-bg);border-color:var(--eitan);color:var(--eitan)}
+.lt.ok{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.lt.miss{background:var(--good-bg);border-color:var(--good);color:var(--good);border-style:dashed}
+.lt.bad2{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.lt[disabled]{cursor:default}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.optbtn{font-family:var(--f-heb);font-size:1.3rem;padding:8px 16px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;cursor:pointer;direction:rtl}
+.optbtn.on{border-color:var(--accent);background:var(--accent-soft)}
+.optbtn.ok{border-color:var(--good);background:var(--good-bg);color:var(--good);font-weight:700}
+.optbtn.miss{border-color:var(--good);border-style:dashed;background:transparent;color:var(--good);font-weight:700}
+.optbtn.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.optbtn[disabled]{cursor:default;opacity:.75}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-size:.92rem;font-weight:600;padding:9px 20px;border-radius:9px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn[disabled]{opacity:1;background:transparent;color:var(--muted);border-color:var(--line);cursor:default}
+.verdict{font-weight:700;font-size:.95rem;padding:8px 12px;border-radius:8px;margin-bottom:12px}
+.verdict.good{background:var(--good-bg);color:var(--good)}
+.verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.scopebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.84rem;color:var(--muted);margin-bottom:4px}
+
+/* rules */
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:12px}
+.rule h3{font-family:var(--f-heb);font-size:1.15rem;margin:0 0 8px;direction:rtl;text-align:right}
+.rule .body{direction:rtl;text-align:right;font-family:var(--f-heb);font-size:1.06rem;line-height:1.95}
+/* In English the heading was still laid out right-to-left, so it read back to
+   front and pushed its Hebrew half to the wrong end of the line. */
+[dir="ltr"] .rule h3{direction:ltr;text-align:left;font-family:var(--f-en);font-weight:800}
+[dir="ltr"] .rule .body{direction:ltr;text-align:left;font-family:var(--f-en);
+  font-size:1rem;line-height:1.8}
+[dir="ltr"] .rule h3 bdi,[dir="ltr"] .rule .body bdi{unicode-bidi:isolate}
+.tbl{width:100%;border-collapse:collapse;direction:rtl;font-family:var(--f-heb);font-size:1.02rem}
+.tbl th,.tbl td{border:1px solid var(--line);padding:7px 10px;text-align:right}
+.tbl th{background:var(--panel2);font-weight:700;font-size:.9rem}
+.scrollx{overflow-x:auto}
+.chip{display:inline-block;font-family:var(--f-heb);background:var(--shimush-bg);color:var(--shimush);border-radius:6px;padding:1px 8px;font-weight:700}
+/* ================= skin v2 =================
+   The complaint was that it read as a lot of white on light blue. So the
+   furniture carries the weight now: a white bar that floats over a tinted
+   page, one vivid violet that only ever means "this is the live thing",
+   section headings with a coloured rule, and rounder, softer tiles. The four
+   letter-role hues are untouched - they are the program's own vocabulary. */
+body{background-image:radial-gradient(var(--dot) 1.1px,transparent 1.2px);
+     background-size:22px 22px;background-attachment:fixed}
+.topbar{background:var(--panel);box-shadow:0 1px 0 var(--line),0 8px 22px #5B3DF50D}
+body::before{background:var(--panel)}
+.brand b{font-family:var(--f-disp);font-weight:400;font-size:1.52rem;letter-spacing:.015em}
+.brand span{font-size:.74rem;letter-spacing:.02em}
+
+.tabs{background:var(--panel2);border:1px solid var(--line);padding:4px;border-radius:999px}
+.tab{color:var(--muted);font-weight:600}
+.tab:hover{color:var(--ink);background:var(--panel)}
+.tab[aria-selected="true"]{background:var(--tabt);color:var(--tabc);box-shadow:none}
+
+h2.sec{font-size:1.2rem;display:flex;align-items:center;gap:9px;margin:30px 0 12px}
+h2.sec::before{content:"";width:5px;height:1.02em;border-radius:999px;background:var(--accent);flex:none}
+
+.card{border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.rule{border-radius:20px;box-shadow:var(--shadow)}
+.vcard{border-radius:16px}
+.note{font-size:.86rem;line-height:1.65}
+
+.btn{box-shadow:0 3px 0 var(--accent-deep)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accent-deep)}
+.btn.ghost{border-color:var(--line);box-shadow:0 2px 0 var(--line);background:var(--panel)}
+.btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+.btn[disabled]{box-shadow:0 2px 0 var(--line)}
+
+.pbtn{border-radius:999px;background:var(--panel);border:2px solid var(--line);
+      padding:6px 14px;transition:background .14s ease,border-color .14s ease,color .14s ease}
+.pbtn:hover{border-color:var(--accent);color:var(--accent)}
+.pbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;
+      box-shadow:0 2px 8px var(--accent-glow)}
+
+.lvl{border-radius:11px;border-width:2px;font-weight:800}
+.lvl.on{box-shadow:0 2px 8px var(--accent-glow)}
+
+.prog{border-radius:999px;overflow:hidden}
+.prog i{background:linear-gradient(90deg,var(--accent),var(--sky))}
+
+.optbtn{border-radius:14px!important;box-shadow:0 2px 0 var(--line)}
+.gtile{border-radius:20px}
+/* one short line on the card - the full rules sit under the HUD once the
+   game is open, so nothing here has to be cut off */
+.gtile .gs{min-height:2.7em;line-height:1.35}
+
+/* ---------- the level path ---------- */
+.lpath{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));
+  justify-items:center;align-items:center;gap:10px 6px;padding:30px 4px 14px;margin:2px 0 0}
+/* every level is on the screen, in straight rows: fifty circles wandering up
+   and down was harder to read than a plain grid, not easier */
+.lnw{position:relative}
+.lnode{position:relative;width:56px;height:56px;border-radius:50%;flex:none;cursor:pointer;
+  font:inherit;font-family:var(--f-en);font-size:1.08rem;font-weight:800;
+  font-variant-numeric:tabular-nums;display:grid;place-items:center;
+  border:3px solid var(--line);background:var(--panel);color:var(--muted);
+  box-shadow:0 4px 0 var(--line);
+  transition:transform .16s var(--pop),box-shadow .16s ease,background .16s ease}
+.lnode svg{width:24px;height:24px}
+.lnode:hover{transform:translateY(-2px)}
+.lnode:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+/* Three different things, and they must not look alike:
+   PART DONE  - a ring that fills as he masters the level
+   MASTERED   - gold with a star, the same gold as the medals
+   PICKED     - solid, for the levels this drill will use right now */
+.lnode.part{border-color:transparent;color:var(--accent);background:var(--panel);
+  background-image:conic-gradient(var(--accent) var(--pct,0%),var(--line) 0);
+  box-shadow:0 4px 0 var(--line)}
+.lnode.part::before{content:"";position:absolute;inset:5px;border-radius:50%;
+  background:var(--panel)}
+.lnum{position:relative}
+.lnode.shut{background:var(--panel2);border-color:var(--line);color:var(--muted);
+  opacity:.55;cursor:not-allowed;box-shadow:none}
+.lnode.shut svg{width:17px;height:17px}
+.lnode.done{border-color:var(--medal-edge);color:var(--medal-ink);
+  background:linear-gradient(150deg,var(--medal-2),var(--medal-3));
+  box-shadow:0 4px 0 var(--medal-drop)}
+.lnode.done svg{width:26px;height:26px}
+.lnode.on{border-color:var(--accent);background:var(--accent);background-image:none;color:#fff;
+  box-shadow:0 4px 0 var(--accent-deep),0 0 0 5px var(--accent-soft)}
+.lnode.on.done{background:linear-gradient(150deg,var(--medal-2),var(--medal-3));
+  border-color:var(--medal-edge);color:var(--medal-ink);
+  box-shadow:0 4px 0 var(--medal-drop),0 0 0 5px var(--medal-glow)}
+.lnode.on.part{box-shadow:0 4px 0 var(--accent-deep),0 0 0 5px var(--accent-soft)}
+.lnode.on.part::before{background:var(--accent)}
+.lnode.on.part{color:#fff}
+.lnode.on:active{box-shadow:0 1px 0 var(--accent-deep),0 0 0 5px var(--accent-soft)}
+/* a mastered level is gold, and the gold "picked" glow on top of it was
+   invisible - so "אַלץ ביז דאַ" looked like it did nothing. Every picked node
+   now carries the same hard accent ring, medal or no medal. */
+.lnode.on{outline:3px solid var(--accent);outline-offset:3px}
+.lwtt.none{color:var(--line)}
+.lvl.wk{box-shadow:0 0 0 2px var(--good)}
+.lvl.wk.on{box-shadow:0 0 0 2px var(--good),0 0 0 5px var(--good-bg)}
+.chip.wknow{background:var(--good-bg);color:var(--good);font-weight:700;
+  border:1px solid var(--good);font-family:var(--f-heb)}
+/* the guide: a shade over everything, a hole cut around the thing being
+   explained, and a bubble beside it */
+#tour{position:fixed;inset:0;z-index:60}
+.spot{position:fixed;border-radius:18px;pointer-events:none;
+  box-shadow:0 0 0 4px var(--accent),0 0 0 9999px rgba(12,10,32,.64);
+  transition:left .28s ease,top .28s ease,width .28s ease,height .28s ease}
+.spot.none{box-shadow:0 0 0 9999px rgba(12,10,32,.64);width:0!important;height:0!important}
+.bub{position:fixed;width:min(370px,calc(100vw - 24px));background:var(--panel);color:var(--ink);
+  border-radius:20px;padding:17px 18px 14px;box-shadow:0 22px 60px rgba(12,10,32,.5);
+  transition:top .28s ease,left .28s ease}
+.bub h3{font-family:var(--f-disp);font-size:1.3rem;line-height:1.2;margin:3px 0 7px;color:var(--accent)}
+.bub p{margin:0 0 12px;font-size:.96rem;line-height:1.6}
+.bstep{font-size:.72rem;color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
+.bdots{display:flex;gap:5px;margin-bottom:12px}
+.bdots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:width .2s}
+.bdots i.on{background:var(--accent);width:20px;border-radius:4px}
+.bbtns{display:flex;gap:8px;align-items:center}
+.bbtns .btn{min-height:42px;padding:9px 18px}
+.bskip{margin-inline-start:auto;border:0;background:none;color:var(--muted);
+  min-height:42px;padding:0 6px;text-decoration:underline;cursor:pointer;font:inherit;font-size:.88rem}
+/* It was painted accent-blue for good, so it read as switched on for ever.
+   It stands out only until he has been through the guide once. */
+#guidebtn.new{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.lvl.lmore{font-family:var(--f-en);font-weight:800;color:var(--muted);
+  border-style:dashed;border-width:2px;height:56px;border-radius:999px}
+.lvl.lmore:hover{color:var(--accent);border-color:var(--accent)}
+.mlflash{position:fixed;inset-inline-start:50%;transform:translateX(-50%);bottom:26px;z-index:80;
+  background:var(--ink);color:var(--paper);border-radius:999px;padding:10px 20px;
+  font-weight:700;font-size:.92rem;box-shadow:0 10px 30px rgba(12,10,32,.35)}
+.prk{display:inline-flex;align-items:center;gap:7px}
+.prk svg{width:17px;height:17px;fill:currentColor}
+.prk.on{color:var(--shimush);border-color:var(--shimush);background:var(--shimush-bg)}
+.lw.prkd{box-shadow:inset 0 -3px 0 var(--shimush)}
+.homeback{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;
+  padding:7px 14px;font-size:.88rem;font-weight:700}
+.homeback svg{width:16px;height:16px;fill:currentColor}
+.door.off{opacity:.5;cursor:default;box-shadow:none}
+.door.off:hover{transform:none}
+.lhere{position:absolute;inset-inline-start:50%;top:-24px;transform:translateX(-50%);
+  background:var(--ink);color:var(--paper);font-size:.66rem;font-weight:800;
+  letter-spacing:.06em;padding:3px 9px;border-radius:999px;white-space:nowrap;
+  pointer-events:none}
+.lhere::after{content:"";position:absolute;inset-inline-start:50%;bottom:-4px;
+  width:8px;height:8px;background:var(--ink);transform:translateX(-50%) rotate(45deg)}
+
+/* ---------- buttons with a little depth, so a tap feels like a press ---------- */
+.btn{padding:12px 26px;font-size:1rem;box-shadow:0 4px 0 var(--accent-deep)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-deep)}
+.btn.ghost{box-shadow:0 4px 0 var(--line)}
+.btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+.optbtn{box-shadow:0 4px 0 var(--line);padding:13px 16px}
+.optbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.optbtn.on{box-shadow:0 4px 0 var(--accent-deep)}
+.lt{box-shadow:0 3px 0 var(--line);transition:transform .12s var(--pop),box-shadow .12s ease}
+.lt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+
+/* ---------- the feedback band ---------- */
+.fbband{position:fixed;inset-inline:0;bottom:var(--qabar,0px);z-index:40;
+  border-top:2px solid transparent;
+  padding:16px max(18px,env(safe-area-inset-left,0px))
+          max(18px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-right,0px));
+  transform:translateY(102%);transition:transform .26s var(--pop)}
+.fbband.up{transform:translateY(0)}
+.fbband.good{background:var(--good-bg);border-top-color:var(--good);
+  box-shadow:0 -8px 28px #0E9E6E1f}
+.fbband.bad{background:var(--bad-bg);border-top-color:var(--bad);
+  box-shadow:0 -8px 28px #E0397A1f}
+.fbin{max-width:900px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.fbhead{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 220px;order:1}
+.fbic{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center}
+.fbic svg{width:20px;height:20px}
+.fbband.good .fbic{background:var(--good);color:#fff}
+.fbband.bad .fbic{background:var(--bad);color:#fff}
+.fbtx{font-family:var(--f-heb);font-size:1.3rem;font-weight:700;line-height:1.25}
+[dir="ltr"] .fbtx{font-family:var(--f-en);font-size:1.15rem;font-weight:800}
+.fbband.good .fbtx{color:var(--good)}
+.fbband.bad .fbtx{color:var(--bad)}
+.fbans{flex:1 1 100%;order:2;font-family:var(--f-heb);font-size:1.02rem;line-height:1.5}
+[dir="ltr"] .fbans{font-family:var(--f-en);font-size:.92rem}
+.fbband.bad .fbans{color:var(--bad)}
+.fbbtn{margin:0!important;flex:none;min-width:150px;order:3}
+.fbband.good .fbbtn{background:var(--good);border-color:var(--good);box-shadow:0 4px 0 #0A7A55}
+.fbband.good .fbbtn:active{box-shadow:0 1px 0 #0A7A55}
+.fbband.bad .fbbtn{background:var(--bad);border-color:var(--bad);box-shadow:0 4px 0 #A82259}
+.fbband.bad .fbbtn:active{box-shadow:0 1px 0 #A82259}
+/* ---------- the lesson shell ---------- */
+.lessonbar{display:none;max-width:900px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:12px;align-items:center;gap:14px}
+body.lesson .topin{display:none}
+body.lesson .lessonbar{display:flex}
+#lxbtn{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);
+  background:var(--panel);color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0;
+  box-shadow:0 3px 0 var(--line);transition:transform .12s var(--pop),box-shadow .12s ease,color .12s ease}
+#lxbtn svg{width:17px;height:17px;fill:currentColor}
+#lxbtn:hover{color:var(--bad);border-color:var(--bad)}
+#lxbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.lbar{flex:1;height:17px;border-radius:999px;background:var(--panel2);
+  border:2px solid var(--line);overflow:hidden;min-width:60px}
+.lbar i{display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--good),#49D3A6);
+  box-shadow:inset 0 3px 0 #ffffff4d;transition:width .45s var(--pop)}
+.lct{flex:none;font-family:var(--f-en);font-size:.82rem;font-weight:800;color:var(--muted);
+  font-variant-numeric:tabular-nums;min-width:52px;text-align:center;direction:ltr}
+.lmed{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:800;
+  color:var(--mf,var(--accent));white-space:nowrap;max-width:40%;overflow:hidden}
+.lmed[hidden]{display:none}
+.lmed i{width:9px;height:9px;border-radius:50%;background:var(--mf,var(--accent));flex:none}
+@media (max-width:430px){.lct{min-width:42px}.lmed{font-size:.74rem;gap:5px}}
+/* in a lesson the screen holds the question and nothing else */
+body.lesson .hostsec>*:not(.card):not(.fbband):not(.fbspace),
+body.lesson .hostsec>.card.learnerbar{display:none!important}
+body.lesson .hostsec>.card{margin-top:clamp(18px,5vh,54px)}
+body.picking .hostsec>.card:not(.learnerbar),
+body.picking .hostsec>.prog,
+body.picking .hostsec>.pmeta{display:none!important}
+body.lesson .hostsec>.card>.btn{display:block;width:100%;margin-top:18px}
+.lstart{display:block;width:100%;max-width:420px;margin:18px auto 0!important;
+  font-size:1.05rem;letter-spacing:.01em}
+
+.fbspace{height:122px}
+@media (max-width:520px){.fbspace{height:154px}.fbbtn{flex:1 1 100%}}
+.gtile .gi{box-shadow:0 5px 14px #0000002e}
+.door{border-radius:22px}
+.verdict{border-radius:12px;font-size:1rem}
+.chiplab{font-weight:600}
+
+/* the one band of strong colour on the first screen, tuned to the new violet */
+/* through variables, so a prize changes the loudest thing on the screen */
+.hero{background:linear-gradient(135deg,var(--hero1) 0%,var(--hero2) 50%,var(--hero3) 100%);
+      box-shadow:0 12px 32px var(--accent-glow)}
+
+/* a visible ring for anyone moving by keyboard */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,
+.lvl:focus-visible,.tab:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+
+/* the three doors read as rows, not three tall stacks: icon, then the words */
+.door{display:grid;grid-template-columns:58px 1fr;column-gap:14px;row-gap:1px;
+      align-items:center;text-align:start;padding:15px 16px}
+.door .di{grid-column:1;grid-row:1/4;width:58px;height:58px;align-self:center}
+.door .dt{grid-column:2;grid-row:1;font-size:1.22rem}
+.door .ds{grid-column:2;grid-row:2;font-size:.82rem}
+.door .dgo{grid-column:2;grid-row:3;margin-top:4px}
+#savefail{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:300;background:#B3261E;color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;box-shadow:0 6px 20px #0005;cursor:pointer;max-width:92vw}
+
+/* ===================== GAME ART ===================== */
+/* full-screen scenery removed at Moses's request - too strong behind the games */
+/* cards float on the scene like wooden signboards */
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .hostsec .card{
+  background:#FFF8EAee;border:3px solid #C9955A;border-radius:22px;
+  box-shadow:0 6px 0 #8B5E34,0 14px 30px #0004;backdrop-filter:blur(2px)}
+body[data-game]:not([data-game=""]) .hud .pill{background:#FFF8EA;border-color:#C9955A;color:#3B2A14;
+  box-shadow:0 3px 0 #8B5E34}
+body[data-game]:not([data-game=""]) .target{background:#FFF8EAf2;border:3px solid #C9955A;box-shadow:0 5px 0 #8B5E34}
+body[data-game]:not([data-game=""]) .homeback,body[data-game]:not([data-game=""]) .btn.ghost{background:#FFF8EA}
+/* the shelf: painted covers */
+.gtile.hascov{padding:0 0 14px;overflow:hidden;border:3px solid #C9955A;background:#FFF8EA;
+  box-shadow:0 6px 0 #8B5E34,0 10px 24px #0003}
+.gtile.hascov:hover{box-shadow:0 9px 0 #8B5E34,0 16px 30px #0004}
+.gcovw{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;border-bottom:3px solid #C9955A}
+.gcov{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.gtile.hascov:hover .gcov{transform:scale(1.06)}
+.gcovw .gi{position:absolute;inset:auto auto 10px 10px;width:44px;height:44px;border-radius:14px}
+.gtile.hascov.locked .gcov{filter:grayscale(.9) brightness(.85)}
+.gtile.hascov .gt{padding:0 10px;color:#3B2A14}
+.gtile.hascov .gs{padding:0 12px}
+.gmascot{display:flex;align-items:center;gap:12px;margin:14px 0 2px}
+.gmascot img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid #fff;
+  box-shadow:0 4px 0 #C9955A,0 8px 18px #0003;animation:sheepbob 2.6s ease-in-out infinite;flex:none}
+.gbubble{position:relative;background:#fff;border:3px solid #C9955A;border-radius:18px;padding:10px 16px;
+  font-weight:800;color:#3B2A14;box-shadow:0 4px 0 #8B5E34}
+[dir="rtl"] .gbubble{font-family:var(--f-heb)}
+@keyframes sheepbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.govsheep{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid #fff;
+  box-shadow:0 4px 0 #C9955A;margin:0 auto 6px;display:block;animation:sheepbob 2.2s ease-in-out infinite}
+/* catch: an orchard - the words fall as apples into a wicker basket */
+body[data-game="catch"] .field{background:url(../bg_catch.webp) center/cover;border:4px solid #C9955A;
+  box-shadow:inset 0 0 40px #0002,0 6px 0 #8B5E34}
+body[data-game="catch"] .field .sky,body[data-game="catch"] .field .ground{display:none}
+body[data-game="catch"] .fall{background:radial-gradient(circle at 35% 30%,#FF8A7A,#E0352B 55%,#A3161A);
+  color:#fff;border:2px solid #8E1414;border-radius:999px;text-shadow:0 1px 2px #0007;
+  box-shadow:0 5px 0 #7A1010,0 8px 16px #0004;padding:10px 18px}
+body[data-game="catch"] .fall::before{content:"";position:absolute;top:-9px;left:50%;width:14px;height:10px;
+  background:#4E8A3A;border-radius:0 12px 0 12px;transform:translateX(-10%) rotate(-12deg)}
+body[data-game="catch"] .fall.got{background:radial-gradient(circle at 35% 30%,#FFE58A,#F2B230 60%,#B97D0E);border-color:#9A6400;color:#3B2A14;text-shadow:none}
+body[data-game="catch"] .catcher{width:120px;height:58px;margin-left:-60px;border:0;border-radius:6px 6px 26px 26px;
+  background:repeating-linear-gradient(90deg,#B07A3F 0 10px,#8B5A2B 10px 13px),#A06A34;
+  box-shadow:inset 0 6px 0 #D9A867,inset 0 -6px 0 #6E441E,0 6px 0 #5A3818}
+body[data-game="catch"] .catcher svg{color:#FFE7B8}
+/* clock: the mountain railway */
+body[data-game="clock"] .bcopt{background:#FFF8EA;border:3px solid #C9955A;box-shadow:0 5px 0 #8B5E34;color:#3B2A14}
+body[data-game="clock"] .gsand,body[data-game="clock"] .gstream{fill:#E7B54C}
+/* match: the treasure chamber - pairs are keys and chests */
+body[data-game="match"] .mtile{background:linear-gradient(#FFF3D1,#F3D68C);border:3px solid #B8862B;
+  box-shadow:0 5px 0 #7A5410;color:#3B2A14}
+body[data-game="match"] .mtile.on{background:linear-gradient(#FFF7DE,#FFD54F);border-color:#E7A100;box-shadow:0 0 0 4px #FFD54F88,0 5px 0 #7A5410}
+body[data-game="match"] .mtile.tied{background:linear-gradient(#FFE28A,#E7B54C);border-color:#9A6400;box-shadow:0 0 18px #FFD54Faa}
+/* families: the shoresh forest */
+body[data-game="family"] .ftile{background:linear-gradient(#F4FBEA,#DDEFC9);border:3px solid #6E9E4E;box-shadow:0 5px 0 #3F6B2A;color:#22381A}
+body[data-game="family"] .ftile.hit{background:linear-gradient(#FFF1B8,#E7B54C);border-color:#9A6400;color:#3B2A14}
+body[data-game="family"] .ftree{background:#FFF8EAdd;border:3px solid #6E9E4E}
+/* build: the word factory */
+body[data-game="build"] .bstrip{background:#2A2420cc;border-color:#B8862B}
+body[data-game="build"] .bslot{background:#FFF8EA;border-color:#B8862B}
+body[data-game="build"] .bcore{background:#FFF8EA;border-color:#B8862B}
+body[data-game="build"] .bopt{background:linear-gradient(#E9C38E,#C9955A);border:3px solid #8B5E34;box-shadow:0 5px 0 #5A3818;color:#2A1A08}
+/* sort: the post office - each word is a parcel */
+body[data-game="sort"] .sword{background:linear-gradient(#E9C38E,#D4A56A);border:3px dashed #8B5E34;color:#2A1A08;box-shadow:0 6px 0 #5A3818}
+body[data-game="sort"] .stag{background:#FFF8EA;color:#8B5E34;border:2px solid #C9955A}
+/* pasuk: the bridge over the river */
+body[data-game="pasuk"] .pslot{background:linear-gradient(#D9A867,#B07A3F);border:3px solid #6E441E;color:#2A1A08}
+body[data-game="pasuk"] .ptile{background:#FFF8EA;border:3px solid #C9955A;box-shadow:0 4px 0 #8B5E34}
+/* text that sits straight on a painted scene gets its own cream panel */
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .hud{background:#FFF8EAe6;border:3px solid #C9955A;
+  border-radius:18px;padding:8px 10px;box-shadow:0 5px 0 #8B5E34}
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .bwrap,
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .pwrap{background:#FFF8EAeb;border:3px solid #C9955A;
+  border-radius:22px;padding:14px;box-shadow:0 6px 0 #8B5E34,0 14px 30px #0004}
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .hostsec>h2.sec,
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .hostsec>.note{background:#FFF8EAe6;border-radius:12px;
+  padding:4px 12px;display:inline-flex;width:auto}
+body[data-game="build"] .bstrip{background:#3A2E24d9}
+/* loose lines of text on a painted scene: a soft cream glow keeps them readable */
+body[data-game]:not([data-game=""]):not([data-game="shelf"]) .hostsec :is(.sask,.note,.gsub,.ssub,.sgoal,.pask,.chiplab){
+  color:#2A1A08;text-shadow:0 0 6px #FFF8EA,0 0 3px #FFF8EA,0 0 1px #FFF8EA;font-weight:600}
+body[data-game="sort"] .sboard{background:#FFF8EAd9;border-radius:18px;padding:8px}
+@media (prefers-reduced-motion:reduce){.gmascot img,.govsheep{animation:none}}
+
+
+/* ===== the Choshen mine ===== */
+.mhud{justify-content:center}
+.mlamps{display:inline-flex;gap:4px;align-items:flex-end}
+.mlamps img{height:38px;width:auto;filter:grayscale(.2) brightness(.8);transition:filter .3s}
+.mlamps img.on{filter:drop-shadow(0 0 8px #FFC84Daa)}
+.mq{text-align:center;padding:10px 14px}
+.mq .bigq{margin:4px 0 0}
+.mqlab{margin-top:2px}
+.mstage{position:relative;height:clamp(300px,46vh,400px);margin-top:12px;border-radius:22px;overflow:hidden;
+  background:url(../bg_mine.webp) center/cover;border:4px solid #8B5E34;box-shadow:0 6px 0 #5A3818,inset 0 0 60px #0006}
+.mstage.gold{box-shadow:0 6px 0 #5A3818,0 0 0 4px #FFD54F,inset 0 0 60px #FFC84D55}
+.mstage.rainbow{box-shadow:0 6px 0 #5A3818,0 0 0 4px #b06cff,0 0 24px #4fa3ff,inset 0 0 60px #b06cff55}
+.mtuns{position:absolute;inset:6% 2% auto;display:flex;justify-content:space-around;gap:6px;direction:rtl}
+.mtun{flex:1 1 0;max-width:200px;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;gap:4px;transition:transform .2s var(--pop),filter .2s}
+.mtun img{width:min(150px,90%);height:auto;filter:drop-shadow(0 6px 8px #0007)}
+.mtun:hover:not([disabled]){transform:translateY(-4px)}
+.msign{font-family:var(--f-heb);font-weight:800;font-size:clamp(.95rem,3.6vw,1.3rem);color:#2A1A08;line-height:1.3;
+  background:linear-gradient(#F3D9A8,#D9A867);border:3px solid #6E441E;border-radius:10px;padding:6px 10px;
+  box-shadow:0 4px 0 #4A2C12;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.mtun.right img{filter:drop-shadow(0 0 18px #FFE06A) drop-shadow(0 0 6px #FFE06A)}
+.mtun.right .msign{background:linear-gradient(#E9FFF2,#9BE3B9);border-color:#0E7A52}
+.mtun.wrong{filter:grayscale(.6)}
+.mtun.wrong .msign{background:linear-gradient(#FFE3EC,#F3A3BC);border-color:#A82259}
+.mtun.wrong::after{content:"";position:absolute;margin-top:18%;width:min(110px,60%);height:18px;border-radius:4px;
+  background:repeating-linear-gradient(45deg,#8B5A2B 0 12px,#6E441E 12px 24px);transform:rotate(-8deg);box-shadow:0 3px 0 #3d2510}
+.mtun{position:relative}
+.mtrack{position:absolute;left:0;right:0;bottom:0;height:26px;
+  background:repeating-linear-gradient(90deg,#7A5230 0 14px,transparent 14px 34px),linear-gradient(transparent 40%,#5A5A5A 40% 52%,transparent 52% 72%,#5A5A5A 72% 84%,transparent 84%)}
+.mcart{position:absolute;left:50%;bottom:10px;width:min(150px,30%);margin-left:calc(min(150px,30%) / -2);
+  transition:transform .55s cubic-bezier(.4,.1,.3,1);filter:drop-shadow(0 6px 6px #0006)}
+.mstage.arrive .mcart{animation:cartin .45s ease-out}
+@keyframes cartin{from{transform:translateX(-140%)}to{transform:none}}
+.mcart.bump{animation:cartbump .5s ease .45s}
+@keyframes cartbump{30%{translate:0 6px}60%{translate:0 -3px}}
+.choshen{position:relative;margin:14px auto 0;max-width:420px;padding:12px 14px 10px;border-radius:18px;
+  background:linear-gradient(#1E3A8A,#2A4FB3);border:6px solid #D9A93C;box-shadow:0 0 0 3px #8A6410,0 6px 0 #5A3818,inset 0 0 30px #0006;
+  background-image:repeating-linear-gradient(45deg,#ffffff0d 0 6px,transparent 6px 12px),linear-gradient(#1E3A8A,#2A4FB3)}
+.chtitle{text-align:center;font-family:var(--f-heb);font-weight:800;color:#FFE7A3;font-size:1.15rem;margin-bottom:8px}
+.chgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:rtl}
+.chsock{height:62px;border-radius:12px;background:#0d1a40aa;border:3px solid #B8862B;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;transition:box-shadow .3s}
+.chsock .chn{font-family:var(--f-heb);font-size:.78rem;color:#C9B37A}
+.chsock.next{animation:sockpulse 1.2s ease-in-out infinite}
+@keyframes sockpulse{50%{box-shadow:0 0 0 3px #FFE06A,0 0 16px #FFE06A}}
+.chsock.got .chn{color:#FFE7A3;font-weight:700}
+.chsock.shine{box-shadow:0 0 18px #FFE06A,0 0 0 2px #FFE06A}
+.cgem{width:34px;height:30px;clip-path:polygon(50% 0,100% 30%,86% 100%,14% 100%,0 30%);
+  box-shadow:inset 0 0 0 2px #fff6;position:relative;flex:none}
+.cgem::after{content:"";position:absolute;left:22%;top:18%;width:30%;height:22%;background:#ffffffaa;border-radius:50%;transform:rotate(-25deg)}
+.cgem.fly{position:fixed;z-index:120;width:40px;height:36px;transition:transform .65s cubic-bezier(.3,.7,.3,1);pointer-events:none}
+.choshen.end .chsock{height:70px}.choshen.end .chn{font-size:.82rem}
+.chcount{text-align:center;color:#FFE7A3;font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums}
+.mtoast{position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:#FFF8EA;border:3px solid #D9A93C;
+  border-radius:999px;padding:4px 14px;font-family:var(--f-heb);font-weight:800;color:#3B2A14;white-space:nowrap;
+  animation:mtoast 1.3s ease forwards;box-shadow:0 4px 0 #8A6410}
+@keyframes mtoast{0%{opacity:0;transform:translate(-50%,8px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+/* small art touches on the other games */
+body[data-game="catch"] .catcher{background:url(../sp_basket.webp) center bottom/contain no-repeat!important;box-shadow:none!important;border:0!important;height:70px;width:110px;margin-left:-55px}
+body[data-game="catch"] .catcher svg{display:none}
+/* WEBSITE: the word IS the apple - Moses: "an apple in front of each word
+   ... doesn't allow you to see the words". The apple picture is the tile's
+   own background and the word sits on its face. */
+body[data-game="catch"] .fall{background:url(../sp_applew.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;
+  border-radius:0!important;padding:20px 22px 14px!important;min-width:98px;min-height:68px;text-align:center;
+  display:flex;align-items:center;justify-content:center;max-width:56%;
+  color:#fff!important;font-size:clamp(1rem,3.8vw,1.25rem);text-shadow:0 0 3px #5A0A0A,0 1px 2px #5A0A0A,0 0 6px #7A1010!important;
+  filter:drop-shadow(0 6px 6px #0005)}
+body[data-game="catch"] .fall::before{display:none!important;content:none!important}
+body[data-game="catch"] .fall.got{filter:hue-rotate(48deg) saturate(1.3) brightness(1.15) drop-shadow(0 0 10px #FFD54F)}
+body[data-game="catch"] .fall.wrong{filter:grayscale(.85) brightness(.85)}
+body[data-game="catch"] .fall.bonus{background:var(--bad-bg)!important;border:2px solid var(--bad)!important;border-radius:12px!important;padding:6px 10px!important;min-width:0;min-height:0;filter:none}
+body[data-game="match"] .mcol:first-of-type .mtile{position:relative;padding-inline-start:40px}
+body[data-game="match"] .mcol:first-of-type .mtile::before{content:"";position:absolute;inset-inline-start:8px;top:50%;width:24px;height:28px;
+  background:url(../sp_key.webp) center/contain no-repeat;transform:translateY(-50%) rotate(-20deg)}
+body[data-game="match"] .mcol:last-of-type .mtile{position:relative;padding-inline-start:44px}
+body[data-game="match"] .mcol:last-of-type .mtile::before{content:"";position:absolute;inset-inline-start:8px;top:50%;width:30px;height:26px;
+  background:url(../sp_chest.webp) center/contain no-repeat;transform:translateY(-50%)}
+body[data-game="sort"] .sword{position:relative;padding-inline-start:58px}
+body[data-game="sort"] .sword::before{content:"";position:absolute;inset-inline-start:10px;top:50%;width:40px;height:36px;
+  background:url(../sp_parcel.webp) center/contain no-repeat;transform:translateY(-50%)}
+@media (prefers-reduced-motion:reduce){.chsock.next,.mcart{animation:none!important;transition:none}}
+
+.lvdone{text-align:center;font-weight:800;font-size:1.1rem;color:var(--good);background:var(--good-bg);border-radius:14px;padding:10px 14px;margin:10px auto 4px;max-width:420px}
+.door .dbar{grid-row:3}.door .dbl{grid-row:4}
+.door.hasbar .dgo{grid-row:5}.door.hasbar .di{grid-row:1/6}
+.doors{grid-template-columns:1fr;max-width:580px;margin-inline:auto}
+@media (min-width:760px){.doors{grid-template-columns:1fr 1fr;max-width:none}}
+
+/* answers fill the row instead of huddling at one end */
+.opts{justify-content:center;gap:10px}
+.optbtn{flex:1 1 150px;text-align:center;padding:11px 16px}
+/* A stacked list of answers runs DOWN the page, so flex-basis there is the
+   button's HEIGHT - 150px of it, which is what turned four answers into four
+   tall empty boxes with small print marooned inside them. */
+.opts.col{flex-direction:column;align-items:stretch}
+.opts.col .optbtn{flex:0 0 auto;width:100%;padding:15px 18px;text-align:start;
+  font-size:1.3rem;line-height:1.45}
+[dir="ltr"] .optbtn{direction:ltr;font-family:var(--f-en)}
+[dir="ltr"] .opts.col .optbtn{font-size:1.1rem}
+
+/* ---------- bigger print throughout: this is read by seven-year-olds ---------- */
+html{font-size:17px}
+.q{font-size:1.18rem;font-weight:600;color:var(--ink);margin-bottom:14px;line-height:1.5}
+[dir="rtl"] .q{font-family:var(--f-heb);font-size:1.3rem}
+.note{font-size:.95rem;line-height:1.7}
+.pmeta{font-size:.9rem}
+.chiplab{font-size:.9rem}
+.help,.help.en{font-size:1.02rem}
+.help.yi{font-size:1.15rem}
+.lhbox{font-size:1.2rem}
+.lhbox.en{font-size:1.04rem}
+.gtile .gs,.door .ds{font-size:.92rem}
+.tab{font-size:.94rem}
+.pbtn{font-size:1rem}
+.hbarlab,.hstat{font-size:.86rem}
+.itemchip,.ichip{font-size:1.05rem}
+
+/* ---------- the section band ---------- */
+.sband{display:flex;align-items:center;gap:13px;border-radius:20px;padding:14px 18px;
+  margin-top:14px;color:#fff;box-shadow:0 8px 24px #5B3DF524}
+/* the bright bands carry dark text - white on a kid-bright gold or lime is
+   unreadable, and dulling the colour to fit white defeats the point */
+.sband.ink{color:#152033}
+.sband.ink .sbi{background:rgba(255,255,255,.42);border-color:rgba(255,255,255,.6)}
+.sbi{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.26)}
+.sbi svg{width:22px;height:22px}
+.sbt{min-width:0}
+.sbh{font-family:var(--f-disp);font-size:1.5rem;line-height:1.25}
+[dir="ltr"] .sbh{font-family:var(--f-en);font-weight:800;font-size:1.3rem}
+.sbs{font-size:.88rem;opacity:.93;margin-top:1px}
+/* The "why this tab exists" paragraph is read once and then sits in the way
+   for the rest of the year. It lives behind this button now - in the band for
+   a whole tab, or as a small round chip next to whatever it explains. */
+.sbq{margin-inline-start:auto;flex:none;width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);cursor:pointer;
+  background:rgba(255,255,255,.2);color:#fff;padding:0;transition:background .15s}
+.sband.ink .sbq{background:rgba(255,255,255,.42);border-color:rgba(255,255,255,.6);color:#152033}
+.sbq svg{width:19px;height:19px;fill:currentColor}
+.sbq:hover{background:rgba(255,255,255,.34)}
+.sbq.on{background:#fff;color:var(--accent);border-color:#fff}
+.sband.ink .sbq.on{background:#152033;color:#fff;border-color:#152033}
+.whyq{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  cursor:pointer;padding:0;vertical-align:middle;flex:none}
+.whyq svg{width:16px;height:16px;fill:currentColor}
+.whyq:hover{border-color:var(--accent);color:var(--accent)}
+.whyq.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.whyrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.whyp{margin-top:9px;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:11px 14px;color:var(--muted);
+  font-size:.88rem;line-height:1.62}
+
+/* ---------- a dropdown instead of a long row of chips ---------- */
+.droprow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.drop{flex:1 1 190px;border:2px solid var(--line);border-radius:14px;background:var(--panel);
+  box-shadow:var(--shadow)}
+.drop>summary{list-style:none;cursor:pointer;padding:11px 15px;display:flex;align-items:center;
+  gap:8px;border-radius:12px;font-weight:700}
+.drop>summary::-webkit-details-marker{display:none}
+.drop>summary::after{content:"";margin-inline-start:auto;width:9px;height:9px;flex:none;
+  border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);
+  transform:rotate(45deg) translateY(-3px);transition:transform .18s ease}
+.drop[open]>summary::after{transform:rotate(-135deg) translateY(2px)}
+.drop .dlab{font-family:var(--f-heb);font-size:1.05rem;color:var(--ink)}
+[dir="ltr"] .drop .dlab{font-family:var(--f-en);font-size:.98rem}
+.drop .dval{font-size:.86rem;font-weight:700;color:var(--accent);
+  background:var(--accent-soft);border-radius:999px;padding:2px 10px}
+.dbody{display:flex;flex-wrap:wrap;gap:7px;padding:4px 13px 13px}
+
+
+/* ---------- the prizes: a look that opens at a number of points ----------
+   Only the paper, the panels, the ink and the one accent move. The four
+   letter-role colours - שורש green, שימוש orange, אית"ן gold, צוגעלייגט
+   violet - never change in any of them: a boy learns to read by those
+   colours, and a prize must not teach him a different code. */
+:root[data-skin="vald"]{
+  --paper:#EAF4EE; --panel:#FFFFFF; --panel2:#F2F9F5;
+  --ink:#10251B; --muted:#4D6B5B; --line:#D2E7DB;
+  --accent:#0E7A52; --accent-soft:#0E7A521C; --accent-deep:#0A5A3B;
+  --accent-glow:#0E7A523D; --dot:#0E7A520F;
+  --hero1:#0A6B48; --hero2:#118A5E; --hero3:#2FA06A;
+  --shadow:0 2px 0 #D2E7DB, 0 6px 18px #0E7A5214;
+  --shadow-lift:0 4px 0 #D2E7DB, 0 14px 30px #0E7A5224}
+:root[data-skin="yam"]{
+  --paper:#E8F1FB; --panel:#FFFFFF; --panel2:#F1F7FD;
+  --ink:#0E1F36; --muted:#4A6382; --line:#CFE0F2;
+  --accent:#1162B8; --accent-soft:#1162B81C; --accent-deep:#0B4687;
+  --accent-glow:#1162B83D; --dot:#1162B80F;
+  --hero1:#0B4687; --hero2:#1162B8; --hero3:#2E8BD6;
+  --shadow:0 2px 0 #CFE0F2, 0 6px 18px #1162B814;
+  --shadow-lift:0 4px 0 #CFE0F2, 0 14px 30px #1162B824}
+:root[data-skin="midbar"]{
+  --paper:#F7F0E2; --panel:#FFFDF8; --panel2:#FBF5EA;
+  --ink:#2B2113; --muted:#726145; --line:#E8DAC0;
+  --accent:#9A6413; --accent-soft:#9A64131C; --accent-deep:#74490B;
+  --accent-glow:#9A64133D; --dot:#9A64130F;
+  --hero1:#7A4C09; --hero2:#9A6413; --hero3:#C08A2A;
+  --shadow:0 2px 0 #E8DAC0, 0 6px 18px #9A641314;
+  --shadow-lift:0 4px 0 #E8DAC0, 0 14px 30px #9A641324}
+:root[data-skin="shkie"]{
+  --paper:#FBEDEC; --panel:#FFFFFF; --panel2:#FDF4F3;
+  --ink:#2E1519; --muted:#7A5257; --line:#F2D6D3;
+  --accent:#C03A4E; --accent-soft:#C03A4E1C; --accent-deep:#93253A;
+  --accent-glow:#C03A4E3D; --dot:#C03A4E0F;
+  --hero1:#9B2740; --hero2:#C03A4E; --hero3:#E0674F;
+  --shadow:0 2px 0 #F2D6D3, 0 6px 18px #C03A4E14;
+  --shadow-lift:0 4px 0 #F2D6D3, 0 14px 30px #C03A4E24}
+:root[data-skin="nacht"]{
+  --paper:#0E1222; --panel:#19203A; --panel2:#212949;
+  --ink:#EAEFFF; --muted:#9BA6CC; --line:#30395E;
+  --accent:#7AA2FF; --accent-soft:#7AA2FF24; --accent-deep:#4C72CC;
+  --accent-glow:#7AA2FF3D; --dot:#7AA2FF14;
+  --hero1:#1B2446; --hero2:#2C3A6B; --hero3:#44548F;
+  --sefer:#171C2C; --sefer-edge:#333B55;
+  --shadow:0 2px 0 #10152A, 0 6px 18px #00000055;
+  --shadow-lift:0 4px 0 #10152A, 0 14px 30px #00000066}
+:root[data-skin="gold"]{
+  --paper:#FAF4E1; --panel:#FFFDF6; --panel2:#FBF6E8;
+  --ink:#2A2208; --muted:#71643B; --line:#EADFB8;
+  --accent:#9C7A08; --accent-soft:#9C7A081C; --accent-deep:#765C05;
+  --accent-glow:#9C7A083D; --dot:#9C7A080F;
+  --hero1:#6F5604; --hero2:#9C7A08; --hero3:#C3A233;
+  --shadow:0 2px 0 #EADFB8, 0 6px 18px #9C7A0814;
+  --shadow-lift:0 4px 0 #EADFB8, 0 14px 30px #9C7A0824}
+/* the prizes screen */
+.pzgrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+@media (min-width:620px){.pzgrid{grid-template-columns:1fr 1fr}}
+.pz{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:18px;
+  background:var(--panel);border:2px solid var(--line);box-shadow:var(--shadow)}
+.pz.on{border-color:var(--accent)}
+.pz.shut{opacity:.72}
+.pzsw{flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;
+  grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;overflow:hidden;
+  border:1px solid var(--line)}
+.pzsw i{display:block}
+.pzsw i:first-child{grid-column:1/3}
+.pznm{font-family:var(--f-heb);font-size:1.08rem;font-weight:700;line-height:1.3}
+[dir="ltr"] .pznm{font-family:var(--f-en);font-size:1rem}
+.pzsub{font-size:.78rem;color:var(--muted);margin-top:2px}
+.pzgo{margin-inline-start:auto;flex:0 0 auto}
+.pstrip{display:flex;align-items:center;gap:9px;padding:11px 15px;border-radius:18px;
+  background:var(--panel);border:2px solid var(--line);box-shadow:var(--shadow);
+  margin-top:10px;cursor:pointer;max-width:580px;margin-inline:auto}
+.pstrip .ml{font-family:var(--f-heb);font-size:.95rem;font-weight:700;color:var(--ink)}
+[dir="ltr"] .pstrip .ml{font-family:var(--f-en)}
+.pstrip .mn{font-size:.76rem;color:var(--muted)}
+.pstrip .mr{margin-inline-start:auto;display:flex;gap:6px}
+.pstrip .psw{width:22px;height:22px;border-radius:7px;border:1px solid var(--line)}
+
+
+/* ---------- the אוצר: twelve pieces, one at a time ---------- */
+.ozgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+@media (min-width:560px){.ozgrid{grid-template-columns:repeat(4,1fr)}}
+.oz{position:relative;border-radius:16px;border:2px solid var(--line);background:var(--panel);
+  padding:10px 6px 9px;text-align:center;box-shadow:var(--shadow)}
+.oz.got{border-color:var(--accent);background:var(--panel2)}
+.oz svg{width:74px;height:40px;display:block;margin:0 auto}
+.bcwrap{margin-top:10px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.bcwrap svg{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+.oz.shut svg{opacity:.18;filter:grayscale(1)}
+.ozn{font-family:var(--f-heb);font-size:.86rem;font-weight:700;margin-top:5px;line-height:1.25}
+[dir="ltr"] .ozn{font-family:var(--f-en);font-size:.78rem}
+.ozp{font-size:.7rem;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.oz.shut .ozn{color:var(--muted)}
+.ozcap{font-size:.76rem;color:var(--muted);margin-top:3px;line-height:1.35}
+/* the title a boy carries */
+.ttl{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent);font-family:var(--f-heb);
+  font-size:.92rem;font-weight:700;margin-top:6px}
+[dir="ltr"] .ttl{font-family:var(--f-en);font-size:.84rem}
+.ttl svg{width:14px;height:14px;fill:currentColor;flex:0 0 14px}
+.hero .ttl{background:#ffffff2e;color:#fff}
+.tlist{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.tl{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;
+  border:2px solid var(--line);background:var(--panel)}
+.tl.on{border-color:var(--accent);background:var(--panel2)}
+.tl.shut{opacity:.7}
+.tlnm{font-family:var(--f-heb);font-size:1.02rem;font-weight:700}
+[dir="ltr"] .tlnm{font-family:var(--f-en);font-size:.95rem}
+.tlp{margin-inline-start:auto;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pzh{font-family:var(--f-disp);font-size:1.12rem;margin-top:22px}
+[dir="ltr"] .pzh{font-family:var(--f-en);font-weight:800;font-size:1.02rem}
+
+/* ---------- קלעטער אַרויף ---------- */
+.clwrap{display:flex;gap:14px;align-items:stretch;margin-top:12px}
+.clcol{flex:0 0 108px;position:relative;border-radius:18px;padding:10px 0;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:2px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.clcol svg{width:100%;height:100%;display:block}
+.clbody{flex:1 1 auto;min-width:0}
+.clhit{animation:clshake .4s}
+@keyframes clshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}
+ 50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.cltop{font-family:var(--f-disp);font-size:1.3rem;text-align:center;color:var(--good);margin-top:8px}
+@media (max-width:430px){.clcol{flex:0 0 84px}}
+
+/* ---------- the root tree ---------- */
+.rtree{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  padding:14px 14px 12px;margin-top:14px;box-shadow:var(--shadow);text-align:center}
+.rtree svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+.rtcap{font-size:.92rem;color:var(--muted);margin-top:6px;line-height:1.6}
+
+/* ---------- a section that folds ---------- */
+.fold{margin-top:14px;border:2px solid var(--line);border-radius:20px;background:var(--panel);
+  box-shadow:var(--shadow);overflow:hidden}
+.fold>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"";margin-inline-start:auto;width:10px;height:10px;flex:none;
+  border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);
+  transform:rotate(45deg) translateY(-3px);transition:transform .18s ease}
+.fold[open]>summary::after{transform:rotate(-135deg) translateY(2px)}
+.fold>summary:hover{background:var(--panel2)}
+.foldt{font-family:var(--f-heb);font-size:1.2rem;font-weight:700}
+.fold .fi{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:none;
+  background:var(--fg,var(--accent));box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.fold .fi svg{width:21px;height:21px;fill:#fff;flex:none}
+/* the whole strip is washed in the section's colour, not just the tile:
+   nine white bars in a row read as a form to fill in, not as a boy's progress */
+.fold.banded{border-color:var(--fe);background:var(--fw)}
+.fold.banded>summary{background:var(--fw)}
+.fold.banded[open]>summary{border-bottom:1.5px solid var(--ft)}
+.fold.banded>summary .foldt{color:var(--fc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fold.banded>summary .foldt,
+  :root:not([data-theme="light"]) .fold.banded>summary .foldn{color:var(--fcd)}
+  :root:not([data-theme="light"]) .fold.banded>summary::after{border-color:var(--fcd)}}
+:root[data-theme="dark"] .fold.banded>summary .foldt,
+:root[data-theme="dark"] .fold.banded>summary .foldn{color:var(--fcd)}
+:root[data-theme="dark"] .fold.banded>summary::after{border-color:var(--fcd)}
+.fold.banded>summary .foldn{color:var(--fc);background:var(--panel)}
+.fold.banded>summary:hover{box-shadow:inset 0 0 0 999px rgba(0,0,0,.035)}
+.fold.banded>summary::after{border-color:var(--fc)}
+.fold.banded>.foldb{background:var(--panel);border-radius:0 0 18px 18px}
+/* ---- the mastery screen: folds as tiles ---- */
+.folds{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));
+  gap:12px;margin-top:14px}
+.folds>.fold:not([open]){display:flex;flex-direction:column}
+.folds>.fold:not([open])>summary{flex:1;align-content:space-between}
+.folds>.fold{margin-top:0}
+.folds>.fold[open]{grid-column:1/-1}
+/* The medals fold takes its own row, closed as well as open. Two reasons and
+   both are real. It is the collection, not one skill among several, and it
+   has the same shape as "what needs work" directly under it — a title, a bar
+   and a count. And as a tile it was always ORPHANED: the fold under it is
+   open, open folds span 1/-1, so the medals tile sat alone on row 1 with the
+   rest of the row empty. His finding, 2026-12-10: *"metals is like half a
+   thing, and the was darf nach arbet is a full thing."*
+   Measured before: a lone tile of 175px / 237px / 281px / 281px on its own
+   row at 390, 768, 1100 and 1400px — a hole at every width, not just his.
+   This is i10's shape in a grid i10 never reached. */
+.folds>.fold[data-k="badges"]{grid-column:1/-1}
+.folds>.fold[data-k="badges"]:not([open])>summary{display:flex;align-items:center;
+  gap:10px;padding:12px 16px}
+.folds>.fold[data-k="badges"]:not([open]) .fbar{flex:1 1 70px;margin-inline:6px;min-width:50px}
+.folds>.fold[data-k="badges"]:not([open]) .foldn{justify-self:auto}
+.folds>.fold[data-k="badges"]:not([open])>summary::after{margin-inline-start:auto}
+.folds>.fold>summary{display:grid;gap:9px 10px;padding:14px 15px;
+  grid-template-columns:auto 1fr auto;
+  grid-template-areas:"ic . ch" "ti ti ti" "ba ba nu"}
+.folds>.fold>summary::after{grid-area:ch;margin:0;align-self:center}
+.folds>.fold .fi{grid-area:ic}
+.folds>.fold .foldt{grid-area:ti;font-size:1.08rem;line-height:1.35}
+.folds>.fold .foldg{grid-area:ti}
+.folds>.fold .foldg .foldt{font-size:1.25rem}
+.folds>.fold.banded .foldg .gl{color:var(--fc);opacity:.78}
+.folds>.fold .fbar{grid-area:ba;margin:0;align-self:center;min-width:0}
+.folds>.fold .foldn{grid-area:nu;justify-self:end}
+.folds>.fold>.foldb{border-radius:0 0 18px 18px}
+/* opened, the tile is a full row again, so its head goes back to one line */
+.folds>.fold[open]>summary{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.folds>.fold[open] .fbar{flex:1 1 70px;margin-inline:6px;min-width:50px}
+.folds>.fold[open] .foldn{justify-self:auto}
+.folds>.fold[open]>summary::after{margin-inline-start:auto}
+@media (max-width:430px){.folds{grid-template-columns:1fr 1fr;gap:9px}
+  .folds>.fold>summary{padding:11px 12px;gap:7px}
+  .folds>.fold .foldt{font-size:.96rem}}
+.fold .fbar{display:none}
+.folds:not(.nobar)>.fold .fbar{display:block}
+/* ---- די זיבן בנינים: פּאָרן, צוויי אין אַ רייע ----
+   Seven boxes in an auto-fit grid left one orphan hanging in a row of its
+   own and a counter chip floating in dead space. Two to a row is not a
+   layout choice, it is the grammar: every row is one pair - he does it /
+   it is done to him - and התפעל, which has no partner, is a wide tile of
+   its own at the foot. */
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.bgrid>.fold{margin-top:0}
+.bgrid>.fold.solo,.bgrid>.fold[open]{grid-column:1/-1}
+.bgrid>.fold>summary{display:grid;align-items:center;gap:1px 12px;padding:13px 15px;
+  grid-template-columns:auto 1fr auto auto;
+  grid-template-areas:"ic ti nu ch" "ic gl gl ch"}
+.bgrid>.fold>summary::after{grid-area:ch;margin:0;align-self:center;margin-inline-start:4px}
+.bgrid>.fold .fi{grid-area:ic;align-self:center;width:38px;height:38px;border-radius:13px}
+.bgrid>.fold .fi svg{width:22px;height:22px}
+.bgrid>.fold .foldg{display:contents}
+.bgrid>.fold .foldg .foldt{grid-area:ti;font-size:1.32rem;line-height:1.3;align-self:end}
+.bgrid>.fold .foldg .gl{grid-area:gl;font-size:.85rem;line-height:1.4;align-self:start;
+  color:var(--fc);opacity:.82}
+.bgrid>.fold .foldn{grid-area:nu;justify-self:end;align-self:center}
+.bgrid>.fold .fbar{display:none}
+.bgrid>.fold>.foldb{border-radius:0 0 18px 18px}
+@media (max-width:430px){.bgrid{grid-template-columns:1fr;gap:9px}}
+/* A locked binyan is still on the board - a boy should see the road ahead.
+   Washing it in a faded version of its own colour turned five of seven tiles
+   to mud; it drops its colour entirely instead. Colour means "you can have
+   this one". */
+.bgrid>.fold.shut.banded{background:var(--panel2);border-color:var(--line);box-shadow:none}
+.bgrid>.fold.shut.banded>summary{background:transparent;cursor:not-allowed}
+.bgrid>.fold.shut.banded>summary::after{display:none}
+.bgrid>.fold.shut.banded .foldg .foldt{color:var(--muted)}
+.bgrid>.fold.shut.banded .foldg .gl{color:var(--muted);opacity:.85}
+.bgrid>.fold.shut .fi{background:var(--line);box-shadow:none}
+.bgrid>.fold.shut .fi svg{fill:var(--muted)}
+.bgrid>.fold .lvn{font-weight:800;letter-spacing:.01em}
+.pbtn.lk{opacity:.5;cursor:not-allowed}
+.pbtn.lk svg{width:13px;height:13px;margin-inline-start:5px;fill:currentColor;vertical-align:-2px}
+/* the colour is a system, so it says so once, above the grid */
+.blegend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;direction:rtl}
+.blg{display:inline-flex;align-items:center;gap:7px;font-size:.84rem;font-weight:700;
+  color:var(--muted);background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px}
+.blg i{width:12px;height:12px;border-radius:50%;background:var(--d);flex:none;
+  box-shadow:0 0 0 3px var(--dw)}
+.folds:not(.nobar)>.fold .fbar{flex:1 1 70px;min-width:50px;height:11px;border-radius:999px;
+  background:rgba(22,24,50,.10);overflow:hidden;margin-inline:6px}
+.fold .fbar>i{display:block;height:100%;border-radius:999px;
+  background:var(--fg,var(--accent));transition:width .45s ease}
+.fold .fbar.full>i{box-shadow:0 0 0 2px rgba(255,255,255,.4) inset}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fold .fbar{background:rgba(255,255,255,.14)}}
+:root[data-theme="dark"] .fold .fbar{background:rgba(255,255,255,.14)}
+@media (max-width:520px){.fold:not(.folds>.fold) .fbar{flex-basis:40px;min-width:34px;margin-inline:4px}}
+@media (max-width:430px){.fold .fi{width:30px;height:30px;border-radius:10px}
+  .fold .fi svg{width:19px;height:19px}}
+.foldg{min-width:0;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.foldg .gl{font-size:.88rem;font-weight:500;color:var(--muted);
+  font-family:var(--f-heb)}
+[dir="ltr"] .foldg .gl{font-family:var(--f-en)}
+[dir="ltr"] .foldt{font-family:var(--f-en);font-size:1.05rem;font-weight:700}
+.foldn{font-family:var(--f-en);font-size:.82rem;font-weight:800;color:var(--accent);
+  background:var(--accent-soft);border-radius:999px;padding:3px 11px;
+  font-variant-numeric:tabular-nums;direction:ltr}
+.foldb{padding:2px 16px 16px}
+.foldb>.card:first-child{margin-top:2px}
+
+/* taking a boy off the list */
+.delbtn,.renbtn{flex:none;width:36px;height:36px;border-radius:11px;border:2px solid var(--line);
+  background:var(--panel);color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0;
+  transition:color .14s ease,border-color .14s ease}
+.delbtn svg,.renbtn svg{width:17px;height:17px;fill:currentColor}
+.delbtn:hover{color:var(--bad);border-color:var(--bad)}
+.renbtn:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ---------- the finishing screen ---------- */
+.card.finish{text-align:center;padding:30px 20px 26px;display:flex;flex-direction:column;
+  align-items:center;gap:4px}
+.fring{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--medal-3) var(--pct,0%),var(--line) 0);margin-bottom:6px}
+.fdisc{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 34% 28%,#fff,var(--medal-3) 54%,var(--medal-drop));
+  color:var(--medal-ink);box-shadow:inset 0 1px 2px #ffffffb3,0 3px 10px var(--medal-glow)}
+.fdisc svg{width:46px;height:46px}
+.fh{font-family:var(--f-disp);font-size:1.75rem;line-height:1.3;margin-top:4px}
+[dir="ltr"] .fh{font-family:var(--f-en);font-weight:800;font-size:1.55rem}
+.fscore{font-family:var(--f-en);font-size:2.5rem;font-weight:800;color:var(--accent);
+  font-variant-numeric:tabular-nums;line-height:1.2;direction:ltr}
+.frow{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:8px}
+.fchip{background:var(--accent-soft);color:var(--accent);border-radius:999px;
+  padding:4px 13px;font-size:.88rem;font-weight:700}
+.fbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px;width:100%}
+.fbtns .btn{flex:1 1 150px;max-width:230px}
+/* the word being asked about should be the biggest thing on the screen */
+.bigword{font-size:clamp(2.7rem,13vw,4rem);margin:6px 0 20px}
+.tapword{font-size:clamp(2.5rem,12vw,3.8rem);margin:10px 0 20px}
+.bigq{font-size:clamp(2.6rem,13vw,3.9rem)}
+.lhbox,.help{border-radius:14px}
+.bigq{margin-block:6px 16px}
+
+/* the parsha and pasuk pickers scroll sideways instead of eating half the
+   screen in wrapped rows before the boy has seen a single word */
+.lvlmap.scrollrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;
+  -webkit-overflow-scrolling:touch;padding-bottom:4px;
+  scroll-snap-type:x proximity;mask-image:linear-gradient(to left,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
+.lvlmap.scrollrow>*{flex:none;scroll-snap-align:center}
+.lvlmap.scrollrow::-webkit-scrollbar{height:5px}
+.lvlmap.scrollrow::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+@media (max-width:719px){
+  .scopebar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .scopebar::-webkit-scrollbar{display:none}
+  .scopebar>*{flex:none}
+}
+
+/* on a phone the brand and the controls share one line and the tabs take their own,
+   instead of three stacked rows of chrome before the lesson even starts */
+@media (max-width:719px){
+  .ctrls{flex:1 1 auto;justify-content:flex-end}
+  .tabs{order:9;flex-basis:100%;margin-top:3px}
+}
+
+/* ---------- the medals, rebuilt 2026-12-10 ----------
+   A disc, an icon, the name, and a number. The number is the point: an
+   unearned medal that says 28/30 pulls, and one that says nothing does not.
+   An unearned medal is quiet and grey - the old wall was gold whether he had
+   anything or not, so it looked full on his first day and a real one did not
+   stand out from it. */
+.mfh{display:flex;align-items:baseline;gap:9px;margin:18px 0 8px}
+.mfh .mfn{font-family:var(--f-disp);font-size:1.02rem;color:var(--mf)}
+.mfh .mfc{margin-inline-start:auto;font-size:.78rem;font-weight:700;color:var(--muted);
+  direction:ltr;unicode-bidi:isolate}
+.mfh::after{content:"";flex:0 0 auto}
+.medw{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}
+.med{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:12px 8px 10px;text-align:center;position:relative}
+.med.on{border-color:var(--mf);box-shadow:0 2px 0 var(--line)}
+.mdc{width:var(--d,58px);height:var(--d,58px);border-radius:50%;margin:0 auto;position:relative;
+  display:grid;place-items:center;background:var(--panel2);border:2px solid var(--line);flex:none}
+.mdc.on{background:radial-gradient(circle at 36% 28%,var(--panel),var(--mfb) 62%,var(--mfb));
+  border:3px solid var(--mf);box-shadow:inset 0 1px 0 #ffffff80,0 3px 0 var(--mfd)}
+.mdc svg{width:calc(var(--d,58px)*.46);height:calc(var(--d,58px)*.46)}
+.mpip{position:absolute;bottom:-8px;inset-inline:0;display:flex;gap:3px;justify-content:center}
+.mpip i{width:7px;height:7px;border-radius:50%;background:var(--line);
+  box-shadow:0 0 0 2px var(--panel)}
+.mpip i.f{background:var(--mf)}
+.mnm{font-family:var(--f-heb);font-weight:700;font-size:.86rem;line-height:1.3;margin-top:11px}
+.med.on .mnm{color:var(--mf)}
+.msb{font-size:.67rem;color:var(--muted);margin-top:3px;line-height:1.35}
+.mbar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:7px}
+.mbar i{display:block;height:100%;border-radius:6px;background:var(--mf);opacity:.85}
+.mnum{font-size:.68rem;color:var(--muted);margin-top:4px;font-weight:700;
+  direction:ltr;unicode-bidi:isolate}
+.mnum.on{color:var(--mf)}
+[dir="ltr"] .mnm{font-family:var(--f-en)}
+/* the one he is closest to, at the top of the case */
+.mnext{display:flex;gap:13px;align-items:center;background:var(--panel);
+  border:2px solid var(--mf);border-radius:18px;padding:14px;margin-top:12px;
+  box-shadow:0 2px 0 var(--line),0 8px 20px #5B3DF514}
+.mnext .mct,.mcrow .mct{flex:1 1 auto;min-width:0;text-align:start}
+.mnl{font-size:.72rem;font-weight:700;color:var(--mf);text-transform:none;margin-bottom:2px}
+.mcn{font-family:var(--f-heb);font-weight:700;font-size:1.02rem;line-height:1.3}
+[dir="ltr"] .mcn{font-family:var(--f-en)}
+.mcd{font-size:.76rem;color:var(--muted);margin-top:5px}
+/* his record - the one number that can only go up */
+.mrec{display:flex;align-items:center;gap:9px;background:var(--accent-soft);
+  border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin-top:10px}
+.mrec .mrl{font-weight:700;font-size:.82rem}
+.mrec .mrv{font-weight:800;color:var(--accent);direction:ltr;unicode-bidi:isolate}
+.mrec .mrn{margin-inline-start:auto;font-size:.76rem;color:var(--muted);
+  direction:ltr;unicode-bidi:isolate}
+/* the medal card on the first screen: the three he is closest to */
+.mcase{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:13px 14px 8px;margin-top:12px;box-shadow:var(--shadow)}
+.mcaseh{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.mcaseh .ml{font-weight:700}
+.mcc{margin-inline-start:auto;font-size:.78rem;font-weight:800;color:var(--accent);
+  direction:ltr;unicode-bidi:isolate}
+.mcrow{display:flex;gap:11px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.mcrow:last-child{border-bottom:0}
+.mcrow .mcn{font-size:.94rem}
+.mcnum{font-weight:800;color:var(--mf);direction:ltr;unicode-bidi:isolate;font-size:.86rem;flex:none}
+/* the rail: the next medal of this part, sitting on top of the drill itself */
+.mrail{display:flex;align-items:center;gap:10px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;padding:8px 11px;margin-bottom:10px;
+  box-shadow:0 1px 0 var(--line)}
+.mrail .rt1{font-weight:700;font-size:.82rem;line-height:1.25}
+.mrail .rbw{flex:1 1 auto;min-width:0}
+/* the medal he is walking toward. A flat grey circle read as nothing at all,
+   so the empty disc wears its family's colour as an outline waiting to be
+   filled - plainly not won yet, plainly a medal. */
+.mrail .mdc:not(.on){border:2px dashed var(--mf);background:var(--panel2)}
+.mrail .mdc:not(.on) svg{fill:var(--mf);opacity:.55}
+.mrail .mdc:not(.on) .mpip i{box-shadow:0 0 0 2px var(--panel)}
+.mrail .rn{font-weight:800;color:var(--mf);direction:ltr;unicode-bidi:isolate;
+  font-size:.84rem;flex:none}
+/* the moment. It used to appear in a back room and a boy could win one
+   without ever knowing. */
+.mwscrim{position:fixed;inset:0;z-index:70;background:#1A1733BF;
+  display:flex;align-items:center;justify-content:center;padding:18px;
+  animation:mwin-in .2s ease}
+@keyframes mwin-in{from{opacity:0}to{opacity:1}}
+.mwin{width:100%;max-width:340px;border-radius:22px;padding:26px 20px;text-align:center;
+  color:#fff;position:relative;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%,#6A4FD8,#3B2A8C 62%,#2E2168);
+  box-shadow:0 20px 50px #2E216855}
+.mwin .burst{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(circle at 18% 22%,#FFD46959 0 7px,transparent 8px),
+  radial-gradient(circle at 82% 17%,#7CF5C459 0 6px,transparent 7px),
+  radial-gradient(circle at 70% 78%,#FF9A6359 0 8px,transparent 9px),
+  radial-gradient(circle at 26% 80%,#FFFFFF40 0 6px,transparent 7px)}
+.mwin .mwd{position:relative;margin:0 auto 14px;width:112px;
+  animation:mwin-pop .42s var(--pop)}
+@keyframes mwin-pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.mwin h3{font-family:var(--f-disp);font-size:1.38rem;margin:10px 0 2px;font-weight:400}
+.mwin .mwc{color:#DED7FF;font-size:.84rem}
+.mwin .mwp{display:inline-block;margin-top:12px;background:#FFFFFF24;border-radius:999px;
+  padding:6px 15px;font-weight:700;font-size:.88rem;direction:ltr;unicode-bidi:isolate}
+.mwin .mwn{margin-top:16px;background:#FFFFFF1F;border-radius:14px;padding:10px 12px;
+  text-align:start;display:flex;gap:10px;align-items:center}
+.mwin .mwn .t{flex:1;min-width:0}
+.mwin .mwn .t b{font-size:.82rem;font-family:var(--f-heb)}
+[dir="ltr"] .mwin .mwn .t b{font-family:var(--f-en)}
+.mwin .mwn .t div{color:#CFC7F5;font-size:.73rem;margin-top:2px}
+.mwin .mwgo{background:#fff;color:#3B2A8C;border:0;border-radius:13px;padding:11px 0;width:100%;
+  font-weight:800;font-size:1rem;margin-top:16px;font-family:var(--f-ui);cursor:pointer}
+.mwin .mwgo.ghost2{background:#FFFFFF1F;color:#fff;margin-top:8px;font-weight:700;font-size:.92rem}
+/* the sitting goal */
+.setrow.scol{padding-bottom:2px}
+.sheet .pzgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+/* the colour drop inside the settings sheet: full width, and its body holds a
+   grid rather than the row of chips a .dbody usually carries */
+.sheet .drop{flex:1 1 100%;margin:10px 0 2px}
+.sheet .drop .dbody{display:block;padding:2px 11px 12px}
+.sheet .drop .pzgrid{margin-top:0;margin-bottom:0}
+.sheet .drop .dval{display:inline-flex;align-items:center;gap:7px}
+.sheet .drop .dval .sw2{flex:none;width:34px;height:16px}
+.sheet .pz{display:flex;align-items:center;gap:8px;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:8px 9px;cursor:pointer;font-family:var(--f-ui)}
+.sheet .pz.on{border-color:var(--accent);background:var(--accent-soft)}
+.sheet .pznm{font-size:.82rem;font-weight:700;color:var(--ink)}
+.gring{width:44px;height:44px;position:relative;flex:none}
+.gring b{position:absolute;inset:0;display:grid;place-items:center;font-size:.7rem;
+  font-weight:800;color:var(--accent);direction:ltr;unicode-bidi:isolate}
+.gtask{display:flex;align-items:center;gap:9px;background:var(--eitan-bg);
+  border:1px solid var(--eitan);border-radius:13px;padding:8px 11px;margin-bottom:10px}
+.gtask svg{width:18px;height:18px;fill:var(--eitan);flex:none}
+.gtask .g1{font-weight:700;font-size:.8rem}
+.gtask .gn{margin-inline-start:auto;font-weight:800;color:var(--eitan);
+  direction:ltr;unicode-bidi:isolate;font-size:.84rem}
+button.gtask{width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;
+  -webkit-appearance:none;appearance:none}
+button.gtask:hover{background:var(--eitan-bg2,var(--eitan-bg));filter:brightness(.97)}
+button.gtask:active{transform:scale(.99)}
+button.gtask:focus-visible{outline:2px solid var(--eitan);outline-offset:2px}
+.gdone .lst{text-align:start;margin-top:14px;background:#FFFFFF1F;border-radius:13px;padding:9px 12px}
+.gdone .lst div{display:flex;gap:8px;font-size:.8rem;padding:4px 0;color:#E6E1FF}
+.gdone .lst div b{margin-inline-start:auto;color:#fff;direction:ltr;unicode-bidi:isolate}
+/* the medal strip on the first screen */
+.mstrip{display:flex;align-items:center;gap:9px;padding:11px 15px;border-radius:18px;
+  background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);
+  max-width:580px;margin:14px auto 0}
+@media (min-width:760px){.mstrip{max-width:none}}
+.mstrip .ml{font-family:var(--f-heb);font-size:.95rem;font-weight:700;color:var(--ink)}
+.mstrip .mn{font-size:.76rem;color:var(--muted)}
+.mstrip .mr{margin-inline-start:auto;display:flex;gap:7px}
+.mdisc{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:var(--medal-off-bg);border:2px dashed var(--medal-off-edge)}
+.mdisc svg{width:16px;height:16px;fill:var(--medal-off-icon)}
+.mdisc.got{border-style:solid;border-color:var(--medal-edge);
+  background:linear-gradient(145deg,var(--medal-1),var(--medal-3));
+  box-shadow:0 2px 0 var(--medal-drop)}
+.mdisc.got svg{fill:var(--medal-ink)}
+
+/* ---- settings: everything that does not belong on the screen all day ---- */
+.scrim{position:fixed;inset:0;background:rgba(12,14,30,.55);z-index:80;display:grid;
+  place-items:center;padding:16px;backdrop-filter:blur(2px);animation:fadein .16s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.sheet{background:var(--panel);border:2px solid var(--line);border-radius:24px;width:100%;
+  max-width:430px;max-height:86vh;overflow:auto;padding:16px 18px 18px;
+  box-shadow:0 20px 60px rgba(0,0,0,.34);animation:rise .2s}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 2px;font-family:var(--f-disp);font-size:1.3rem}
+.setrow{display:flex;gap:10px;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.setrow.last{border-bottom:0}
+.slab{font-weight:700;font-size:.98rem}
+.ssub{font-size:.8rem;color:var(--muted);flex:1 1 100%;margin-top:-4px;line-height:1.5}
+.sseg{display:inline-flex;gap:3px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:999px;padding:3px}
+.sseg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.9rem;
+  font-weight:700;padding:7px 15px;border-radius:999px;cursor:pointer}
+.sseg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.sacts{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.sacts .btn{padding:9px 14px;font-size:.92rem}
+.sdanger{background:var(--bad)!important;border-color:var(--bad)!important;box-shadow:0 4px 0 #A82259!important;color:#fff!important}
+.sname{font-family:var(--f-disp);font-size:1.08rem;color:var(--accent)}
+.sinp{flex:1 1 160px;font:inherit;padding:9px 11px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+
+/* ---------- figure out the posuk ----------
+   The posuk opens in plain grey and the boy earns the colour code letter by
+   letter. A letter only takes a colour once he has answered for it, so an
+   orange שימוש letter never sits there giving away the next question. */
+.fpsk{direction:rtl;text-align:right;font-family:var(--f-heb);
+  font-size:clamp(1.45rem,5.4vw,2.05rem);line-height:2.5;
+  background:var(--sefer);border:1px solid var(--sefer-edge);border-radius:var(--r);
+  padding:20px 16px 18px;margin-top:12px}
+.fpw{display:inline-block;margin:0 .22em;padding:1px 5px 2px;border-radius:9px;
+  cursor:pointer;color:var(--muted);border:2px solid transparent;
+  transition:background .16s ease,border-color .16s ease,color .25s ease}
+.fpw:hover{background:var(--panel2)}
+.fpw.on{border-color:var(--accent);background:var(--panel2)}
+.fpw.right{border-color:var(--root);background:var(--root-bg)}
+.fpw.wrong{border-color:var(--bad,#D4183D);background:var(--bad-bg,#FDECEF)}
+.fpw.done{color:var(--ink)}
+.fpw.right .core,.fpw.wrong .core,.fpw.done .core{color:var(--ink)}
+/* the body of a word he has worked out reads as settled even when the rest of
+   the word is still grey - otherwise a piece he earned shows nothing at all */
+.fpw .core{color:var(--ink)}
+.fpw.got{color:var(--ink);cursor:pointer}
+.fpw .s{color:var(--shimush)} .fpw .k{color:var(--extra)} .fpw .r{color:var(--root)}
+.fpw .x{color:var(--extra)} .fpw .a{color:var(--eitan)}
+.fpw.got .core{color:var(--ink)}
+.fpgap{display:inline-block;min-width:14px;text-align:center;color:var(--ink)}
+/* the work card */
+.fpbig{font-family:var(--f-heb);direction:rtl;text-align:center;
+  font-size:clamp(2.2rem,10vw,3.1rem);line-height:1.75;margin:4px 0 14px}
+/* separate tiles, so that tapping one letter is an obvious thing to do */
+.fpl{display:inline-block;margin:0 3px;padding:4px 9px 6px;border-radius:12px;cursor:pointer;
+  background:var(--panel2);border:2px solid var(--line);
+  transition:background .14s ease,border-color .14s ease}
+.fpl:hover{border-color:var(--accent)}
+.fpl.pick{background:var(--accent-soft);border-color:var(--accent)}
+.fphint{font-size:.8rem;color:var(--muted);text-align:center;margin:-6px 0 10px}
+.fpdone{font-weight:700;font-size:1.05rem;color:var(--root);text-align:center}
+.fpscore{text-align:center;margin:10px 0 4px}
+.fpbig2{font:700 2.6rem/1.1 var(--f-en);color:var(--root)}
+.fpnote2{font-size:.86rem;color:var(--muted);margin-top:4px}
+.fpteitch{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.fpteitch .lb2{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.fptrow{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;padding:3px 0}
+.fptrow .he{font-family:var(--f-heb);direction:rtl;font-size:1.05rem;white-space:nowrap}
+.fptrow .tr2{font-size:.95rem;color:var(--ink)}
+[dir="rtl"] .fptrow .tr2{font-family:var(--f-heb);direction:rtl;text-align:right}
+.fpl.s{color:var(--shimush)} .fpl.k{color:var(--extra)} .fpl.r{color:var(--root)}
+.fpl.x{color:var(--extra)} .fpl.a{color:var(--eitan)}
+.fptag.a{border-color:var(--eitan);color:var(--eitan)}
+.fprow2{display:flex;justify-content:center;margin-top:10px}
+.btn.small{font-size:.86rem;padding:6px 14px}
+.fpq{font-size:1.02rem;line-height:1.7;margin-bottom:10px;color:var(--ink)}
+.fpsay{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 2px}
+.fptag{font-family:var(--f-heb);font-size:.95rem;padding:4px 10px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel2);direction:rtl}
+.fptag.s{border-color:var(--shimush);color:var(--shimush)}
+.fptag.k{border-color:var(--extra);color:var(--extra)}
+.fptag.r{border-color:var(--root);color:var(--root)}
+.fpmsg{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:.97rem;line-height:1.6}
+.fpmsg.ok{background:var(--root-bg);color:var(--root)}
+.fpmsg.no{background:var(--panel2);color:var(--muted)}
+.fpmsg.bad{background:var(--bad-bg,#FDECEF);color:var(--bad,#D4183D)}
+[dir="ltr"] .fpin{font-family:var(--f-en);direction:ltr;text-align:left}
+.fpin{font:inherit;font-family:var(--f-heb);font-size:1.15rem;direction:rtl;text-align:right;
+  width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.fppair{margin-top:10px;display:grid;gap:7px}
+.fprow{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:baseline}
+.fprow .lb{font-size:.76rem;color:var(--muted);white-space:nowrap}
+[dir="ltr"] .fprow .lb{font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;font-family:var(--f-en)}
+.fprow .vl{font-family:var(--f-heb);direction:rtl;text-align:right;font-size:1.1rem;line-height:1.6}
+/* the alef-beis, so he can type Yiddish on a tablet with no keyboard */
+.fpkb{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:9px;direction:rtl;
+  max-width:520px;margin-left:auto;margin-right:auto}
+.fpkb.lat{direction:ltr;grid-template-columns:repeat(9,1fr)}
+.fpkb.lat button{font-family:var(--f-en);text-transform:lowercase}
+.fpkb button{font-family:var(--f-heb);font-size:1.1rem;padding:5px 0;border-radius:8px;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.fpkb button:hover{background:var(--panel2)}
+.fpkb button.wide{grid-column:span 3;font-size:.92rem;font-family:var(--f-heb)}
+@media(max-width:420px){.fpkb{grid-template-columns:repeat(7,1fr)}}
+
+/* ---------- i1 · every section reachable on a phone ----------
+   Nine sections, and on a phone only four of them could be reached. The strip
+   was told to take a row of its own (order:9;flex-basis:100%) but .ctrls was
+   flex-wrap:nowrap, so the row never existed - the strip stayed on the line
+   with the round buttons, shrank to 188px of the 366px it needs, and scrolled
+   the other five tiles off with no arrow, no fade and no scrollbar. A boy had
+   no way to know they were there. Measured before: 4 of 9 at 390px, 5 at
+   430px, 8 at 560px, with שורש - a core drill and a home-screen door - among
+   the hidden ones.
+   The row is real now. Below 460px the tiles tighten so all nine sit on it,
+   and if a phone is narrower still the strip wraps to a second row rather
+   than hiding anything.
+
+   AND THE SAME FAULT LIVED ABOVE 719px UNTIL 2026-12-14, because this fix was
+   written inside a max-width media query and the sentence that used to end
+   this comment - "Nothing is ever out of reach" - was only ever true of
+   phones. On a DESKTOP the strip stayed nowrap + overflow-x:auto, which is a
+   horizontal scroller with its scrollbar hidden two lines below. Measured at
+   seq 323, every tab opened in turn, both languages: כללים unreachable at
+   1280, 1440, 1600 AND 1868px; בנינים gone from 1440 down; גוף און זמן too at
+   1280. He found it by trying to click כללים on his own screen.
+   wrap and overflow-x:visible are the BASE now, not a phone exception. A strip
+   that must show nine tabs wraps whenever they do not fit, at any width -
+   which is shell rule 4, and this file is where that rule came from. */
+@media (max-width:719px){
+  .tabs{justify-content:center}
+}
+@media (max-width:459px){
+  .tabs{gap:1px;padding:2px;border-radius:20px}
+  .tab,.tab[aria-selected="true"]{padding:2px}
+}
+
+
+/* ---------- weight and spring ----------
+   From his own "דער גרויסער שפיל" (2026-12-10). Everything a boy taps there
+   sits on a hard offset shadow and physically presses down when he hits it;
+   options arrive with a scale-and-rotate overshoot rather than appearing.
+   This program had nine keyframes and NOT ONE hard offset shadow in real ink -
+   .optbtn carried 0 4px 0 var(--line), which is a hairline colour, so it read
+   as a faint edge rather than a key a boy pushes.
+   Only motion and depth are taken. The colour code is untouched: no hue here,
+   just a shared indigo-black at low alpha that works over the light panels. */
+.optbtn{box-shadow:0 5px 0 rgba(26,14,74,.17)!important;
+  transition:transform .1s var(--pop),box-shadow .1s ease,border-color .15s ease}
+.optbtn:active:not([disabled]){transform:translateY(5px);box-shadow:0 0 0 rgba(0,0,0,0)!important}
+.btn{box-shadow:0 5px 0 rgba(26,14,74,.17)}
+.btn:active:not([disabled]){transform:translateY(5px);box-shadow:none}
+.pbtn{box-shadow:0 3px 0 rgba(26,14,74,.15);transition:transform .1s var(--pop),box-shadow .1s ease}
+.pbtn:active{transform:translateY(3px);box-shadow:none}
+.bopt{box-shadow:0 5px 0 rgba(26,14,74,.17);transition:transform .1s var(--pop),box-shadow .1s ease}
+.bopt:active:not([disabled]){transform:translateY(5px);box-shadow:none}
+.bslot{box-shadow:0 3px 0 rgba(26,14,74,.15)}
+.gtile{box-shadow:0 5px 0 rgba(26,14,74,.17);transition:transform .14s var(--pop),box-shadow .14s ease}
+.gtile:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 10px 0 rgba(26,14,74,.15)}
+.gtile:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(26,14,74,.15)}
+.door{box-shadow:0 5px 0 rgba(26,14,74,.17);transition:transform .14s var(--pop),box-shadow .14s ease}
+.door:hover:not(.off){transform:translateY(-4px) rotate(-.4deg);box-shadow:0 10px 0 rgba(26,14,74,.15)}
+.door:active:not(.off){transform:translateY(3px);box-shadow:0 3px 0 rgba(26,14,74,.15)}
+/* answers arrive, they do not appear */
+@keyframes optin{from{transform:scale(.82) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
+.optbtn{animation:optin .3s var(--pop) both}
+.optbtn:nth-child(2){animation-delay:.04s}
+.optbtn:nth-child(3){animation-delay:.08s}
+.optbtn:nth-child(4){animation-delay:.12s}
+.optbtn:nth-child(5){animation-delay:.16s}
+.optbtn.still{animation:none!important}
+.qnot{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;font-weight:800;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){
+  .optbtn{animation:none!important}
+  .gtile:hover,.door:hover{transform:none}
+}
+
+/* ---------- וואו געהערט עס? ---------- */
+.sask{text-align:center;color:var(--muted);font-size:.95rem;margin-top:10px}
+.sword{font-family:var(--f-heb);font-size:clamp(1.9rem,8vw,2.9rem);font-weight:700;
+  text-align:center;color:var(--ink);margin:4px auto 12px;padding:10px 22px;border-radius:18px;
+  background:var(--panel);border:3px solid var(--accent);box-shadow:0 6px 0 rgba(26,14,74,.17);
+  display:inline-block;animation:swin .34s var(--pop) both}
+.sword.gone{animation:sgone .3s ease both}
+.sword.shake{animation:shk .36s}
+@keyframes swin{from{transform:translateY(-26px) scale(.7) rotate(-4deg);opacity:0}
+  to{transform:none;opacity:1}}
+@keyframes sgone{to{transform:scale(.4);opacity:0}}
+.sboard{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.srow{display:flex;align-items:stretch;gap:8px;direction:rtl}
+.stag{flex:0 0 76px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-heb);font-size:1.05rem;font-weight:700;color:var(--accent);
+  background:var(--accent-soft);border-radius:14px;padding:4px}
+.scells{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:rtl}
+.scells.one{grid-template-columns:1fr}
+.sgrid.bin{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;direction:rtl}
+@media(min-width:620px){.sgrid.bin{grid-template-columns:repeat(4,1fr)}}
+.shint{text-align:center;font-size:.78rem;color:var(--muted);margin:-2px 0 10px}
+.sword{touch-action:none;cursor:grab}
+/* .sword carries animation:swin ... both, and an animation's held values beat a
+   plain declaration - so without animation:none these two rules did nothing at
+   all. The classes were on the elements and the styling was being thrown away. */
+.sword.dragging{opacity:.22;animation:none}
+.sword.sghost{position:fixed;z-index:70;margin:0;pointer-events:none;cursor:grabbing;
+  animation:none;
+  box-shadow:0 12px 28px rgba(26,14,74,.30);transform:rotate(-2deg) scale(1.04)}
+.scell.over{border-style:solid;border-color:var(--accent);background:var(--accent-soft);
+  transform:translateY(-3px)}
+.scell{min-height:72px;border-radius:16px;border:3px dashed var(--line);background:var(--panel2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:6px 4px;cursor:pointer;color:var(--ink);
+  box-shadow:0 4px 0 rgba(26,14,74,.13);
+  transition:transform .12s var(--pop),box-shadow .12s ease,background .2s ease,border-color .2s ease}
+.scell:active:not(.lit){transform:translateY(4px);box-shadow:none}
+.scl{font-family:var(--f-heb);font-size:.92rem;font-weight:700;color:var(--muted);line-height:1.2}
+.scw{font-family:var(--f-heb);font-size:1.25rem;font-weight:700;color:#fff}
+.scell.lit{border-style:solid;border-color:var(--good);background:var(--good);
+  box-shadow:0 4px 0 rgba(10,90,60,.3);cursor:default}
+.scell.lit .scl{color:rgba(255,255,255,.85)}
+.scell.justlit{animation:sfill .44s var(--pop) both}
+@keyframes sfill{0%{transform:scale(.86)}58%{transform:scale(1.09)}100%{transform:scale(1)}}
+.scell.wrong{border-color:var(--bad);background:var(--bad-bg);animation:shk .36s}
+@media (prefers-reduced-motion:reduce){
+  .sword,.scell.justlit{animation:none!important}
+}
+/* ---------- the kloolim are read, not skimmed ----------
+   The rule above says exactly that - "one sentence a paragraph, and big
+   enough for a boy in grade two" - and it was written as `.rule .body`, which
+   only ever matched the סמיכות card. The ten actual rule folds sit inside
+   .foldb, not .rule, so the kloolim themselves never got it: measured at
+   14px, line-height normal, 0px between paragraphs. The treatment belongs to
+   the paragraph class, not to one ancestor, so it goes on .rulep itself and
+   now reaches both. His אֶת klal is the longest of the eleven and is the one
+   that made it obvious. */
+.body.rulep{font-size:1.02rem;line-height:1.75}
+.body.rulep+.body.rulep{margin-top:9px}
+[dir="ltr"] .body.rulep{font-size:1rem}
+
+/* ---------- i10 · no card left alone with a hole beside it ----------
+   Two grids were leaving their last card stranded. .doors holds five doors in
+   two columns from 760px up, so the fifth sat alone; it spans the pair now,
+   and the rule only fires on an odd count, so adding or removing a door keeps
+   it right. The báricht's five stat boxes were auto-fit, which paired four and
+   left בעסטע נאכאנאנד alone with an empty cell beside it at 390px and a sixth
+   empty column at 1100px. Five is a fixed count, so it is laid out as five.
+   The span trick is only correct in a two-column grid, so rep5 turns it off
+   again above 760px where the grid is five wide. And the medal strip was
+   widened at 760px while the prize strip under it was not, so one ran the
+   full column and the other sat narrow and centred beneath it. */
+@media (min-width:760px){
+  .doors>:last-child:nth-child(odd){grid-column:1/-1}
+  .pstrip{max-width:none}
+}
+.facts.rep5{grid-template-columns:1fr 1fr}
+.facts.rep5>:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:760px){
+  .facts.rep5{grid-template-columns:repeat(5,1fr)}
+  .facts.rep5>:last-child:nth-child(odd){grid-column:auto}
+}
+
+
+/* WEBSITE: Moses wants a word under every icon, always. Tabs stack icon over
+   name; the strip scrolls sideways on a narrow screen instead of hiding names. */
+.tabs{flex-wrap:nowrap!important;overflow-x:auto!important;border-radius:18px!important;justify-content:flex-start}
+.tabs::-webkit-scrollbar{display:none}
+.tab,.tab[aria-selected="true"]{flex-direction:column!important;align-items:center;justify-content:flex-start;gap:3px;padding:5px 6px!important;border-radius:14px!important;min-width:64px;flex:1 0 auto}
+.tab .tl,.tab[aria-selected="true"] .tl{display:block!important;font-size:.72rem;line-height:1.15;text-align:center;white-space:normal;max-width:92px;border:0!important;background:none!important;padding:0 2px!important;box-shadow:none!important}
+@media (max-width:430px){.tab,.tab[aria-selected="true"]{min-width:58px}.tab .tl{font-size:.66rem}}
+
+/* WEBSITE: medal pictures */
+.mdc.hasimg{background:none!important;border:0!important;box-shadow:none!important;overflow:visible}
+.mdc.hasimg::before,.mdc.hasimg::after{display:none!important}
+.mdc.hasimg>svg,.mdc.hasimg>.mi{display:none!important}
+.mdc .mdimg{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;filter:drop-shadow(0 3px 4px #0003)}
+.mdc:not(.on) .mdimg{filter:grayscale(1) opacity(.38)}
+.mdc.hasimg .mpip{z-index:2}
+
+/* WEBSITE: the real hourglass */
+.glass.hgreal{position:relative;width:clamp(130px,34vw,180px);aspect-ratio:2/3;height:auto}
+.glass.hgreal canvas,.glass.hgreal img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glass.hgreal img{filter:drop-shadow(0 8px 10px rgba(60,30,10,.28))}
+
+/* WEBSITE: one fixed header. The bar follows the language - English reads
+   left to right, Yiddish right to left - and the home / help / settings
+   buttons always sit at the far end of it: right in English, left in Yiddish,
+   on every screen. The tabs never push them onto another row; the strip
+   scrolls sideways instead. Moses, 2026-12-16: "they keep on switching sides". */
+.topin{flex-wrap:nowrap!important;justify-content:flex-start!important;max-width:1200px}
+.topin .brand{flex:none}
+.topin .ctrls{flex:1 1 auto!important;flex-wrap:nowrap!important;justify-content:flex-start!important;min-width:0}
+.topin .ctrls .tabs{flex:1 1 auto!important;min-width:0;order:0!important;flex-basis:auto!important;margin-top:0!important}
+.topin .ctrls>.lang,.topin .ctrls>.sndbtn{flex:none}
+.topin .ctrls>.lang:not([hidden]),.topin .ctrls>#homebtn{margin-inline-start:auto}
+.topin .ctrls>.lang:not([hidden])~#homebtn{margin-inline-start:0}
+body.welcoming .topin .ctrls>#homebtn{margin-inline-start:auto}
+@media (max-width:719px){
+  .topin{flex-wrap:wrap!important;row-gap:6px}
+  .topin .ctrls{display:contents!important}
+  .topin .ctrls .tabs{order:9!important;flex-basis:100%!important;width:100%;margin-top:0!important}
+  .topin>.brand{order:0;flex:0 1 auto!important;min-width:0}
+  .topin>.ctrls>.lang,.topin>.ctrls>.sndbtn{order:1!important}
+  .topin>.ctrls>.lang:not([hidden]),.topin>.ctrls>#homebtn{margin-inline-start:auto}
+}
