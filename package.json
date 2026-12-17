@@ -1,0 +1,11 @@
+{
+  "name": "shoresh-uvinyan",
+  "private": true,
+  "description": "Shoresh u'Binyan website. No build step: the site is the files as they are. This file is only for the automatic tests.",
+  "scripts": {
+    "test": "node --test tests/app.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

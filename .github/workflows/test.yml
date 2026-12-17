@@ -1,0 +1,22 @@
+# The automatic checker: after every push, open the app in a browser and
+# check every tab, every game, saving, and two-computer saving.
+# Free for a public repository. You'll get an email from GitHub if it fails.
+name: Check the app
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test

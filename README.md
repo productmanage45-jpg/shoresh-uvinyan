@@ -15,8 +15,12 @@ Originally built as a Claude artifact; this is the website version, with:
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The whole app |
-| `chumash.json`, `teitch.json`, `teitch_en.json` | Data the app loads |
+| `index.html` | The page: its layout, and the list of files below in the order they load |
+| `css/app.css` | How everything looks |
+| `js/data/` | The word lists, shoroshim, binyanim, prefixes/endings, and the screen text in Yiddish and English |
+| `js/app/` | The app, one file per part: `core.js` (saving, scoring), one file per tab, `rewards.js` (medals, sounds), `settings.js`, `guide.js`, `placement.js`, `report.js`, `render.js` (draws the screen; starts the app), and `keys.js` (the space bar presses Check / Next) |
+| `js/games/` | One file per game |
+| `chumash.json`, `teitch.json`, `teitch_en.json`, `wordkey.json` | Data the app loads |
 | `shim.js` | Connects the app to Supabase (stands in for the Claude artifact runtime) |
 | `config.js` | Your Supabase project address and public key |
 | `supabase-schema.sql` | The database tables and security rules |
@@ -41,3 +45,28 @@ in that browser only.
 
 The AI-written parts of the Claude artifact (Claude-generated hints) and dictation need the
 Claude runtime and are switched off here; the rest of the app works the same.
+
+## The files load in order
+
+There is no build step: the site is the files exactly as they are. The `js` files are
+plain scripts that share one set of names, loaded in the order `index.html` lists them.
+A file may use anything from any file, but code that runs **the moment a file loads**
+(not inside a function) may only use things from that file or earlier ones.
+
+## Saving
+
+Each save reads the stored record first and combines it with this computer's copy, so
+a boy open on two computers (or in an old tab) never loses work from either. Answer
+counts from both sides add up, high marks keep the higher value, and for anything else
+a change made on only one side stands. See `mergeSaved` in `js/app/core.js`.
+
+Every field of a learner that should be saved must be listed in `SAVE_KEYS` in the same
+file. A field that isn't listed shows a warning in the browser console, and the tests fail.
+
+## Automatic checks
+
+After every push, GitHub opens the app in a browser and checks every tab and game,
+saving, and saving from two computers (`tests/app.test.js`). It is free for a public
+repository. Results are on the repository's **Actions** tab, and GitHub emails you if
+a check fails. To run the checks on your own computer: `npm install`, then
+`npx playwright install chromium`, then `npm test`.
