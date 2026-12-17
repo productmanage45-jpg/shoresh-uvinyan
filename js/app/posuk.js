@@ -299,7 +299,15 @@ function fpVerbish(p,w,letter,s){
     const tok=(CH[p.pi].v[p.vi][1]||[])[w]||[""];
     const bw=fpBare(String(tok[0]));
     if(/^[וש]?(אני|אנכי|אנחנו|נחנו|אנו|אתם|אתן|אתה)$/.test(bw))return false;
-    if(/(תי|תם|תן)$/.test(bw))return false;
+    /* a PAST ending - תִּי, תֶּם, תֶּן - sits right after a root letter
+       with a sheva (אָמַרְתִּי, וּתְקַעְתֶּם) or after a vowel-yud
+       (עֲשִׂיתֶם). יִתֵּן and יִנָּתֶן end the same way on paper, but there the
+       ת is the shoresh's own and the letter before it carries a full vowel
+       (Major Arnold Green, 2026-12-17). */
+    if(/(תי|תם|תן)$/.test(bw)){
+      const LL=splitLetters(String(tok[0])), pv=LL[LL.length-3]||"";
+      if(pv.indexOf("\u05B0")>=0||pv==="י")return false;   /* a bare yud, no vowel of its own */
+    }
     if(typeof s==="number"&&s>0){
       const L=splitLetters(String(tok[0]));
       for(let i=0;i<s;i++){ if(!/^[וש]$/.test(fpBare(L[i]||"").charAt(0)))return false; }
@@ -382,10 +390,19 @@ function fpWKWhole(p,typed){
   let need=0,have=0;
   for(let q=0;q<toks.length;q++){
     if(fpIsJoinEs(toks[q]))continue;
-    const alts=fpAltList(fpWKAt(p,q)).filter(a=>fpContent(a).length);
-    if(!alts.length)continue;
+    /* A word whose key is all helper words ("unto", "with that") used to be
+       dropped from the count, so a boy who wrote it got no credit for it
+       while every other word still had to carry 85% - a right word-for-word
+       posuk was refused (Major Arnold Green, 2026-12-17). Such a word now
+       counts, and its helper words must all be there. */
+    const all=fpAltList(fpWKAt(p,q));
+    if(!all.length)continue;
+    const hw=fpBare(typed).split(" ").filter(Boolean).map(fpSkel);
     need++;
-    if(alts.some(a=>fpContent(a).map(fpSkel).every(t=>mine.some(m=>fpNearW(m,t)))))have++;
+    if(all.some(a=>{const c=fpContent(a);
+      if(c.length)return c.map(fpSkel).every(t=>mine.some(m=>fpNearW(m,t)));
+      const ws=fpBare(a).split(" ").filter(Boolean).map(fpSkel);
+      return ws.length&&ws.every(t=>hw.some(m=>fpNearW(m,t)));}))have++;
   }
   return need>0&&have>=Math.ceil(need*0.85);
 }
@@ -1661,6 +1678,27 @@ function fpSubmit(p,key,gs,run,saveAt){
          "them", so "זיי מאכן קלאגן" would vouch for the plural ם of מַלִּינִים */
       const enA=String(am.a.en||"").split(/[\/,;]/).map(x=>x.replace(/\(.*?\)/g,"").trim()).filter(Boolean);
       if(fpKeyHasEn(p,w,enA)){realPiece=true;if(fpHitAny(typed,sa)||fpMatchAffix(typed,theirs)==="exact"){ok=true;nearOnly=false;}}
+      /* נוּ on a verb is "we" (זָכַרְנוּ, רָאִינוּ, וְיָרַשְׁנוּ), which the
+         chart's "us / our" does not say: the word's own key decides */
+      if(!ok&&am.a.k==="sr_nun"&&e===info.L.length-1&&fpKeyHasEn(p,w,["we"])){
+        realPiece=true;
+        if(fpHitAny(typed,lang==="yi"?["מיר"]:["we"])||fpMatchAffix(typed,theirs)==="exact"){ok=true;nearOnly=false;}
+      }
+      /* THE PLURAL וּ OF A FUTURE VERB. תְעוֹנֵנוּ ("be fortune tellers") was
+         refused: its key names no "you", and the posuk's markings leave the
+         וּ unmarked, while תֹאכְלוּ two words before it was accepted. A word
+         whose front letter is a real future letter (checked the same way the
+         א-י-ת-נ letter itself is) and which ends in a shuruk is the plural:
+         ת...וּ is "you" (איר), י...וּ is "they" (זיי). Moses, 2026-12-17. */
+      if(!ok&&am.a.k==="sr_vav"&&e===info.L.length-1){
+        let s0=0;const cc=fpCleanCut(info);while(s0<info.L.length&&cc[s0]==="s")s0++;
+        const f0=fpBare(info.L[s0]||"").charAt(0);
+        if((f0==="ת"||f0==="י")&&s0<e-1&&((info.eit&&info.eit[s0])||fpVerbish(p,w,info.L[s0],s0))){
+          realPiece=true;
+          const who=f0==="ת"?(lang==="yi"?["איר"]:["you","you plural","ye"]):(lang==="yi"?["זיי"]:["they"]);
+          if(fpHitAny(typed,who)||fpMatchAffix(typed,theirs)==="exact"){ok=true;nearOnly=false;}
+        }
+      }
     }
     if(!ok&&am&&askOnly){
       /* the chart says this could be a prefix or an ending. The posuk's own
@@ -1692,6 +1730,19 @@ function fpSubmit(p,key,gs,run,saveAt){
         near:!good&&nearOnly,rootLetter:!good&&rootLetter,partCore:!good&&partCore};
       fpTyped="";fpSel={};render();
     };
+    /* the plural וּ answers to WHO the future letter in front says it is:
+       ת...וּ is "you", never "they"; י...וּ is "they", never "you" - the
+       chart's own line names both, so it cannot settle this on its own */
+    if(ok&&am&&am.a&&am.a.k==="sr_vav"&&e===info.L.length-1){
+      let s0=0;const cc=fpCleanCut(info);while(s0<info.L.length&&cc[s0]==="s")s0++;
+      const f0=fpBare(info.L[s0]||"").charAt(0);
+      if((f0==="ת"||f0==="י")&&s0<e-1&&((info.eit&&info.eit[s0])||fpVerbish(p,w,info.L[s0],s0))){
+        const you=["you","you plural","ye","איר"],they=["they","זיי"];
+        if(f0==="ת"&&fpHitAny(typed,they)&&!fpHitAny(typed,you))ok=false;
+        if(f0==="י"&&fpHitAny(typed,you)&&!fpHitAny(typed,they))ok=false;
+        if(!ok){nearOnly=false;rootLetter=false;}
+      }
+    }
     if(ok){awardPart(true,false,false);return;}
     if(!theirs||rootLetter||nearOnly||partCore||FPSAMPLE_OFF||!(FPSAMPLE||(!FPSAMPLE_SET&&FPSAMPLE_P))){awardPart(false,false,true);return;}
     const piece=info.L.slice(s,e+1).join("");
