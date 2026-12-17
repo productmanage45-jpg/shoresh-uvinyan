@@ -49,8 +49,6 @@ create table if not exists public.shoresh_students (
   class_id uuid references public.shoresh_classes(id) on delete set null,
   pin_hash text,
   has_pin boolean generated always as (pin_hash is not null) stored,
-  pin_fails int not null default 0,
-  pin_locked_until timestamptz,
   created_at timestamptz not null default now()
 );
 create index if not exists shoresh_students_class_idx on public.shoresh_students (class_id);
@@ -210,8 +208,7 @@ begin
   end if;
   if pin is not null and pin !~ '^[0-9]{4}$' then raise exception 'A PIN is 4 digits.'; end if;
   update shoresh_students set
-    pin_hash = case when pin is null then null else extensions.crypt(pin, extensions.gen_salt('bf')) end,
-    pin_fails = 0, pin_locked_until = null
+    pin_hash = case when pin is null then null else extensions.crypt(pin, extensions.gen_salt('bf')) end
   where id = sid;
 end $$;
 
@@ -223,7 +220,7 @@ language sql stable security definer set search_path = public as $$
   where c.code = upper(trim(class_code)) order by s.name;
 $$;
 
--- a boy signs in on this device. Five wrong PINs lock him for five minutes.
+-- a boy signs in on this device. He may try as many times as he needs.
 create or replace function public.shoresh_student_login(class_code text, sid text, pin text) returns json
 language plpgsql security definer set search_path = public as $$
 declare s shoresh_students;
@@ -233,17 +230,9 @@ begin
     where st.id = sid and c.code = upper(trim(class_code));
   if not found then return json_build_object('ok', false, 'why', 'nostudent'); end if;
   if s.pin_hash is null then return json_build_object('ok', false, 'why', 'nopin'); end if;
-  if s.pin_locked_until is not null and s.pin_locked_until > now() then
-    return json_build_object('ok', false, 'why', 'locked');
-  end if;
   if s.pin_hash <> extensions.crypt(coalesce(pin, ''), s.pin_hash) then
-    update shoresh_students set
-      pin_locked_until = case when pin_fails + 1 >= 5 then now() + interval '5 minutes' else null end,
-      pin_fails = case when pin_fails + 1 >= 5 then 0 else pin_fails + 1 end
-      where id = sid;
     return json_build_object('ok', false, 'why', 'wrong');
   end if;
-  update shoresh_students set pin_fails = 0, pin_locked_until = null where id = sid;
   insert into shoresh_student_logins (uid, student_id) values (auth.uid(), sid)
     on conflict (uid) do update set student_id = excluded.student_id, created_at = now();
   return json_build_object('ok', true);

@@ -181,13 +181,13 @@ test('a boy signs in with his class code and PIN, and then sees only himself', {
   assert.deepEqual(await as(dev, ({ q }) => saved(q)), [], 'after signing out, nothing');
 });
 
-test('five wrong PINs lock him out for a while', { skip }, async () => {
+test('wrong PINs never lock him out', { skip }, async () => {
   const dev = '22222222-2222-2222-2222-222222222222';
   const login = pin => as(dev, async ({ q }) => (await q('select shoresh_student_login($1, $2, $3) r', [CODE2, 's3', pin]))[0].r, true);
-  for (let i = 0; i < 5; i++) assert.equal((await login('0000')).why, 'wrong');
-  assert.deepEqual(await login('1234'), { ok: false, why: 'locked' }, 'locked, even with the right PIN');
-  await as('t2@x', ({ q }) => q("select shoresh_set_pin('s3', '1234')"), true);
-  assert.deepEqual(await login('1234'), { ok: true }, 'his teacher resetting the PIN lets him in again');
+  for (let i = 0; i < 12; i++) assert.equal((await login('0000')).why, 'wrong');
+  assert.deepEqual(await login('1234'), { ok: true }, 'after any number of wrong tries, the right PIN works');
+  await as('t2@x', ({ q }) => q("select shoresh_set_pin('s3', '4321')"), true);
+  assert.deepEqual(await login('4321'), { ok: true }, 'and his teacher can change it');
 });
 
 test('renaming a boy keeps the list in step, and removing him removes his work', { skip }, async () => {
