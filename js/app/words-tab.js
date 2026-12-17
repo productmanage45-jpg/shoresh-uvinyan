@@ -266,7 +266,7 @@ function viewVocab(){
   /* the placement check is for a boy who has just been added - once he has
      answered anything at all it is clutter, and he can still reach it from
      the empty state on his very first visit */
-  if(rec&&!rec.guest&&!hasStarted()&&!rec.placed){
+  if(rec&&!rec.guest&&!hasStarted()&&!rec.placed&&!(FX.teacher&&!melamed)){
     const pl=el("div","chiprow");
     const plb=el("button","pbtn",tr().place);plb.type="button";
     plb.onclick=()=>{plQ=null;subView="place";render();};

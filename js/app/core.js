@@ -534,9 +534,33 @@ async function saveMCode(c){
 /* the חומש section is gone; "figure out the posuk" stands in its place
    and it is open to every boy. */
 function tabOpen(i){return true;}
+/* FX.tabs: Words, Shoresh, Prefixes, Person & Tense and Binyanim are one
+   "Learn" tab, with the five as a row of buttons inside it. The tab stands
+   for whichever of the five he was last in. */
+const LEARNV=[1,2,8,3,4];
+function learnLast(){const v=lsGet("lastlearn");return LEARNV.indexOf(v)>=0?v:1;}
+function tabList(){
+  let ord=TABORDER.filter(tabOpen);
+  if(FX.teacher&&!melamed)ord=ord.filter(i=>i!==6);
+  if(FX.tabs){
+    const cur=LEARNV.indexOf(view)>=0?view:learnLast();
+    ord=ord.filter(i=>LEARNV.indexOf(i)<0||i===1).map(i=>i===1?cur:i);
+  }
+  return ord.map(i=>[(FX.tabs&&LEARNV.indexOf(i)>=0)?(lang==="yi"?"לערנען":"Learn"):tr().tabs[i],i]);
+}
+function learnRow(){
+  if(LEARNV.indexOf(view)<0)return null;
+  lsSet("lastlearn",view);
+  const r=el("div","scopebar learnrow");
+  LEARNV.forEach(v=>{const b=el("button","pbtn",tr().tabs[v]);b.type="button";
+    b.setAttribute("aria-pressed",v===view?"true":"false");
+    b.onclick=()=>{if(v===view)return;subView=null;view=v;render();};
+    r.appendChild(b);});
+  return r;
+}
 function buildTabs(){
   tabsEl.innerHTML="";
-  TABORDER.filter(tabOpen).map(i=>[tr().tabs[i],i]).forEach(([t,i])=>{const b=el("button","tab");b.type="button";b.setAttribute("role","tab");
+  tabList().forEach(([t,i])=>{const b=el("button","tab");b.type="button";b.setAttribute("role","tab");
     /* each tab wears its own section's icon; on a phone the icons carry the
        strip on their own and only the open tab shows its name */
     const bd=BANDS[i];
@@ -548,7 +572,7 @@ function buildTabs(){
     }
     b.appendChild(el("span","tl",t));
     b.title=t;b.setAttribute("aria-label",t);
-    b.setAttribute("aria-selected",(!atHome&&i===view)?"true":"false");
+    b.setAttribute("aria-selected",(!atHome&&(i===view||(FX.tabs&&LEARNV.indexOf(i)>=0&&LEARNV.indexOf(view)>=0)))?"true":"false");
     /* A tab tap leaves whatever is running - INCLUDING a tap on the tab you
        are already on, which is how you leave a game that lives on that tab.
        The old test was `view!==i`, so tapping שפּילן while playing skipped

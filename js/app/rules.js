@@ -322,7 +322,7 @@ function viewTeacher(){
   w.appendChild(list);
   if(AUTH.configured){
     const tc=el("div","card welcard");
-    tc.appendChild(el("div","welh",yi?"לערער (Google חשבונות)":"Tutors (Google accounts)"));
+    tc.appendChild(el("div","welh",(FX.plain?(yi?"לערער":"Tutors"):(yi?"לערער (Google חשבונות)":"Tutors (Google accounts)"))));
     if(tutorList===null){tc.appendChild(el("div","note",tr().loading));loadTutors().then(render);}
     else{
       tutorList.forEach(t=>{
@@ -424,7 +424,9 @@ function viewHome(){
   if((renAsk||delAsk)&&rec&&!rec.guest)host.appendChild(learnerBar());
 
   const g=el("div","doors");
+  const acts={};
   const door=(cls,icon,col,t,sub,fn2,off,prog)=>{
+    acts[cls]={fn:fn2,t:t,pct:prog?prog.pct:0};
     const b=el("button","door "+cls);b.type="button";
     if(off){b.disabled=true;b.classList.add("off");}
     const ic=el("div","di");ic.style.background=col;ic.appendChild(svg(icon));
@@ -479,7 +481,7 @@ function viewHome(){
   /* "וואו האַלט ער?" was buried in the ווערטער tab, so a boy who had just been
      added never met it. It stands on the home screen until he has answered
      anything at all, and then it is gone. */
-  if(rec&&!rec.guest&&!hasStarted()&&!rec.placed)
+  if(rec&&!rec.guest&&!hasStarted()&&!rec.placed&&!(FX.teacher&&!melamed))
     door("dpl",P_STAR,"linear-gradient(140deg,#7C5CFF,#B14BE0)",tr().place,
       lang==="yi"?"אַ קורצע פּרובע — זי זאָגט בלויז וואו אָנצוהויבן"
                  :"A short check - it only says where to begin",
@@ -491,6 +493,22 @@ function viewHome(){
       /* MY COPY: Play opens the list of games - he picks */
       gSel=null;G=null;
       render();});
+  /* FX.go: one big button over the doors. It opens whichever of his three
+     lessons he is furthest behind in, so a boy who does not know where to
+     start does not have to choose. */
+  if(FX.go&&rec){
+    const pick=["d1","d4","d5"].filter(k=>acts[k])
+      .sort((a,b)=>acts[a].pct-acts[b].pct)[0];
+    if(pick){
+      const kg=el("button","btn keepgo");kg.type="button";
+      kg.style.cssText="display:block;width:100%;margin:16px 0 4px;padding:18px 16px;font-size:1.25rem;font-weight:800;border-radius:16px";
+      kg.appendChild(document.createTextNode((lang==="yi"?"גיי ווייטער ▸ ":"Keep going ▸ ")));
+      const sm=el("div",null,acts[pick].t);sm.style.cssText="font-size:.9rem;font-weight:500;opacity:.9;margin-top:4px";
+      kg.appendChild(sm);
+      kg.onclick=acts[pick].fn;
+      host.appendChild(kg);
+    }
+  }
   host.appendChild(g);
   if(rec){
     /* The medals used to be a label and a row of three little discs that said

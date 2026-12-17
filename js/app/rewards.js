@@ -1128,6 +1128,9 @@ function medRail(fams){
     rail.appendChild(w);
   }
   wrap.appendChild(rail);
+  /* FX.onebar: inside a section the medal bar is enough; the task bar stays
+     on the games shelf, where choosing what to do next is the point */
+  if(FX.onebar&&view!==V_GAMES)return wrap;
   /* the sitting ring and the task ride under it */
   const t=taskOf(ss),need=t.n,have=Math.min(ss.tn||0,need);
   /* the task is a door: press it and it opens the section it is asking for.

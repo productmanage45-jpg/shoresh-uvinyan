@@ -70,3 +70,13 @@ saving, and saving from two computers (`tests/app.test.js`). It is free for a pu
 repository. Results are on the repository's **Actions** tab, and GitHub emails you if
 a check fails. To run the checks on your own computer: `npm install`, then
 `npx playwright install chromium`, then `npm test`.
+
+## Proposed changes (switches)
+
+New ideas can go into the code switched off, so they can be tried before
+anyone sees them. `js/app/changes.js` lists each switch and what it does. A
+switch is turned on for everyone by naming it in `config.js`:
+
+    window.SHORESH_CONFIG = { ..., changes:["go","short"] }   // or "all"
+
+With nothing listed, the site behaves exactly as before.

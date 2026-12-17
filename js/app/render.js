@@ -216,6 +216,18 @@ function oops(where,e){
     const b=document.createElement("button");b.type="button";b.textContent="\u2715";
     b.onclick=()=>box.remove();
     box.innerHTML="";
+    if(FX.plain){
+      /* a boy cannot do anything with a stack trace. He gets one plain line
+         and a way on; the details stay behind a tap for whoever fixes it. */
+      const t=document.createElement("b");
+      t.textContent=lang==="yi"?"אופּס! עפּעס האָט נישט געאַרבעט.":"Oops! Something didn't work.";
+      box.appendChild(b);box.appendChild(t);
+      box.appendChild(document.createTextNode(lang==="yi"?" דריק אויף אַ טאַב און פּרוביר נאָכאַמאָל.":" Tap a tab and try again."));
+      const det=document.createElement("details");det.style.cssText="margin-top:6px;font-size:.8em;opacity:.8";
+      const su=document.createElement("summary");su.textContent=lang==="yi"?"פּרטים (פאַר דעם לערער)":"Details (for the teacher)";
+      det.appendChild(su);det.appendChild(document.createTextNode(where+": "+String((e&&e.message)||e)));
+      box.appendChild(det);return;
+    }
     const t=document.createElement("b");t.textContent="Something broke in "+where;
     box.appendChild(b);box.appendChild(t);
     box.appendChild(document.createTextNode(String((e&&e.message)||e)+
@@ -445,6 +457,7 @@ function render_(){
        bootflash.js stubs it to cost what it costs in the artifact.
        The kloolim are exempt: they need no record, which is why V_RULES is
        already carved out of the loading branch below. */
+    if(FX.tabs&&!(booting&&!rec)){const lr=learnRow();if(lr)host.appendChild(lr);}
     if(!(booting&&!rec&&view!==V_RULES))
       [viewLearn,viewVocab,viewShoresh,viewVerb,viewBinyan,viewGames,viewMastery,viewRules,viewAffix][view]();
   }

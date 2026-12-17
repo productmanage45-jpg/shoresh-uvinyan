@@ -30,7 +30,7 @@ function TOURSTEPS(){
    /* it used to name חומש even with the חומש tab switched off - the first
       thing he said about the guide was that it describes what is not there */
    b:(function(){
-     const nm=tr().tabs, ord=TABORDER.filter(v=>tabOpen(v)).map(v=>nm[v]);
+     const ord=tabList().map(x=>x[0]);
      const list=ord.length>1
        ? ord.slice(0,-1).join(", ")+(yi?" און ":" and ")+ord[ord.length-1]
        : (ord[0]||"");

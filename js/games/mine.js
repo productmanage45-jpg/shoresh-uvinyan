@@ -195,6 +195,9 @@ function viewGames(){
     b.onclick=()=>{gTopic=o[0];lsSet("gtopic",o[0]);render();};
     tp.appendChild(b);});
   host.appendChild(tp);
+  /* FX.gamestop: what to play with sits right under the topic, above the
+     games, so he sets it before he taps a game rather than after */
+  if(FX.gamestop)gameScope();
 
   const fits=GFITS[gTopic]||GFITS.words;
   const h=el("h2","sec",tr().gTap);host.appendChild(h);
@@ -255,7 +258,7 @@ function viewGames(){
   host.appendChild(grid);
   /* the detail of what to play with comes last: on a phone the fifty word
      levels would otherwise push the games right off the screen */
-  gameScope();
+  if(!FX.gamestop)gameScope();
 }
 /* every game can take any topic except these two, which are built around one.
    קלעטער אַרויף is gone - his call, 2026-12-10: "we should get rid of the game
@@ -355,6 +358,11 @@ function gameScope(){
   const wn=el("button","pbtn",tr().gwNew);wn.type="button";
   wn.setAttribute("aria-pressed",gWeightNew?"true":"false");
   wn.onclick=()=>{gWeightNew=!gWeightNew;lsSet("gwnew",gWeightNew);render();};
+  /* FX.gamestop: this one is an on/off extra, not a third choice beside the
+     two above - drawn as a box to tick, so only one pill ever looks chosen */
+  if(FX.gamestop){wn.className="btn ghost";
+    wn.textContent=(gWeightNew?"\u2611 ":"\u2610 ")+tr().gwNew;
+    wn.style.cssText="padding:6px 12px;font-size:.9rem";}
   if(gMode!=="hard")mr.appendChild(wn);
   host.appendChild(mr);
 
