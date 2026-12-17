@@ -6296,16 +6296,33 @@ function fpAfxAlts(letter,group){
   const a=affixByLetter(letter,group); if(!a)return [];
   return String((lang==="yi"?a.yi:a.en)||"").split(/[\/,;]/).map(x=>x.trim()).filter(Boolean);
 }
+/* The posuk's own markings now and then call a letter a prefix that cannot be
+   one (the ע of עָלָי, the א of אִמְּךָ). Only ו ב כ ל מ ש ה can stand in front
+   of a word, so any other letter marked that way is read as the word itself. */
+function fpCleanCut(info){
+  const c={};
+  /* the prefixes are one run at the front; one impossible letter in it means
+     the whole run was marked wrongly, so none of it counts as a prefix */
+  let bad=false;
+  for(let k=0;k<info.L.length&&info.cut[k]==="s";k++)
+    if("ובכלמשה".indexOf(fpBare(info.L[k]).charAt(0))<0)bad=true;
+  for(const k in info.cut){
+    if(info.cut[k]==="s"&&(bad||"ובכלמשה".indexOf(fpBare(info.L[k]).charAt(0))<0))continue;
+    c[k]=info.cut[k];
+  }
+  return c;
+}
 /* a piece of a word: s..e of its letters */
 function fpWKPiece(p,w,info,s,e,typed){
   if(!WK)return false;
+  info={L:info.L,cut:fpCleanCut(info),eit:info.eit};
   const ent=fpWKAt(p,w); if(!ent)return false;
   const n=info.L.length;
   if(s===0&&e===n-1)return fpHitAny(typed,fpAltList(ent));
   let isCore=true;
   for(let k=s;k<=e;k++)if(info.cut[k])isCore=false;
   for(let k=0;k<n;k++)if(!info.cut[k]&&(k<s||k>e))isCore=false;
-  const core=fpAltList(ent,true);
+  const core=fpAltList(ent,true).concat(fpPrepAlts(info));
   if(isCore)return fpHitAny(typed,core);
   /* letters of one kind and the word itself: say both, in either order */
   const pre=[],suf=[];let hasCore=false,allCore=true;
@@ -6335,6 +6352,21 @@ function fpWKPiece(p,w,info,s,e,typed){
   }));
   /* and the whole word's own wordings, when the piece is all of it but an ending or a prefix */
   return fpHitAny(typed,tries.slice(0,400))||fpHitAny(typed,fpAltList(ent));
+}
+/* When the body of a word is a little word like ל, ב, עִם or עַל with an ending
+   on it (לָהֶם, בּוֹ, עִמָּךְ, עָלָיו), the body is that little word - "to",
+   "in", "with", "on" - and that is a right answer for it. */
+const FP_PREP_YI={"ל":["צו","פאר"],"ב":["אין","מיט","ביי"],"כ":["ווי"],"מ":["פון"],"ממ":["פון"],"מנ":["פון"],"מן":["פון"],
+  "עמ":["מיט","ביי"],"את":["מיט","ביי"],"אות":["מיט","ביי"],"אית":["מיט"],"על":["אויף","איבער"],"אל":["צו"],
+  "אצל":["ביי","נעבן"],"תחת":["אונטער","אנשטאט"],"לפנ":["פאר"],"אחר":["נאך"],"בינ":["צווישן"],"בעד":["פאר"]};
+const FP_PREP_EN={"ל":["to","for"],"ב":["in","with","by"],"כ":["like","as"],"מ":["from"],"ממ":["from"],"מנ":["from"],"מן":["from"],
+  "עמ":["with"],"את":["with"],"אות":["with"],"אית":["with"],"על":["on","upon","over"],"אל":["to","unto"],
+  "אצל":["by","beside"],"תחת":["under","instead of"],"לפנ":["before"],"אחר":["after"],"בינ":["between"],"בעד":["for"]};
+function fpPrepAlts(info){
+  let c="";for(let k=0;k<info.L.length;k++)if(!info.cut[k])c+=info.L[k];
+  c=fpBare(c).replace(/[ךםןףץ]/g,x=>FP_FIN[x]).replace(/י+$/,"");
+  const T=(lang==="yi")?FP_PREP_YI:FP_PREP_EN;
+  return (T[c]||T[c.replace(/ו/g,"")]||[]).slice();
 }
 /* what an ending means, for the endings the chart does not list on its own
    (the ו of בָּנָיו, the ךְ of עִמָּךְ, the ה of קֵדְמָה that means "toward") */
@@ -7627,17 +7659,18 @@ function fpSubmit(p,key,gs,run,saveAt){
       /* the chart says this could be a prefix or an ending. The posuk's own
          markings say whether it is one HERE: if so, judge it as one; if the
          letter belongs to the word itself, say exactly that. */
-      const isAff=(am.role==="s"&&info.cut[s]==="s")||(am.role==="x"&&info.cut[e]==="k")
+      const cc0=fpCleanCut(info);
+      const isAff=(am.role==="s"&&cc0[s]==="s")||(am.role==="x"&&cc0[e]==="k")
                 ||(am.role==="a"&&info.eit&&info.eit[s]);
       if(isAff){const r0=fpMatchAffix(typed,theirs);ok=(r0==="exact");nearOnly=(r0==="near");}
       else rootLetter=true;
     }
-    if(!ok&&!rootLetter&&fpWKPiece(p,w,info,s,e,typed)){ok=true;nearOnly=false;}
+    if(!ok&&fpWKPiece(p,w,info,s,e,typed)){ok=true;nearOnly=false;rootLetter=false;}
     /* a few letters out of the middle of the word itself mean nothing alone */
     let partCore=false;
-    if(!ok&&!am){let allIn=true,anyOut=false;
-      for(let k=s;k<=e;k++)if(info.cut[k])allIn=false;
-      for(let k=0;k<info.L.length;k++)if(!info.cut[k]&&(k<s||k>e))anyOut=true;
+    if(!ok&&!am){let allIn=true,anyOut=false;const cc=fpCleanCut(info);
+      for(let k=s;k<=e;k++)if(cc[k])allIn=false;
+      for(let k=0;k<info.L.length;k++)if(!cc[k]&&(k<s||k>e))anyOut=true;
       partCore=allIn&&anyOut;}
     const awardPart=(good,byClaude,ran)=>{
       /* nobody judged it: not right, not wrong - say so */
