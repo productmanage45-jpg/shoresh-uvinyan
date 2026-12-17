@@ -84,6 +84,120 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
   if(!a.placed&&b.placed)a.placed=b.placed;
   return a; }
 
+/* ---------- what a boy's saved record holds ----------
+   THE LIST IS THE RECORD. Anything on a learner that is not named here is
+   thrown away the moment he closes the program - the local copy keeps the
+   whole record, so on a computer with no database everything looks as though
+   it persists. That is how md (his medals), hw (bars that never walk back)
+   and fp (דער פסוק's record) were once lost after weeks of work. If you add
+   state to a learner, add it here (with its empty value); checkSaveKeys()
+   warns in the console about anything left out. */
+const SAVE_KEYS={name:"",skills:{},pts:0,streak:0,bestStreak:0,best:{},md:{},hw:{},fp:{},
+  pin:"",tlv:{},unl:{},placed:"",park:{},cst:{},skin:""};
+/* on a learner but deliberately never saved */
+const LOCAL_KEYS={id:1,guest:1,updated:1};
+function pickSaved(r){
+  const o={};
+  Object.keys(SAVE_KEYS).forEach(k=>{
+    const v=r[k];
+    o[k]=deepCopy((v===undefined||v===null||(k==="pts"&&typeof v!=="number"))?SAVE_KEYS[k]:v);
+  });
+  return o;
+}
+function checkSaveKeys(r){
+  Object.keys(r).forEach(k=>{
+    if(!(k in SAVE_KEYS)&&!LOCAL_KEYS[k]&&!checkSaveKeys.told[k]){
+      checkSaveKeys.told[k]=1;
+      try{console.warn('Learner field "'+k+'" is not saved: add it to SAVE_KEYS (or LOCAL_KEYS) in js/app/core.js');}catch(e){}
+    }});
+}
+checkSaveKeys.told={};
+
+/* ---------- combining two copies of one boy's record ----------
+   base   - the stored copy as this computer last saw it
+   mine   - this computer's copy now
+   stored - the stored copy now (another computer may have saved since)
+   For each value: if only one side changed it, that change stands. If both
+   did, it depends what it is:
+     - counts that only grow by answering (attempts, right answers, points)
+       keep BOTH sides' additions: stored + (mine - base);
+     - high-water marks (best streak, best scores, bars) keep the higher;
+     - anything else: this computer's value, the latest thing done.
+   With no base at all (an old copy from before this existed), counts take
+   the higher of the two rather than risk counting the same work twice. */
+const MERGE_ADD=/^(pts|skills\.[^.]+\.(a|c))$/;
+const MERGE_MAX=/^(bestStreak|best\.[^.]+|hw\.[^.]+)$/;
+function isPlainObj(v){return !!v&&typeof v==="object"&&!Array.isArray(v);}
+function sameVal(a,b){
+  if(a===b)return true;
+  if(typeof a!=="object"||typeof b!=="object"||!a||!b)return false;
+  if(Array.isArray(a)!==Array.isArray(b))return false;
+  const ka=Object.keys(a),kb=Object.keys(b);
+  if(ka.length!==kb.length)return false;
+  return ka.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&sameVal(a[k],b[k]));
+}
+function merge3(b,l,r,path,hasBase){
+  const num=v=>typeof v==="number";
+  if(MERGE_ADD.test(path)&&(num(l)||num(r))){
+    const L=num(l)?l:0,R=num(r)?r:0;
+    if(!hasBase)return Math.max(L,R);
+    return R+(L-(num(b)?b:0));
+  }
+  if(MERGE_MAX.test(path)&&num(l)&&num(r))return Math.max(l,r);
+  /* two equal objects are still walked through: each side may have added
+     the same count, and both additions have to be kept */
+  if(!isPlainObj(l)&&sameVal(l,r))return l;
+  if(hasBase&&sameVal(l,b))return r;      /* only the stored copy changed */
+  if(hasBase&&sameVal(r,b))return l;      /* only this computer changed */
+  if(isPlainObj(l)&&isPlainObj(r)){
+    const o={},bb=isPlainObj(b)?b:undefined;
+    const keys={};[l,r,bb||{}].forEach(x=>Object.keys(x).forEach(k=>{keys[k]=1;}));
+    Object.keys(keys).forEach(k=>{
+      const v=merge3(bb&&bb[k],l[k],r[k],path?path+"."+k:k,hasBase);
+      if(v!==undefined)o[k]=v;
+    });
+    return o;
+  }
+  if(!hasBase&&l===undefined)return r;    /* with no base, never drop what the other side has */
+  return l;
+}
+/* both sides put through the same tidy-up the program does on loading, so
+   an old stored copy and a migrated local one compare like for like */
+function savedForm(x){
+  return pickSaved(ensure(migrate(deepCopy(Object.assign({},x)))));
+}
+function mergeSaved(base,mine,stored){
+  const B=base?savedForm(base):null, L=savedForm(mine), R=savedForm(stored);
+  const o={};
+  Object.keys(SAVE_KEYS).forEach(k=>{
+    const v=merge3(B?B[k]:undefined,L[k],R[k],k,!!B);
+    o[k]=v===undefined?deepCopy(SAVE_KEYS[k]):v;
+  });
+  return o;
+}
+/* make t's saved fields equal to src's without replacing the objects the
+   screens are holding (rec.skills[id] is kept and written to in place) */
+function intoPlace(t,src){
+  Object.keys(SAVE_KEYS).forEach(k=>{
+    const a=t[k],b=src[k];
+    if(isPlainObj(a)&&isPlainObj(b))intoObj(a,b); else t[k]=deepCopy(b);
+  });
+}
+function intoObj(a,b){
+  Object.keys(a).forEach(k=>{ if(!(k in b))delete a[k]; });
+  Object.keys(b).forEach(k=>{
+    if(isPlainObj(a[k])&&isPlainObj(b[k]))intoObj(a[k],b[k]); else a[k]=deepCopy(b[k]);
+  });
+}
+/* the stored copy as this computer last saw it, per boy; kept with the local
+   copy so work saved while offline can still be combined correctly later */
+let BASES=lsGet("bases")||{};
+function getBase(id){return BASES[id]||null;}
+function setBase(id,data,later){
+  const d=deepCopy(data); delete d.id;
+  BASES[id]=d; if(!later)lsSet("bases",BASES);
+}
+
 const store={db:null,mode:"local",
  async init(){try{
    if(window.claude&&claude.use){
@@ -122,35 +236,48 @@ const store={db:null,mode:"local",
          return;
        }
        const l=byId[r.id];
-       if(!l||String(r.updated||"")>=String(l.updated||"")){byId[r.id]=r;delete this.needSync[r.id];}});
+       if(!l||String(r.updated||"")>=String(l.updated||"")){byId[r.id]=r;delete this.needSync[r.id];
+         setBase(r.id,r,true);}});   /* the stored copy this computer now starts from */
+     if(docs)lsSet("bases",BASES);
    }
    return Object.keys(byId).map(k=>byId[k]);},
- async save(r){
+ /* One save at a time on this computer, so two saves of the same boy can
+    never cross each other. */
+ save(r){
+   const run=this.saveQ.then(()=>this.saveNow(r));
+   this.saveQ=run.catch(()=>{});
+   return run;},
+ saveQ:Promise.resolve(),
+ async saveNow(r){
    if(GONE[r.id])return;            /* never write back a talmid who was removed */
    r.updated=new Date().toISOString();
    lsPut(r);                                  /* always keep a local copy too */
-   /* THE WHITELIST IS THE RECORD. Anything not named here is thrown away the
-      moment he closes the program, and nothing warns you - lsPut above keeps
-      the WHOLE record locally, so on a copy with no database everything looks
-      as though it persists. Three things were missing, and each of them is a
-      rule this program states plainly:
-        md  - his medals. "A medal once won stays won" was true for one
-              sitting only; every load rebuilt the wall from his counts, so
-              a skill that slipped took its medal with it.
-        hw  - the high-water marks. "A bar never walks backwards" likewise.
-        fp  - דער פסוק's own record of what he has graded, which is what the
-              פסוקים medals count. Both ladders went back to zero every time
-              he opened the program.
-      Found from his live record: he asked how he had earned בקי אין דקדוק,
-      and his saved document had no md, no hw and no fp at all after weeks
-      of work. If you add state to a learner, add it here in the same turn. */
-   if(this.db){try{await this.db.doc("progress/"+r.id)
-     .set({name:r.name,skills:r.skills,pts:r.pts,streak:r.streak||0,
-           bestStreak:r.bestStreak||0,best:r.best||{},
-           md:r.md||{},hw:r.hw||{},fp:r.fp||{},
-           pin:r.pin||"",tlv:r.tlv||{},
-           unl:r.unl||{},placed:r.placed||"",park:r.park||{},cst:r.cst||{},skin:r.skin||"",
-           updated:r.updated});saveFail(false);}catch(e){saveFail(true);}}},
+   checkSaveKeys(r);
+   if(!this.db)return;
+   /* TWO COMPUTERS, ONE BOY. Saving used to put this computer's copy over
+      the stored one, so whichever computer saved last wiped out the work done
+      on the other (or in a tab left open since yesterday). Now: read the
+      stored copy, combine it with this one (mergeSaved, below), write that. */
+   const path="progress/"+r.id;
+   const mine=pickSaved(r);
+   let stored;
+   try{ const d=await this.db.doc(path).get();
+        stored=(d&&d.exists)?d.data():null; }
+   catch(e){ saveFail(true); return; }   /* could not read: write nothing, keep the local copy */
+   if(GONE[r.id])return;
+   const out=stored?mergeSaved(getBase(r.id),mine,stored):mine;
+   out.updated=r.updated;
+   try{ await this.db.doc(path).set(out); saveFail(false); }
+   catch(e){ saveFail(true); return; }
+   setBase(r.id,out);
+   /* The boy may have answered more while we were waiting on the network:
+      keep that, and take in whatever the other computer added. */
+   if(stored){
+     const now=pickSaved(r);
+     const both=mergeSaved(mine,now,out);
+     intoPlace(r,both);
+     lsPut(r);
+   }},
  /* MY COPY: the teacher's own PIN, kept where every device reads it */
  async getT(){
    if(this.db){try{const d=await this.db.doc("class/settings").get();
@@ -164,6 +291,7 @@ const store={db:null,mode:"local",
       it wrote him back into the shared store. A removal is now written down
       where every device reads it, so he stays gone. */
    lsDrop(id);
+   if(BASES[id]){delete BASES[id];lsSet("bases",BASES);}
    GONE[id]=new Date().toISOString();
    if(this.db){
      try{await this.db.doc("progress/"+id).delete();}catch(e){}
