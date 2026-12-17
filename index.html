@@ -6353,6 +6353,69 @@ function fpWKPiece(p,w,info,s,e,typed){
   /* and the whole word's own wordings, when the piece is all of it but an ending or a prefix */
   return fpHitAny(typed,tries.slice(0,400))||fpHitAny(typed,fpAltList(ent));
 }
+/* WHO the future-tense letter is: א I, י he/they, ת you/she, נ we */
+const FP_EIS_YI={"א":["איך"],"י":["ער","זיי","עס"],"ת":["דו","איר","זי","עס"],"נ":["מיר"]};
+const FP_EIS_EN={"א":["I"],"י":["he","they","it"],"ת":["you","she","it"],"נ":["we"]};
+function fpEisAlts(letter){
+  const b=fpBare(letter).charAt(0);
+  return ((lang==="yi")?FP_EIS_YI:FP_EIS_EN)[b]||[];
+}
+/* is this word a verb said by someone (will / should / I / we ...)? read off
+   the word's own key, its booklet line, and the line just before it, where the
+   booklet often puts "you should not" on the לֹא */
+const FP_VERB_YI=/(^|\s)(זאל|זאלסט|זאלסטו|זאלט|זאלן|וועט|וועסט|וועל|וועלן|וועלט|פלעגט|לאמיר|קען|קענען)(\s|$)/;
+const FP_VERB_EN=/\b(should|will|shall|would|let|can|may|must)\b/i;
+function fpVerbish(p,w,letter,s){
+  /* the shape of the word first: a pronoun (אֲנִי, וְאָנֹכִי) has no future
+     letter; only ו or ש can stand before a future letter (בְּתוֹכְכֶם is
+     "among you", not a verb); and a past ending (תִּי, תֶּם, תֶּן) means the
+     front letter is the root's own (אָמַרְתִּי, וּתְקַעְתֶּם) */
+  try{
+    const tok=(CH[p.pi].v[p.vi][1]||[])[w]||[""];
+    const bw=fpBare(String(tok[0]));
+    if(/^[וש]?(אני|אנכי|אנחנו|נחנו|אנו|אתם|אתן|אתה)$/.test(bw))return false;
+    if(/(תי|תם|תן)$/.test(bw))return false;
+    if(typeof s==="number"&&s>0){
+      const L=splitLetters(String(tok[0]));
+      for(let i=0;i<s;i++){ if(!/^[וש]$/.test(fpBare(L[i]||"").charAt(0)))return false; }
+    }
+  }catch(_){}
+  /* Is the letter really the future-tense WHO here? Read the word's own key.
+     א needs "I", נ needs "we" - a past form like וְנָסְעוּ ("and they
+     travelled") or וְאָמַרְתָּ ("and you should say") has the letter in its
+     שורש, not in front of it. ת and י may also go by "should / will", unless
+     the key names some other person. A לֹא right before lends only its
+     "should", never its person. */
+  const toks=CH[p.pi].v[p.vi][1]||[];
+  const own=[].concat((fpWKAt(p,w)||{}).y||[],(fpWKAt(p,w)||{}).e||[]);
+  let modal=own.some(t=>FP_VERB_YI.test(fpBare(t))||FP_VERB_EN.test(String(t)));
+  if(!modal&&w>0&&/^(לא|אל|ולא|ואל)$/.test(fpBare(String(toks[w-1][0])))){
+    const prev=[].concat((fpWKAt(p,w-1)||{}).y||[],(fpWKAt(p,w-1)||{}).e||[]);
+    modal=prev.some(t=>FP_VERB_YI.test(fpBare(t))||FP_VERB_EN.test(String(t)));
+  }
+  const words={};own.forEach(t=>fpBare(t).split(" ").forEach(x=>{if(x)words[x]=1;}));
+  const has=l=>l.some(x=>words[x]);
+  const L0=fpBare(letter||"").charAt(0);
+  if(L0==="א")return has(["i","איך"]);
+  if(L0==="נ")return has(["we","מיר","לאמיר"])||own.some(t=>/\blet us\b/i.test(t));
+  if(L0==="ת")return has(["you","she","דו","זי","זאלסטו","זאלסט","וועסט"])||(modal&&!has(["he","they","we","i","ער","זיי","מיר","איך"]));
+  if(L0==="י")return has(["he","they","ער","זיי"])||(modal&&!has(["you","we","i","she","דו","מיר","איך","זי"]));
+  return false;
+}
+/* does the word's own meaning carry this ending's meaning? (ךָ "your" in
+   "your friend", תֶם "you" in "you should make") - then the ending is real even
+   where the posuk's markings left it unmarked */
+function fpKeyHasEn(p,w,alts){
+  const ent=fpWKAt(p,w); if(!ent)return false;
+  const words=fpBare((ent.e||[]).join(" ")).split(" ").filter(Boolean);
+  return alts.some(a=>fpBare(a).split(" ").filter(Boolean).every(x=>words.indexOf(x)>=0));
+}
+function fpKeyHas(p,w,alts){
+  const ent=fpWKAt(p,w); if(!ent)return false;
+  const said=[].concat(ent.y||[],ent.e||[]).join(" ");
+  const words=fpBare(said).split(" ").filter(Boolean);
+  return alts.some(a=>fpBare(a).split(" ").filter(Boolean).every(x=>words.indexOf(x)>=0));
+}
 /* When the body of a word is a little word like ל, ב, עִם or עַל with an ending
    on it (לָהֶם, בּוֹ, עִמָּךְ, עָלָיו), the body is that little word - "to",
    "in", "with", "on" - and that is a right answer for it. */
@@ -6737,6 +6800,9 @@ function fpUnits(txt){
   return out;
 }
 function fpAffixForms(a){
+  /* the אית"ן row lists its four letters in forms - its t is "א י ת נ" with
+     spaces, which matched nothing, so the future-tense letter was never found */
+  if(a&&a.forms&&a.forms.length)return a.forms.slice();
   return String(a.t||"").split("/").map(x=>x.trim()).filter(Boolean);
 }
 function fpRunIsForm(info,s,e,form){
@@ -7654,14 +7720,30 @@ function fpSubmit(p,key,gs,run,saveAt){
     const LP=fpLocalPiece(info,T,s,e,typed);
     const theirs=LP.theirs, altPair=LP.alt, role=LP.role, askOnly=LP.askOnly,
           am=LP.am, skill=LP.skill;
-    let ok=(LP.v==="accept"), nearOnly=LP.nearOnly, rootLetter=false;
+    let ok=(LP.v==="accept"), nearOnly=LP.nearOnly, rootLetter=false, realPiece=false;
+    /* the future-tense letter: it answers to WHO (I / you / he / we) as well
+       as to what the chart says it is */
+    if(!ok&&am&&am.role==="a"&&s===e){
+      const who=fpEisAlts(info.L[s]);
+      if((info.eit&&info.eit[s])||fpVerbish(p,w,info.L[s],s)){
+        realPiece=true;
+        if(fpHitAny(typed,who)||fpMatchAffix(typed,theirs)==="exact"){ok=true;nearOnly=false;}
+      }
+    }
+    if(!ok&&am&&am.role==="x"&&askOnly&&!/^[וש]?(אני|אנכי|אנחנו|נחנו|אנו|אתם|אתן|אתה)$/.test(fpBare(String((CH[p.pi].v[p.vi][1][w]||[""])[0])))){
+      const sa=String((lang==="yi"?am.a.yi:am.a.en)||"").split(/[\/,;]/).map(x=>x.replace(/\(.*?\)/g,"").trim()).filter(Boolean);
+      /* confirmed by the ENGLISH key only: Yiddish זיי is both "they" and
+         "them", so "זיי מאכן קלאגן" would vouch for the plural ם of מַלִּינִים */
+      const enA=String(am.a.en||"").split(/[\/,;]/).map(x=>x.replace(/\(.*?\)/g,"").trim()).filter(Boolean);
+      if(fpKeyHasEn(p,w,enA)){realPiece=true;if(fpHitAny(typed,sa)||fpMatchAffix(typed,theirs)==="exact"){ok=true;nearOnly=false;}}
+    }
     if(!ok&&am&&askOnly){
       /* the chart says this could be a prefix or an ending. The posuk's own
          markings say whether it is one HERE: if so, judge it as one; if the
          letter belongs to the word itself, say exactly that. */
       const cc0=fpCleanCut(info);
       const isAff=(am.role==="s"&&cc0[s]==="s")||(am.role==="x"&&cc0[e]==="k")
-                ||(am.role==="a"&&info.eit&&info.eit[s]);
+                ||(am.role==="a"&&info.eit&&info.eit[s])||realPiece;
       if(isAff){const r0=fpMatchAffix(typed,theirs);ok=(r0==="exact");nearOnly=(r0==="near");}
       else rootLetter=true;
     }
