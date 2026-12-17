@@ -1,6 +1,8 @@
 /* Stands in for the claude.ai artifact runtime, so the same page runs as a
-   plain website. Data lives in Supabase (table "docs", one row per document
-   path); only signed-in tutors on the "tutors" list can read or write it.
+   plain website. Data lives in Supabase (table "shoresh_docs", one row per
+   document path). Who may read or write which boy is decided in the database
+   (supabase-accounts.sql): admins see everyone, a teacher his classes, a
+   tutor the boys assigned to him.
    With no Supabase settings in config.js the page runs in local demo mode:
    everything is kept in this browser only. */
 (function(){
@@ -19,10 +21,50 @@
       if(AUTH.session){
         const r=await sb.rpc("shoresh_is_tutor");
         AUTH.isTutor=!r.error&&r.data===true;
+        /* Accounts (supabase-accounts.sql): who is an admin, and whether the
+           database has classes at all. Until that script has been run the
+           call fails, and the page carries on exactly as it did before. */
+        try{
+          const w=await sb.rpc("shoresh_whoami");
+          if(!w.error&&w.data&&typeof w.data==="object"){
+            AUTH.accounts=true;AUTH.isAdmin=w.data.admin===true;
+          }
+        }catch(e){}
       }
     }catch(e){}
     return AUTH;
   })();
+  AUTH.accounts=false;AUTH.isAdmin=false;
+
+  /* ---------- classes, staff and who sees which boy ----------
+     The database decides what each person may see and change; these only
+     ask. Every call answers {data} or {error}. */
+  const T=(t)=>sb.from(t);
+  const lc=e=>String(e||"").trim().toLowerCase();
+  const res=async p=>{try{const r=await p;return {data:r.data,error:r.error||null};}
+    catch(e){return {data:null,error:e};}};
+  AUTH.acct={
+    staff:()=>res(T("shoresh_staff").select("email,name,is_admin").order("email")),
+    addStaff:(email,name,admin)=>res(T("shoresh_staff").insert({email:lc(email),name:name||null,is_admin:!!admin})),
+    setAdmin:(email,on)=>res(T("shoresh_staff").update({is_admin:!!on}).eq("email",lc(email))),
+    removeStaff:email=>res(T("shoresh_staff").delete().eq("email",lc(email))),
+    classes:()=>res(T("shoresh_classes").select("id,name,code").order("name")),
+    addClass:name=>res(T("shoresh_classes").insert({name:name})),
+    renameClass:(id,name)=>res(T("shoresh_classes").update({name:name}).eq("id",id)),
+    removeClass:id=>res(T("shoresh_classes").delete().eq("id",id)),
+    classTeachers:()=>res(T("shoresh_class_teachers").select("class_id,email")),
+    setTeacher:(cid,email,on)=>on
+      ?res(T("shoresh_class_teachers").insert({class_id:cid,email:lc(email)}))
+      :res(T("shoresh_class_teachers").delete().eq("class_id",cid).eq("email",lc(email))),
+    students:()=>res(T("shoresh_students").select("id,name,class_id,has_pin").order("name")),
+    addStudent:(id,name,cid)=>res(T("shoresh_students").insert({id:id,name:name,class_id:cid})),
+    moveStudent:(id,cid)=>res(T("shoresh_students").update({class_id:cid}).eq("id",id)),
+    removeStudent:id=>res(T("shoresh_students").delete().eq("id",id)),
+    tutors:()=>res(T("shoresh_student_tutors").select("student_id,email")),
+    setTutor:(sid,email,on)=>on
+      ?res(T("shoresh_student_tutors").insert({student_id:sid,email:lc(email)}))
+      :res(T("shoresh_student_tutors").delete().eq("student_id",sid).eq("email",lc(email)))
+  };
   AUTH.google=!!cfg.googleSignIn;
   AUTH.signIn=async function(){
     if(!sb)return;

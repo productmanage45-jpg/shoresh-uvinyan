@@ -577,6 +577,17 @@ body.welcoming .ctrls .tabs{display:none}
 .tsel{font:inherit;font-size:.95rem;padding:8px 10px;border-radius:10px;border:2px solid var(--line);
   background:var(--panel2);color:var(--ink);min-height:44px}
 .tdel{color:var(--bad);margin-inline-start:auto}
+/* accounts: a boy's tutors and a class's teachers, as chips; the class code */
+.tchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px}
+.tchip{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent);
+  border-radius:99px;padding:4px 6px 4px 12px;font-size:.9rem;font-weight:600}
+.tchip .tx{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;
+  min-width:32px;min-height:32px;border-radius:99px}
+.tchip .tx:hover{background:rgba(0,0,0,.08)}
+.tcode{margin-inline-start:auto;font:700 1rem/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;
+  background:var(--panel2);border:2px dashed var(--line);border-radius:8px;padding:6px 10px;direction:ltr}
+.tadm{display:inline-flex;align-items:center;gap:4px;font-size:.88rem;color:var(--muted);min-height:44px}
+.tadm input{width:20px;height:20px}
 .sdanger{background:var(--bad);border-color:var(--bad);box-shadow:0 4px 0 #A82259}
 .welguest{align-self:center;border:0;background:none;color:var(--muted);text-decoration:underline;
   font:inherit;font-size:.92rem;cursor:pointer;padding:10px;min-height:44px}

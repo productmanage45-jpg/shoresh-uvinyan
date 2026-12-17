@@ -1,5 +1,6 @@
 # The automatic checker: after every push, open the app in a browser and
-# check every tab, every game, saving, and two-computer saving.
+# check every tab, every game, saving, two-computer saving, and that each
+# teacher and tutor sees only his own boys.
 # Free for a public repository. You'll get an email from GitHub if it fails.
 name: Check the app
 
@@ -12,6 +13,17 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # a throwaway database for the checks of who may see which boy
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: pg
+          POSTGRES_DB: shoresh
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:pg@localhost:5432/shoresh
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

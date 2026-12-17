@@ -229,6 +229,14 @@ const store={db:null,mode:"local",
         boy ends up typing his name again and getting a second, empty record. */
      if(!docs){this.failed=true;}
      else this.needSync={};
+     /* With accounts, this computer may still hold boys from before who are
+        not this person's (a shared computer, another teacher's class). They
+        are not shown, and not written back - the database would refuse. */
+     if(docs&&acctOn()){
+       let mine=null;
+       try{const a=await SHORESH_AUTH.acct.students();if(!a.error)mine=new Set((a.data||[]).map(s=>s.id));}catch(e){}
+       if(mine)Object.keys(byId).forEach(id=>{if(!mine.has(id))delete byId[id];});
+     }
      if(docs)Object.keys(byId).forEach(id=>{this.needSync[id]=1;});
      if(docs)docs.forEach(r=>{
        if(GONE[r.id]){  /* a delete that did not land the first time */
@@ -293,6 +301,11 @@ const store={db:null,mode:"local",
    lsDrop(id);
    if(BASES[id]){delete BASES[id];lsSet("bases",BASES);}
    GONE[id]=new Date().toISOString();
+   if(this.db&&acctOn()){
+     /* taking him off his class list takes his saved work with it */
+     const a=await SHORESH_AUTH.acct.removeStudent(id);
+     if(a.error)throw a.error;
+   }
    if(this.db){
      try{await this.db.doc("progress/"+id).delete();}catch(e){}
      try{
@@ -362,12 +375,18 @@ function guestRec(){
   const g=ensure({id:"__guest",name:tr().guest,skills:{},pts:0,streak:0,bestStreak:0,best:{},updated:""});
   g.guest=true;return g;
 }
-async function addLearner(nm){
+/* With accounts, a boy is first put on the list of his class (which is what
+   lets anyone save his work at all), then his record is saved as before.
+   cid is the class he goes into. Throws if the database says no. */
+function acctOn(){return !!(window.SHORESH_AUTH&&SHORESH_AUTH.accounts&&store.db);}
+async function addLearner(nm,cid){
   const key=nm.trim().toLowerCase();
-  let hit=learners.find(l=>(l.name||"").trim().toLowerCase()===key);
+  /* with classes, two boys may share a name (one in each class), so the
+     class page checks for a twin in the same class instead */
+  let hit=acctOn()?null:learners.find(l=>(l.name||"").trim().toLowerCase()===key);
   if(hit)return ensure(hit);
   /* last check against the live store, in case this page's list is stale */
-  if(store.db){
+  if(store.db&&!acctOn()){
     try{
       const docs=await store.readDb();
       const m=docs.find(r=>(r.name||"").trim().toLowerCase()===key);
@@ -378,6 +397,10 @@ async function addLearner(nm){
   }
   const id="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const r=ensure({id:id,name:nm.trim(),skills:blankSkills(),pts:0});
+  if(acctOn()){
+    const a=await SHORESH_AUTH.acct.addStudent(id,nm.trim(),cid||null);
+    if(a.error)throw a.error;
+  }
   learners.push(r); await store.save(r); return r; }
 
 /* ---------- scoring ---------- */

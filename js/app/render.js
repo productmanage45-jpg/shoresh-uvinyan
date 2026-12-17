@@ -693,7 +693,7 @@ setTimeout(()=>{ if(booting){ booting=false; render(); } },10000);
   const absorbed={},keep=[],byName={};
   list.forEach(r=>{
     const k=(r.name||"").trim().toLowerCase();
-    if(k&&byName[k]){ mergeRec(byName[k],r); absorbed[r.id]=byName[k].id; }
+    if(k&&byName[k]&&!acctOn()){ mergeRec(byName[k],r); absorbed[r.id]=byName[k].id; }
     else { if(k)byName[k]=r; keep.push(r); }
   });
   learners=keep;

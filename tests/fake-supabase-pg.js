@@ -1,0 +1,35 @@
+// Stands in for the supabase-js library in the accounts tests. Unlike
+// fake-supabase.js, every query goes to a REAL Postgres (through the test
+// server), run as the signed-in person, so the database's own rules decide
+// what comes back - the same rules Supabase applies on the live site.
+// Who is signed in comes from localStorage "test_who" (an email).
+window.supabase = { createClient() {
+  const who = () => localStorage.getItem('test_who') || '';
+  const call = b => fetch('/__pg', { method: 'POST', body: JSON.stringify(Object.assign({ who: who() }, b)) })
+    .then(r => r.json());
+  const session = () => who() ? { user: { email: who(), user_metadata: { pw_set: false } } } : null;
+  return {
+    auth: {
+      getSession: async () => ({ data: { session: session() } }),
+      signInWithPassword: async () => ({ data: { session: session() }, error: null }),
+      updateUser: async () => ({ error: null }),
+      signOut: async () => { localStorage.removeItem('test_who'); return {}; }
+    },
+    rpc: (name, args) => call({ op: 'rpc', name, args: args || {} }),
+    from(table) {
+      const q = { table, filters: [] };
+      const b = {
+        select(cols) { if (!q.op) q.op = 'select'; q.cols = cols; return b; },
+        eq(k, v) { q.filters.push([k, v]); return b; },
+        order(k) { q.order = k; return b; },
+        insert(row) { q.op = 'insert'; q.row = row; return b; },
+        update(row) { q.op = 'update'; q.row = row; return b; },
+        upsert(row) { q.op = 'upsert'; q.row = row; return b; },
+        delete() { q.op = 'delete'; return b; },
+        async maybeSingle() { const r = await call(q); return { data: (r.data || [])[0] || null, error: r.error }; },
+        then(ok, bad) { return call(q).then(ok, bad); }
+      };
+      return b;
+    }
+  };
+} };

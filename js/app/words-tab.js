@@ -55,13 +55,27 @@ function nearWords(w,want,pool){
 /* the level he is working on: the first one he has not finished */
 /* MY COPY: the level the teacher put him on; he works up from there */
 let CLASSLV={};
+/* With accounts each boy has his own sheet, levels/<id>, so a teacher only
+   ever reads and writes the sheets of his own boys. Before, it was one sheet
+   with every boy in the school on it. */
 async function loadClassLv(){
   if(!store.db)return;
+  if(acctOn()){
+    try{const s=await store.db.collection("levels").get();const o={};
+      s.docs.forEach(d=>{o[d.id]=Object.assign({},d.data()||{});});CLASSLV=o;}catch(e){}
+    return;
+  }
   try{const d=await store.db.doc("class/levels").get();if(d&&d.exists)CLASSLV=Object.assign({},d.data()||{});}catch(e){}
 }
 async function setClassLv(id,key,v){
   CLASSLV[id]=Object.assign({},CLASSLV[id]||{});CLASSLV[id][key]=v;
   if(!store.db)return;
+  if(acctOn()){
+    try{const d=await store.db.doc("levels/"+id).get();
+      const cur=Object.assign({},(d&&d.exists&&d.data())||{});cur[key]=v;
+      await store.db.doc("levels/"+id).set(cur);CLASSLV[id]=cur;saveFail(false);}catch(e){saveFail(true);}
+    return;
+  }
   try{const d=await store.db.doc("class/levels").get();
     const cur=Object.assign({},(d&&d.exists&&d.data())||{});
     cur[id]=Object.assign({},cur[id]||{});cur[id][key]=v;

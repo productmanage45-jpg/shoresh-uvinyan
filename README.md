@@ -5,10 +5,12 @@ by letter role, shoroshim, prefixes and suffixes, binyanim, drills, games and me
 
 Originally built as a Claude artifact; this is the website version, with:
 
-- **Tutor sign-in** (email link, optionally Google) through Supabase.
-- The tutor picks the student from the class list; students have no password.
-- **The class** screen: add / remove students, set each one's starting level for
-  words and for shoroshim, add other tutors.
+- **Staff sign-in** (email and password, or an email link) through Supabase.
+- **Who sees whom** is decided in the database: an *admin* sees every boy and
+  manages staff, classes and tutors; a *teacher* sees the boys in his classes; a
+  *tutor* sees the boys assigned to him.
+- **The class** screen: add / remove students, set each one's starting level,
+  and (admins) make classes, add staff, assign teachers and tutors.
 - Progress is saved in Supabase, so it is the same on every computer.
 
 ## Files
@@ -23,13 +25,16 @@ Originally built as a Claude artifact; this is the website version, with:
 | `chumash.json`, `teitch.json`, `teitch_en.json`, `wordkey.json` | Data the app loads |
 | `shim.js` | Connects the app to Supabase (stands in for the Claude artifact runtime) |
 | `config.js` | Your Supabase project address and public key |
-| `supabase-schema.sql` | The database tables and security rules |
+| `supabase-schema.sql` | The database's first tables |
+| `supabase-accounts.sql` | Classes, staff, tutors, and the rules for who may see which boy |
 
 ## Set-up (once)
 
 1. **Supabase → SQL Editor → New query**: paste `supabase-schema.sql`, run it.
    Then add yourself as the first tutor:
    `insert into public.shoresh_tutors (email, name) values ('you@school.org', 'Your name');`
+   Then, in a new query, paste `supabase-accounts.sql` and run it. Everyone on the
+   tutor list becomes an admin; untick the ones who shouldn't be, on the class page.
 2. **Supabase → Project Settings → API**: copy the *Project URL* and the *anon public* key
    into `config.js`.
 3. **Supabase → Authentication → URL Configuration**: set *Site URL* to the website's
@@ -66,10 +71,14 @@ file. A field that isn't listed shows a warning in the browser console, and the 
 ## Automatic checks
 
 After every push, GitHub opens the app in a browser and checks every tab and game,
-saving, and saving from two computers (`tests/app.test.js`). It is free for a public
+saving, and saving from two computers (`tests/app.test.js`). It also starts a
+throwaway database with both Supabase scripts loaded and checks who may see and
+change which boy (`tests/db.test.js`), and does the same through the app itself, as
+an admin, a teacher and a tutor (`tests/accounts.test.js`). It is free for a public
 repository. Results are on the repository's **Actions** tab, and GitHub emails you if
 a check fails. To run the checks on your own computer: `npm install`, then
-`npx playwright install chromium`, then `npm test`.
+`npx playwright install chromium`, then `npm test` (the database checks also need a
+Postgres and `DATABASE_URL`; without one they are skipped).
 
 ## Proposed changes (switches)
 
