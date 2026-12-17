@@ -158,3 +158,91 @@ test('a boy from before stays hidden from a teacher on a shared computer', { ski
   const pts = (await q("select data->>'pts' pts from shoresh_docs where path = 'progress/' || $1", [leviId]))[0].pts;
   assert.notEqual(pts, '999', 'and his old copy is not written over the real one');
 });
+
+/* ---------- step 2: a boy signs in on his own ---------- */
+async function fresh() {     // a computer nobody has signed in on
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+  const p = await ctx.newPage();
+  p.errors = [];
+  await p.addInitScript(() => {
+    if (!localStorage.getItem('sb_lang')) { localStorage.setItem('sb_lang', 'en'); localStorage.setItem('sb_guided', 'true'); }
+  });
+  await p.route(/cdn\.jsdelivr\.net.*supabase/, r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
+  await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  p.on('pageerror', e => p.errors.push(e.message));
+  await p.goto(srv.url);
+  return p;
+}
+const alefCode = async () => (await q("select code from shoresh_classes where name = 'Alef'"))[0].code;
+let boy;   // the boy's computer, kept across the next tests
+
+test("the teacher sets his boy's PIN on the class page", { skip }, async () => {
+  const p = await as('t1@x.org');
+  await classPage(p);
+  const row = p.locator('.trow').filter({ hasText: 'Moshe' });
+  await row.getByLabel('PIN Moshe').fill('4321');
+  await row.getByRole('button', { name: 'Set' }).click();
+  await settle(p);
+  assert.equal((await q("select has_pin from shoresh_students where name = 'Moshe'"))[0].has_pin, true);
+  assert.match(await row.innerText(), /PIN ✓/);
+  assert.deepEqual(p.errors, []);
+});
+
+test('a boy signs in with the class code, his name and his PIN', { skip }, async () => {
+  boy = await fresh();
+  await boy.getByText("I'm a student").waitFor();
+  await boy.getByLabel('Class code').fill((await alefCode()).toLowerCase());
+  await boy.getByRole('button', { name: 'Next' }).click();
+  await boy.locator('.stucard .welkid').first().waitFor();
+  assert.deepEqual(await boy.locator('.stucard .welkid').allTextContents(), ['Moshe'], 'only the boys of that class');
+  await boy.locator('.stucard .welkid', { hasText: 'Moshe' }).click();
+  await boy.getByLabel('PIN').fill('1111');
+  await boy.getByText('Not right - try again.').waitFor();
+  await boy.getByLabel('PIN').fill('4321');
+  await boy.locator('.tab').first().waitFor({ timeout: 15000 });
+  await boy.waitForTimeout(800);
+  assert.match(await boy.locator('.hname').innerText(), /Moshe/, 'straight to his own home screen');
+  assert.equal(await boy.evaluate(() => learners.map(l => l.name).join()), 'Moshe', 'he has nobody else on this computer');
+  // his work is saved to his account
+  const before = Number((await q("select data->>'pts' p from shoresh_docs d join shoresh_students s on d.path = 'progress/' || s.id where s.name = 'Moshe'"))[0].p);
+  await boy.evaluate(() => { mark(['w_kol'], true); flushSave(); });
+  await boy.waitForTimeout(1500);
+  const after = Number((await q("select data->>'pts' p from shoresh_docs d join shoresh_students s on d.path = 'progress/' || s.id where s.name = 'Moshe'"))[0].p);
+  assert.equal(after, before + 10);
+  assert.deepEqual(boy.errors, []);
+});
+
+test('he stays signed in, gets no teacher switch, and signing out takes him back to his class', { skip }, async () => {
+  await boy.reload();
+  await boy.locator('.tab').first().waitFor({ timeout: 15000 });
+  await boy.waitForTimeout(500);
+  assert.match(await boy.locator('.hname').innerText(), /Moshe/, 'still signed in after a reload');
+  await boy.evaluate(() => openSettings());
+  await boy.waitForTimeout(300);
+  assert.doesNotMatch(await boy.locator('body').innerText(), new RegExp(await boy.evaluate(() => tr().mlmd)),
+    'no teacher-mode row in his settings');
+  await boy.keyboard.press('Escape');
+  await boy.locator('#learnersel').selectOption('__out');
+  await boy.getByText("I'm a student").waitFor({ timeout: 15000 });
+  await boy.locator('.stucard .welkid').first().waitFor();
+  assert.deepEqual(await boy.locator('.stucard .welkid').allTextContents(), ['Moshe'],
+    'the computer remembers his class code, but he needs his PIN again');
+  assert.equal(await boy.locator('.tab').count() > 0 && await boy.locator('.hname').count(), 0);
+  assert.deepEqual(boy.errors, []);
+});
+
+test('a boy with no PIN yet is told to ask his teacher', { skip }, async () => {
+  const p = await fresh();
+  const code = (await q("select code from shoresh_classes where name = 'Beis'"))[0].code;
+  await p.getByLabel('Class code').fill(code);
+  await p.getByRole('button', { name: 'Next' }).click();
+  await p.locator('.stucard .welkid', { hasText: 'Levi' }).click();
+  await p.getByLabel('PIN').fill('0000');
+  await p.getByText("Your teacher hasn't made a PIN for you yet.").waitFor();
+  await p.getByLabel('Class code').count().then(n => assert.equal(n, 0));
+  // and a made-up code finds nothing
+  const p2 = await fresh();
+  await p2.getByLabel('Class code').fill('ZZZZZZ');
+  await p2.getByRole('button', { name: 'Next' }).click();
+  await p2.getByText('That code is not right.').waitFor();
+});

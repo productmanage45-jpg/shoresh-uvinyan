@@ -533,6 +533,9 @@ const TABORDER=[5,6,0,1,2,8,3,4,7];
    kept off the strip for everyone but the melamed working on it. The switch
    lives on this device: press and hold the name at the top. */
 let melamed=lsGet("melamed")===true;
+/* a boy signed in on his own (class code + PIN): no teacher screens, and
+   "switch student" signs him out instead of showing the class list */
+function stuSession(){return !!(window.SHORESH_AUTH&&SHORESH_AUTH.student);}
 /* Melamed mode used to be reachable only by holding the name in the corner for
    a second and a half - undiscoverable, and open to any boy who found it. It
    is a row in settings now, behind a code kept in the shared store so that one
@@ -962,7 +965,8 @@ function learnerSelect(){
      PIN. The only other choice goes back to the welcome page. */
   const o1=document.createElement("option");o1.value="__me";o1.textContent=rec?rec.name:"—";o1.selected=true;sel.appendChild(o1);
   const o2=document.createElement("option");o2.value="__out";
-  o2.textContent=lang==="yi"?"⇄ אַנדער תלמיד":"⇄ Switch student";sel.appendChild(o2);
+  o2.textContent=stuSession()?(lang==="yi"?"⇄ אַרויסגיין":"⇄ Sign out")
+    :(lang==="yi"?"⇄ אַנדער תלמיד":"⇄ Switch student");sel.appendChild(o2);
   sel.onchange=async()=>{ if(sel.value==="__out")signOut(); };
   return sel;
 }

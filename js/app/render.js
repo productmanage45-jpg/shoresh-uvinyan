@@ -224,7 +224,7 @@ function oops(where,e){
       box.appendChild(b);box.appendChild(t);
       box.appendChild(document.createTextNode(lang==="yi"?" דריק אויף אַ טאַב און פּרוביר נאָכאַמאָל.":" Tap a tab and try again."));
       const det=document.createElement("details");det.style.cssText="margin-top:6px;font-size:.8em;opacity:.8";
-      const su=document.createElement("summary");su.textContent=lang==="yi"?"פּרטים (פאַר דעם לערער)":"Details (for the teacher)";
+      const su=document.createElement("summary");su.textContent=lang==="yi"?"פּרטים (פאַר דעם מלמד)":"Details (for the teacher)";
       det.appendChild(su);det.appendChild(document.createTextNode(where+": "+String((e&&e.message)||e)));
       box.appendChild(det);return;
     }
@@ -705,6 +705,13 @@ setTimeout(()=>{ if(booting){ booting=false; render(); } },10000);
   if(cur&&absorbed[cur])cur=absorbed[cur];
   if(cur){const f=learners.find(l=>l.id===cur);if(f)rec=f;}
   if(!rec&&learners.length&&lsGet("cur"))rec=learners[0];
+  /* a boy signed in on his own goes straight to his own home screen */
+  if(stuSession()){
+    melamed=false;
+    const me=learners.find(l=>l.id===SHORESH_AUTH.student);
+    rec=me||null;
+    if(me){welcomed=true;atHome=true;}
+  }
   if(rec)lsSet("cur",rec.id);
   if(booting){ booting=false; render(); }
   const gone=Object.keys(absorbed);

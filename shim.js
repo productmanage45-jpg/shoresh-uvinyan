@@ -18,6 +18,16 @@
       const {data}=await sb.auth.getSession();
       AUTH.session=data&&data.session||null;
       AUTH.email=AUTH.session&&AUTH.session.user&&AUTH.session.user.email||"";
+      const u=AUTH.session&&AUTH.session.user;
+      /* a boy signed in on his own: an anonymous Supabase session, tied to him
+         by his class code and PIN (shoresh_student_login) */
+      AUTH.anon=!!(u&&u.is_anonymous);
+      /* nobody signed in: still find out whether the database has accounts,
+         so the first screen can offer the boys their own sign-in */
+      if(!AUTH.session){
+        try{const w=await sb.rpc("shoresh_whoami");
+          if(!w.error&&w.data&&typeof w.data==="object")AUTH.accounts=true;}catch(e){}
+      }
       if(AUTH.session){
         const r=await sb.rpc("shoresh_is_tutor");
         AUTH.isTutor=!r.error&&r.data===true;
@@ -28,13 +38,47 @@
           const w=await sb.rpc("shoresh_whoami");
           if(!w.error&&w.data&&typeof w.data==="object"){
             AUTH.accounts=true;AUTH.isAdmin=w.data.admin===true;
+            AUTH.student=w.data.student||null;
           }
         }catch(e){}
       }
     }catch(e){}
     return AUTH;
   })();
-  AUTH.accounts=false;AUTH.isAdmin=false;
+  AUTH.accounts=false;AUTH.isAdmin=false;AUTH.anon=false;AUTH.student=null;
+
+  /* ---------- a boy's own sign-in ---------- */
+  /* the names in a class, for him to tap his own; [] if the code is wrong */
+  AUTH.classNames=async function(code){
+    if(!sb)return {data:[],error:null};
+    try{const r=await sb.rpc("shoresh_class_names",{class_code:String(code||"")});
+      return {data:r.data||[],error:r.error||null};}catch(e){return {data:[],error:e};}
+  };
+  /* answers {ok:true} or {ok:false, why:"wrong"|"nopin"|"nostudent"|...}.
+     He stays signed in on this computer until he signs out. */
+  AUTH.studentLogin=async function(code,sid,pin){
+    if(!sb)return {ok:false,why:"nosession"};
+    try{
+      if(!AUTH.session){
+        const a=await sb.auth.signInAnonymously();
+        if(a.error)return {ok:false,why:"noanon"};
+        AUTH.session=a.data&&a.data.session||null;AUTH.anon=true;
+      }
+      const r=await sb.rpc("shoresh_student_login",{class_code:String(code||""),sid:sid,pin:String(pin||"")});
+      if(r.error)return {ok:false,why:"error"};
+      return r.data||{ok:false,why:"error"};
+    }catch(e){return {ok:false,why:"error"};}
+  };
+  AUTH.studentLogout=async function(){
+    if(sb){try{await sb.rpc("shoresh_student_logout");}catch(e){}}
+    await AUTH.signOut();
+  };
+  /* a teacher or tutor sets a boy's PIN (4 digits), or clears it with null */
+  AUTH.setPin=async function(sid,pin){
+    if(!sb)return {error:{message:"not configured"}};
+    try{const r=await sb.rpc("shoresh_set_pin",{sid:sid,pin:pin});return {error:r.error||null};}
+    catch(e){return {error:e};}
+  };
 
   /* ---------- classes, staff and who sees which boy ----------
      The database decides what each person may see and change; these only
@@ -147,7 +191,7 @@
   };
   window.claude={
     async use(name){
-      if(name==="db"){await AUTH.ready;return (sb&&AUTH.isTutor)?db:null;}
+      if(name==="db"){await AUTH.ready;return (sb&&(AUTH.isTutor||AUTH.student))?db:null;}
       if(name==="downloads")return downloads;
       return null;   /* Claude-only features (AI, dictation) are off on the website */
     }

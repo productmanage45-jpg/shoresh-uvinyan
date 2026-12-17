@@ -9,6 +9,8 @@ Originally built as a Claude artifact; this is the website version, with:
 - **Who sees whom** is decided in the database: an *admin* sees every boy and
   manages staff, classes and tutors; a *teacher* sees the boys in his classes; a
   *tutor* sees the boys assigned to him.
+- **Boys sign in on their own** with their class code, their name and a 4-number PIN,
+  at school or at home, and stay signed in on that computer until they sign out.
 - **The class** screen: add / remove students, set each one's starting level,
   and (admins) make classes, add staff, assign teachers and tutors.
 - Progress is saved in Supabase, so it is the same on every computer.
@@ -40,7 +42,11 @@ Originally built as a Claude artifact; this is the website version, with:
 3. **Supabase → Authentication → URL Configuration**: set *Site URL* to the website's
    address (e.g. `https://<user>.github.io/shoresh-uvinyan/`) and add the same address under
    *Redirect URLs*.
-4. Optional, Google sign-in: switch on Google under *Authentication → Providers*
+4. **Supabase → Authentication → Sign In / Providers**: switch on *Allow anonymous
+   sign-ins*. That is how a boy signs in on his own (class code, his name, his
+   4-number PIN) without an email address; the database ties the sign-in to him
+   only once his PIN is right. His teacher or tutor sets the PIN on the class page.
+5. Optional, Google sign-in: switch on Google under *Authentication → Providers*
    (it needs a Google Cloud OAuth client), then set `googleSignIn: true` in `config.js`.
 
 With `config.js` left empty the site runs in **demo mode**: everything works and is saved

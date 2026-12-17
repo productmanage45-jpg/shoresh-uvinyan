@@ -76,7 +76,8 @@ function openSettings(){
   /* Full screen is not a setting - it is a thing a boy flips on and off in
      the middle of a drill, so it lives as its own button beside the gear. */
 
-  {
+  /* a boy signed in on his own never gets the teacher-mode row */
+  if(!stuSession()){
     const rm=el("div","setrow");
     rm.appendChild(el("span","slab",tr().mlmd));
     if(melamed){

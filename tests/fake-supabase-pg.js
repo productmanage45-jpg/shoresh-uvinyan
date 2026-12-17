@@ -2,17 +2,24 @@
 // fake-supabase.js, every query goes to a REAL Postgres (through the test
 // server), run as the signed-in person, so the database's own rules decide
 // what comes back - the same rules Supabase applies on the live site.
-// Who is signed in comes from localStorage "test_who" (an email).
+// Who is signed in comes from localStorage "test_who": an email for staff,
+// or "anon:<uuid>" for a boy signed in on his own (an anonymous session).
 window.supabase = { createClient() {
   const who = () => localStorage.getItem('test_who') || '';
   const call = b => fetch('/__pg', { method: 'POST', body: JSON.stringify(Object.assign({ who: who() }, b)) })
     .then(r => r.json());
-  const session = () => who() ? { user: { email: who(), user_metadata: { pw_set: false } } } : null;
+  const session = () => !who() ? null : who().startsWith('anon:')
+    ? { user: { email: '', is_anonymous: true, user_metadata: {} } }
+    : { user: { email: who(), user_metadata: { pw_set: false } } };
   return {
     auth: {
       getSession: async () => ({ data: { session: session() } }),
       signInWithPassword: async () => ({ data: { session: session() }, error: null }),
       updateUser: async () => ({ error: null }),
+      signInAnonymously: async () => {
+        localStorage.setItem('test_who', 'anon:' + crypto.randomUUID());
+        return { data: { session: session() }, error: null };
+      },
       signOut: async () => { localStorage.removeItem('test_who'); return {}; }
     },
     rpc: (name, args) => call({ op: 'rpc', name, args: args || {} }),

@@ -16,15 +16,21 @@ async function pgRun(q) {
   const c = await pool.connect();
   try {
     await c.query('begin');
+    const anon = String(q.who || '').startsWith('anon:');
     await c.query("select set_config('request.jwt.claims', $1, true)",
-      [JSON.stringify(q.who ? { email: q.who, sub: '00000000-0000-0000-0000-000000000001' } : {})]);
+      [JSON.stringify(!q.who ? {} : anon ? { sub: q.who.slice(5), is_anonymous: true }
+        : { email: q.who, sub: '00000000-0000-0000-0000-000000000001' })]);
     await c.query('set local role ' + (q.who ? 'authenticated' : 'anon'));
     const v = [], P = x => { v.push(x !== null && typeof x === 'object' ? JSON.stringify(x) : x); return '$' + v.length; };
     const where = () => (q.filters || []).length ? ' where ' + q.filters.map(([k, x]) => ID(k) + ' = ' + P(x)).join(' and ') : '';
     const t = q.table && ID(q.table);
     let sql;
     if (q.op === 'rpc') {
-      sql = 'select ' + ID(q.name) + '(' + Object.keys(q.args).map(k => ID(k) + ' => ' + P(q.args[k])).join(', ') + ') as r';
+      const args = Object.keys(q.args).map(k => ID(k) + ' => ' + P(q.args[k])).join(', ');
+      // functions that return rows come back as a list, as supabase-js gives them
+      sql = q.name === 'shoresh_class_names'
+        ? 'select coalesce(json_agg(x), \'[]\') as r from ' + ID(q.name) + '(' + args + ') x'
+        : 'select ' + ID(q.name) + '(' + args + ') as r';
     } else if (q.op === 'select') {
       sql = 'select ' + String(q.cols || '*').split(',').map(x => x.trim() === '*' ? '*' : ID(x.trim())).join(', ') +
         ' from ' + t + where() + (q.order ? ' order by ' + ID(q.order) : '');

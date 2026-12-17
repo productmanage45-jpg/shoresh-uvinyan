@@ -93,7 +93,13 @@ function enterAs(r){flushSave();sess=null;medQ.length=0;mq=null;mFit=false;dq=nu
 const AUTH=window.SHORESH_AUTH||{configured:false,isTutor:true,email:""};
 let teacherOK=!AUTH.configured,welMsg="",authReady=!AUTH.configured;
 if(AUTH.ready)AUTH.ready.then(()=>{teacherOK=!!AUTH.isTutor;authReady=true;try{render();}catch(e){}});
-function signOut(){flushSave();welcomed=false;welMsg="";subView=null;lessonOn=false;
+async function signOut(){
+  if(stuSession()){
+    /* his work goes up first, then this computer forgets him */
+    flushSave();try{await saveChain;}catch(e){}
+    await SHORESH_AUTH.studentLogout();return;
+  }
+  flushSave();welcomed=false;welMsg="";subView=null;lessonOn=false;
   gSel=null;G=null;render();try{window.scrollTo({top:0});}catch(e){}}
 function wHero(t,sub){
   const top=el("div","welhero");
@@ -111,6 +117,79 @@ function wordsLearned(l){let wm=0;Object.keys(l.skills||{}).forEach(k=>{
       if(i<T){if(!(sk&&sk.m))wm++;}
       else if(sk&&sk.m&&sk.lc)wm--;}));}catch(e){}
   return wm;}
+/* ---------- a boy signs in on his own ----------
+   Class code (remembered on this computer), then his name, then his PIN.
+   He stays signed in here until he signs out. */
+let stuCode=null,stuNames=null,stuPick=null,stuMsg="",stuBusy=false;
+function studentCard(){
+  const yi=lang==="yi";
+  if(stuCode===null)stuCode=lsGet("ccode")||"";
+  const c=el("div","card welcard stucard");
+  c.appendChild(el("div","welh",yi?"איך בין אַ תלמיד":"I'm a student"));
+  const msg=el("div","welerr",stuMsg);
+  const load=async code=>{
+    stuBusy=true;stuMsg="";render();
+    const r=await SHORESH_AUTH.classNames(code);
+    stuBusy=false;
+    if(r.error||!r.data.length){stuNames=null;stuMsg=r.error
+        ?(yi?"עס האָט נישט געאַרבעט. פּרוביר נאָכאַמאָל.":"That didn't work. Try again.")
+        :(yi?"דער קאָד איז נישט ריכטיג.":"That code is not right.");}
+    else{stuCode=String(code).trim().toUpperCase();lsSet("ccode",stuCode);stuNames=r.data;}
+    render();
+  };
+  if(!stuNames){
+    /* 1. the class code - the computer remembers it, so this is once */
+    if(stuCode&&!stuMsg&&!stuBusy){load(stuCode);c.appendChild(el("div","note",tr().loading));return c;}
+    c.appendChild(el("div","note",yi?"שרייב אַריין דעם קאָד פון דיין כיתה.":"Type your class code."));
+    const r=el("div","welrow");r.style.marginTop="8px";
+    const inp=document.createElement("input");inp.type="text";inp.className="welin stucode";
+    inp.maxLength=6;inp.autocapitalize="characters";inp.autocomplete="off";inp.spellcheck=false;
+    inp.placeholder=yi?"קאָד":"Code";inp.value=stuCode||"";inp.setAttribute("aria-label",yi?"קאָד פון דער כיתה":"Class code");
+    const go=el("button","btn",yi?"ווייטער":"Next");go.type="button";go.disabled=stuBusy;
+    go.onclick=()=>{const v=(inp.value||"").trim();if(v.length<4){inp.focus();return;}load(v);};
+    inp.onkeydown=e=>{if(e.key==="Enter")go.onclick();};
+    r.appendChild(inp);r.appendChild(go);c.appendChild(r);c.appendChild(msg);
+    return c;
+  }
+  if(!stuPick){
+    /* 2. his name */
+    c.appendChild(el("div","note",yi?"דריק אויף דיין נאָמען.":"Tap your name."));
+    const g=el("div","welgrid");
+    stuNames.forEach(n=>{const b=el("button","welkid",n.name);b.type="button";
+      b.onclick=()=>{stuPick=n;stuMsg="";render();};g.appendChild(b);});
+    c.appendChild(g);c.appendChild(msg);
+    const other=el("button","welguest",yi?"אַן אַנדער כיתה":"A different class");other.type="button";
+    other.onclick=()=>{stuNames=null;stuCode="";stuMsg="";lsSet("ccode","");render();};
+    c.appendChild(other);
+    return c;
+  }
+  /* 3. his PIN: four numbers; it goes as soon as the fourth is typed */
+  c.appendChild(el("div","stuname",stuPick.name));
+  c.appendChild(el("div","note",yi?"שרייב אַריין דיין PIN (4 נומערן).":"Type your PIN (4 numbers)."));
+  const pin=document.createElement("input");pin.type="password";pin.className="welin pin stupin";
+  pin.inputMode="numeric";pin.maxLength=4;pin.autocomplete="off";pin.setAttribute("aria-label","PIN");
+  const try1=async()=>{
+    const v=(pin.value||"").replace(/\D/g,"");if(v.length!==4){pin.focus();return;}
+    pin.disabled=true;
+    const r=await SHORESH_AUTH.studentLogin(stuCode,stuPick.id,v);
+    if(r&&r.ok){lsSet("cur",stuPick.id);location.reload();return;}
+    pin.disabled=false;pin.value="";
+    stuMsg=(r&&r.why==="nopin")?(yi?"דיין מלמד האָט נאָך נישט געמאַכט קיין PIN פאַר דיר.":"Your teacher hasn't made a PIN for you yet.")
+      :(r&&r.why==="noanon")?(yi?"תלמידים קענען זיך נאָך נישט אַליין אַריינלייגן.":"Student sign-in isn't switched on yet.")
+      :(r&&r.why==="wrong")?(yi?"נישט ריכטיג — פּרוביר נאָכאַמאָל.":"Not right - try again.")
+      :(yi?"עס האָט נישט געאַרבעט. פּרוביר נאָכאַמאָל.":"That didn't work. Try again.");
+    msg.textContent=stuMsg;pin.focus();
+  };
+  pin.oninput=()=>{pin.value=pin.value.replace(/\D/g,"").slice(0,4);if(pin.value.length===4)try1();};
+  pin.onkeydown=e=>{if(e.key==="Enter")try1();};
+  const r=el("div","welrow");r.style.marginTop="8px";
+  const go=el("button","btn",yi?"אַריין":"Go in");go.type="button";go.onclick=try1;
+  r.appendChild(pin);r.appendChild(go);c.appendChild(r);c.appendChild(msg);
+  const back=el("button","welguest",yi?"דאָס בין איך נישט":"That's not me");back.type="button";
+  back.onclick=()=>{stuPick=null;stuMsg="";render();};c.appendChild(back);
+  setTimeout(()=>{try{pin.focus();}catch(e){}},60);
+  return c;
+}
 function viewWelcome(){
   const yi=lang==="yi";
   const w=el("div","wel");
@@ -119,8 +198,24 @@ function viewWelcome(){
       :"Learn the words of the Chumash, their shoroshim, and how a word is built."));
   const nc=el("div","card welcard");
   if(!authReady){nc.appendChild(el("div","note",tr().loading));w.appendChild(nc);host.appendChild(w);return;}
-  if(AUTH.configured&&!AUTH.session){
-    nc.appendChild(el("div","welh",yi?"דער לערער / מלמד לייגט זיך אַריין":"Tutor sign-in"));
+  if(AUTH.configured&&AUTH.student&&booting){
+    nc.appendChild(el("div","note",tr().loading));w.appendChild(nc);host.appendChild(w);return;
+  }
+  if(AUTH.configured&&AUTH.student){
+    /* signed in as a boy whose record is not there (removed, or not loaded) */
+    nc.appendChild(el("div","welh",yi?"מיר געפינען נישט דיין חשבון":"We can't find your account"));
+    nc.appendChild(el("div","note",store.failed
+      ?(yi?"עס האָט זיך נישט אָנגעלאָדן. פּרוביר נאָכאַמאָל.":"It didn't load. Try again.")
+      :(yi?"בעט דיין מלמד.":"Ask your teacher.")));
+    const rt=el("button","btn",yi?"נאָכאַמאָל":"Try again");rt.type="button";rt.style.marginTop="10px";
+    rt.onclick=()=>location.reload();nc.appendChild(rt);
+    const o=el("button","welguest",yi?"אַרויס":"Sign out");o.type="button";o.style.marginTop="8px";
+    o.onclick=()=>AUTH.studentLogout();nc.appendChild(o);
+    w.appendChild(nc);host.appendChild(w);return;
+  }
+  if(AUTH.configured&&(!AUTH.session||(AUTH.anon&&!AUTH.student))){
+    if(AUTH.accounts)w.appendChild(studentCard());
+    nc.appendChild(el("div","welh",AUTH.accounts?(yi?"מלמדים און טוטאָרן":"Teachers and tutors"):(yi?"דער לערער / מלמד לייגט זיך אַריין":"Tutor sign-in")));
     nc.appendChild(el("div","note",yi?"דער לערער לייגט זיך אַריין, און דערנאָך קלייבט ער דעם תלמיד."
                                     :"The tutor signs in, then picks the student."));
     const em=document.createElement("input");em.type="email";em.className="welin";em.style.width="100%";
@@ -296,20 +391,20 @@ function acctCards(w){
     const code=el("span","tcode",c.code);code.title=yi?"דער קאָד פון דער כיתה":"Class code";
     top.appendChild(code);r.appendChild(top);
     const ctl=el("div","trctl");
-    const tw=el("span","tlab");tw.appendChild(el("span",null,yi?"לערער":"Teachers"));
+    const tw=el("span","tlab");tw.appendChild(el("span",null,yi?"מלמדים":"Teachers"));
     const chips=el("span","tchips");
     const tch=ACCT.ct.filter(x=>x.class_id===c.id);
     if(!tch.length&&!adm)chips.appendChild(el("span","welwd","—"));
     tch.forEach(t=>{const ch=el("span","tchip",staffName(t.email));
       if(adm){const x=el("button","tx","\u2715");x.type="button";
-        x.setAttribute("aria-label",(yi?"אַראָפנעמען ":"Remove ")+staffName(t.email));
+        x.setAttribute("aria-label",(yi?"אַראָפּנעמען ":"Remove ")+staffName(t.email));
         x.onclick=()=>acctDo(A.setTeacher(c.id,t.email,false));ch.appendChild(x);}
       chips.appendChild(ch);});
     if(adm){const free=ACCT.staff.filter(s=>!tch.some(t=>t.email===s.email));
       if(free.length)chips.appendChild(selectOf(free.map(s=>[s.email,s.name||s.email]),"",
-        v=>{if(v)acctDo(A.setTeacher(c.id,v,true));},yi?"+ לערער":"+ Teacher"));}
+        v=>{if(v)acctDo(A.setTeacher(c.id,v,true));},yi?"+ מלמד":"+ Teacher"));}
     tw.appendChild(chips);ctl.appendChild(tw);
-    if(adm&&!n){const d=el("button","welguest tdel",yi?"אַראָפנעמען":"Remove");d.type="button";
+    if(adm&&!n){const d=el("button","welguest tdel",yi?"אַראָפּנעמען":"Remove");d.type="button";
       d.onclick=()=>acctDo(A.removeClass(c.id));ctl.appendChild(d);}
     r.appendChild(ctl);cc.appendChild(r);
   });
@@ -322,12 +417,12 @@ function acctCards(w){
     nm.onkeydown=e=>{if(e.key==="Enter")b.onclick();};
     r2.appendChild(nm);r2.appendChild(b);cc.appendChild(r2);
   }
-  cc.appendChild(el("div","note",yi?"דער קאָד איז וואָס די תלמידים וועלן אַרייַנשרייבן ווען זיי לייגן זיך אַליין אַריין."
+  cc.appendChild(el("div","note",yi?"דער קאָד איז וואָס די תלמידים וועלן אַריינשרייבן ווען זיי לייגן זיך אַליין אַריין."
     :"The code is what the boys will type when they sign in on their own."));
   w.appendChild(cc);
   if(!adm)return;
   const sc=el("div","card welcard");
-  sc.appendChild(el("div","welh",yi?"לערער, טוטאָרן און אַדמינס":"Teachers, tutors and admins"));
+  sc.appendChild(el("div","welh",yi?"מלמדים, טוטאָרן און אַדמינס":"Teachers, tutors and admins"));
   sc.appendChild(el("div","note",yi?"ווער עס שטייט דאָ קען זיך אַריינלייגן. וועמען ער זעט, באַשטימט די כיתה און די טוטאָרן אויבן. אַן אַדמין זעט אַלעמען און באַשטימט ווער איז ווער."
     :"Everyone here can sign in. Which boys he sees is set by the classes and tutors above. An admin sees everyone and decides who is who."));
   ACCT.staff.forEach(s=>{
@@ -336,7 +431,7 @@ function acctCards(w){
     const lb=el("label","tadm");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!s.is_admin;
     cb.onchange=()=>acctDo(A.setAdmin(s.email,cb.checked));
     lb.appendChild(cb);lb.appendChild(document.createTextNode(" "+(yi?"אַדמין":"Admin")));r.appendChild(lb);
-    if(s.email!==me){const x=el("button","welguest tdel",yi?"אַראָפנעמען":"Remove");x.type="button";
+    if(s.email!==me){const x=el("button","welguest tdel",yi?"אַראָפּנעמען":"Remove");x.type="button";
       x.onclick=()=>acctDo(A.removeStaff(s.email));r.appendChild(x);}
     sc.appendChild(r);
   });
@@ -458,14 +553,29 @@ function viewTeacher(){
       const chips=el("span","tchips");
       if(!tus.length&&!adm)chips.appendChild(el("span","welwd","—"));
       tus.forEach(t=>{const c=el("span","tchip",staffName(t.email));
-        if(adm){const x=el("button","tx","\u2715");x.type="button";x.title=yi?"אַראָפנעמען":"Remove";
-          x.setAttribute("aria-label",(yi?"אַראָפנעמען ":"Remove ")+staffName(t.email));
+        if(adm){const x=el("button","tx","\u2715");x.type="button";x.title=yi?"אַראָפּנעמען":"Remove";
+          x.setAttribute("aria-label",(yi?"אַראָפּנעמען ":"Remove ")+staffName(t.email));
           x.onclick=()=>acctDo(SHORESH_AUTH.acct.setTutor(l.id,t.email,false));c.appendChild(x);}
         chips.appendChild(c);});
       if(adm){const free=ACCT.staff.filter(s=>!tus.some(t=>t.email===s.email));
         if(free.length)chips.appendChild(selectOf(free.map(s=>[s.email,s.name||s.email]),"",
           v=>{if(v)acctDo(SHORESH_AUTH.acct.setTutor(l.id,v,true));},yi?"+ טוטאָר":"+ Tutor"));}
       tw.appendChild(chips);ctl.appendChild(tw);
+      /* his PIN, for signing in on his own: set it, or change it */
+      if(m){
+        const pw=el("span","tlab");
+        pw.appendChild(el("span",null,"PIN"+(m.has_pin?" \u2713":"")));
+        const pr=el("span","tchips");
+        const pi=document.createElement("input");pi.type="text";pi.className="welin pin";
+        pi.inputMode="numeric";pi.maxLength=4;pi.autocomplete="off";
+        pi.placeholder=m.has_pin?"····":"1234";pi.setAttribute("aria-label","PIN "+l.name);
+        pi.oninput=()=>{pi.value=pi.value.replace(/\D/g,"").slice(0,4);};
+        const ps=el("button","btn ghost",m.has_pin?(yi?"טוישן":"Change"):(yi?"שטעלן":"Set"));ps.type="button";
+        ps.onclick=()=>{if(pi.value.length!==4){pi.focus();return;}
+          acctDo(SHORESH_AUTH.setPin(l.id,pi.value));};
+        pi.onkeydown=e=>{if(e.key==="Enter")ps.onclick();};
+        pr.appendChild(pi);pr.appendChild(ps);pw.appendChild(pr);ctl.appendChild(pw);
+      }
     }
     if(acct&&!canManage(l.id)){/* a tutor works with him but does not remove him */}
     else if(tDel===l.id){
@@ -489,7 +599,7 @@ function viewTeacher(){
   if(acct){acctCards(w);}
   else if(AUTH.configured){
     const tc=el("div","card welcard");
-    tc.appendChild(el("div","welh",(FX.plain?(yi?"לערער":"Tutors"):(yi?"לערער (Google חשבונות)":"Tutors (Google accounts)"))));
+    tc.appendChild(el("div","welh",(FX.plain?(yi?"טוטאָרן":"Tutors"):(yi?"לערער (Google חשבונות)":"Tutors (Google accounts)"))));
     if(tutorList===null){tc.appendChild(el("div","note",tr().loading));loadTutors().then(render);}
     else{
       tutorList.forEach(t=>{
