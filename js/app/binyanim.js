@@ -48,7 +48,7 @@ function mixFoils(want,all,keyOf){
    needs a binyan expert: that is i2, and he deferred it. */
 function pairQs(){
   const by={};
-  const add=w=>{if(w&&w.b&&w.t&&w.sh&&binPick.indexOf(w.b)>=0)
+  const add=w=>{if(w&&w.b&&w.t&&w.sh&&binUsable(w.t)&&binPick.indexOf(w.b)>=0)
     ((by[w.sh]=by[w.sh]||{})[w.b]=by[w.sh][w.b]||[]).push(w);};
   Object.keys(W).forEach(k=>add(W[k]));
   BPOOL.forEach(add);
@@ -83,7 +83,16 @@ function pairQs(){
      Alternating holds it at 50%, which is honestly the chance of a
      two-button question. Measured, not assumed - see the drills doc. */
   const o=shuffle(out);
-  o.forEach((x,i)=>{x.ask=i%2;});
+  /* Alternate on LENGTH, not on which side of the pair is listed first:
+     with three pairs open, i%2 asked the same side twice, and "pick the
+     longer word" measured 57% at level 2 (2026-12-17). Asked-longer and
+     asked-shorter now take turns, from a random start each build, so the
+     expectation is exactly the 50% a two-button question is worth. */
+  const blen=t=>String(t).replace(/[\u0591-\u05C7]/g,"").length;
+  const start=Math.random()<.5;
+  o.forEach((x,i)=>{const l0=blen(x.w[0].t),l1=blen(x.w[1].t);
+    const wantLonger=((i%2)===0)===start;
+    x.ask=(l0===l1)?(i%2):((l0>l1)===wantLonger?0:1);});
   return o;
 }
 function binNarrow(){return binPick.length<2;}
@@ -283,6 +292,13 @@ function binyanLearn(){
      all seven at once, which is what made the levels look like they were not
      there at all. */
   const bcap=unlockedUpTo(BSETS,bIdsOf);
+  /* The standing line, where it cannot be missed: the meanings on these
+     cards are what a binyan usually does, never how to recognise it. */
+  {const sl=el("div","note");
+   sl.style.cssText="margin:10px 0;padding:10px 12px;border-radius:10px;border:2px solid var(--accent);font-weight:700;"+
+     (lang==="yi"?"direction:rtl;text-align:right":"direction:ltr;text-align:left;font-family:var(--f-en)");
+   if(lang==="yi")sl.textContent=BMEANLINE.yi;else sl.innerHTML=hebIsolate(BMEANLINE.en);
+   host.appendChild(sl);}
   const bgrid=el("div","bgrid");
   BINYANIM.forEach(b=>{
     const d=rec&&rec.skills["b_"+b.id];
@@ -292,7 +308,7 @@ function binyanLearn(){
     const nm=el("span","foldt",b.he);head.appendChild(nm);
     const gl=el("span","gl");
     gl.appendChild(el("b","lvn",(lang==="yi"?"לעוועל ":"Level ")+(li+1)));
-    if(!lk)gl.appendChild(document.createTextNode(" \u00b7 "+(lang==="yi"?b.fyi:b.efyi)));
+    if(!lk)gl.appendChild(document.createTextNode(" \u00b7 "+(lang==="yi"?(b.hfyi||b.fyi):(b.hefyi||b.efyi))));
     else{
       /* A locked binyan used to show a padlock and a level number and nothing
          else, so a boy looking for it could not tell whether he was in the
@@ -317,6 +333,14 @@ function binyanLearn(){
          column with a gap and there is a .fyi rule and an [dir="ltr"] .fyi
          rule - and the one line that appends it had never been written. */
       fx.appendChild(el("span","fyi",lang==="yi"?b.fyi:b.efyi));
+      /* Drills' finding, 2026-12-17: "hifil = causative" was taught as a
+         definition, and a melamed reasoned - correctly, from what he was
+         taught - that הִגִּיד cannot be hifil because nobody is caused to do
+         anything. The meaning is what a binyan USUALLY does; the shape is how
+         you know it. So פיעל and הפעיל say so on the card itself. */
+      if(b.hy){const hg=el("span","fyi");
+        if(lang==="yi")hg.textContent=b.hy;else hg.innerHTML=hebIsolate(b.he2);
+        hg.style.fontWeight="700";fx.appendChild(hg);}
       c.appendChild(fx);
       /* .lhbox is direction:rtl with the Hebrew font and its accent border on
          the inline start, so an English sentence landed right-aligned with its

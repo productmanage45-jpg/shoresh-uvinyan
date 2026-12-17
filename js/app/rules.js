@@ -613,50 +613,50 @@ function viewRules(){
   const B7=[
    {n:'קַל (פָּעַל)',
     ym:'ער טוט עס',em:'He does it',
-    ys:'קיין צוגעלייגטע אות — בלויז דער שורש',
-    es:'No added letter — just the shoresh',
+    ys:'אין עבר קומט גאָרנישט צו צום שורש, און אין דער מיטלסטער שורש־אות איז נישטאָ קיין דגש. אין עתיד שטייט פאָרנט אַן אות פון אית״ן',
+    es:'In the past nothing is added to the shoresh, and the middle ROOT letter has no דגש. In the future an אית״ן letter stands in front',
     ex:'בָּרָא · אָמַר · שָׁמַר',
     ymore:'די פּשוטע פאָרעם. ער טוט די זאַך אַליין.',
     emore:'The plain form. He does the thing himself.'},
    {n:'נִפְעַל',
     ym:'עס ווערט געטאָן צו אים',em:'It is done to him',
-    ys:'אַ נ׳ אין עבר, אַ דגש אין עתיד — ביי א ה ח ע ר קומט אַ צירי אַנשטאָט',
-    es:'A נ in the past, a דגש in the future — with א ה ח ע ר a צירי stands in for it',
+    ys:'אַ נ׳ פאַרן שורש אין עבר און אין הוה. אין עתיד ווערט די נ׳ איינגעשלונגען, און עס בלייבט אַ דגש אין דער ערשטער שורש־אות — ביי א ה ח ע ר קומט אַ צירי אַנשטאָט',
+    es:'A נ in front of the shoresh in the past and present. In the future the נ is swallowed and leaves a דגש in the FIRST ROOT letter — with א ה ח ע ר a צירי stands in for it',
     ex:'נִמְצָא · נִשְׁבַּע · יִקָּווּ',
     ymore:'דער פּאַסיוו פון קל. נישט ער טוט די זאַך — מען טוט זי מיט אים.',
     emore:'The passive of קל. He is not doing the thing — it is being done to him.'},
    {n:'פִּעֵל',
-    ym:'ער טוט עס שטאַרק',em:'He does it strongly',
-    ys:'אַ דגש אין דער מיטלסטער אות, אַ מ׳ אין בינוני — ביי א ה ח ע ר אַ צירי אָדער אַ קמץ אַנשטאָט',
-    es:'A דגש in the middle letter, a מ in the present — with א ה ח ע ר a צירי or קמץ stands in',
-    ex:'דִּבֶּר · צִוָּה · מְרַחֶפֶת',
-    ymore:'ווי קל, נאָר שטאַרקער: מער, אָדער נאָך אַ מאָל און נאָך אַ מאָל, אָדער מיט מער כוח.',
-    emore:'Like קל but stronger: more of it, or again and again, or with more force.'},
+    ym:'אָפט: ער טוט עס שטאַרק',em:'Often: he does it strongly',
+    ys:'אַ דגש אין דער מיטלסטער שורש־אות. אין עבר אַ חיריק אונטער דער ערשטער שורש־אות (דִּבֵּר); אין הוה און עתיד האָט די אות פאָרנט אַ שוא (מְדַבֵּר, יְדַבֵּר) — ביי א ה ח ע ר אין מיטן אַ צירי אָדער אַ קמץ אַנשטאָט',
+    es:'A דגש in the middle ROOT letter. In the past a חיריק under the first root letter (דִּבֵּר); in the present and future the letter in front carries a שוא (מְדַבֵּר, יְדַבֵּר) — with א ה ח ע ר in the middle a צירי or קמץ stands in',
+    ex:'דִּבֶּר · צִוָּה · יְדַבֵּר',
+    ymore:'אָפט ווי קל, נאָר שטאַרקער: מער, אָדער נאָך אַ מאָל און נאָך אַ מאָל. אָבער נישט תמיד — דִּבֵּר איז פשוט רעדן.',
+    emore:'Often like קל but stronger: more of it, or again and again. But not always — דִּבֵּר is simply speaking.'},
    {n:'פֻּעַל',
     ym:'עס ווערט געטאָן צו אים שטאַרק',em:'It is done to him strongly',
-    ys:'ווי פּיעל, אָבער מיט אַ קובוץ',
-    es:'Like פיעל but with a קובוץ',
+    ys:'אַ דגש אין דער מיטלסטער שורש־אות ווי ביי פיעל — נאָר די ערשטע שורש־אות האָט אַן ״אוּ״ (אַ קובוץ אָדער אַ שורוק). אין הוה און עתיד האָט די אות פאָרנט אַ שוא',
+    es:'A דגש in the middle ROOT letter as in פיעל — but the FIRST ROOT letter carries an "oo" (a קובוץ or a שורוק). In the present and future the letter in front carries a שוא',
     ex:'לֻקַּח · יֻלַּד · קֻבַּר',
     ymore:'דער פּאַסיוו פון פּיעל. דער זעלבער שטאַרקער פּועל, נאָר ער ווערט געטאָן צו אים.',
     emore:'The passive of פיעל. The same strong action, only it is being done to him.'},
    {n:'הִפְעִיל',
-    ym:'ער מאַכט אַן אַנדערן טאָן עס',em:'He makes someone else do it',
-    ys:'אַ ה׳ אין עבר, אַ מ׳ אין בינוני',
-    es:'A ה in the past, a מ in the present',
-    ex:'הִגִּיד · הוֹצֵאתִי · מַבְדִּיל',
-    ymore:'נישט ער טוט די זאַך — ער מאַכט אַז אַן אַנדערער זאָל זי טאָן.',
-    emore:'He is not doing the thing — he is making someone or something else do it.'},
+    ym:'געווענליך: ער מאַכט אַן אַנדערן טאָן',em:'Usually: he makes someone else do it',
+    ys:'אַן אות פאַרן שורש: אַ ה׳ אין עבר, אַ מ׳ אין הוה, אַ י׳ אין עתיד — אין הוה און עתיד מיט אַ פתח. און אַ חיריק מיט אַ י׳ פאַר דער לעצטער שורש־אות',
+    es:'A letter added in front of the shoresh: ה in the past, מ in the present, י in the future — with a פתח in the present and future. And a חיריק-י before the last ROOT letter',
+    ex:'הִגִּיד · הִבְדִּיל · מַבְדִּיל',
+    ymore:'געווענליך מאַכט ער אַז אַן אַנדערער זאָל טאָן. אָבער אַ סך פעלים וואוינען פשוט אין הפעיל: הִגִּיד (ער האָט דערציילט) מאַכט קיינעם נישט טאָן — און עס איז פונקט אַזוי אַ הפעיל.',
+    emore:'Usually he makes someone else do it. But many verbs simply live in הפעיל: הִגִּיד (he told) makes nobody do anything — and it is still a הפעיל.'},
    {n:'הֻפְעַל',
     ym:'מען מאַכט אַז עס זאָל געטאָן ווערן צו אים',em:'Someone makes it be done to him',
-    ys:'ווי הפעיל, אָבער מיט אַ שורוק אָדער אַ קובוץ',
-    es:'Like הפעיל but with a שורוק or קובוץ',
+    ys:'אַן אות פאַרן שורש ווי ביי הפעיל — ה׳ אין עבר, מ׳ אין הוה, י׳ אין עתיד — און די צוגעלייגטע אות האָט אַן ״אוּ״: אַ קובוץ, אַ שורוק, אָדער אַ קמץ קטן. דער שורש אַליין בלייבט ווי ער איז',
+    es:'A letter added in front as in הפעיל — ה in the past, מ in the present, י in the future — and that ADDED letter carries an "oo": a קובוץ, a שורוק, or a קמץ קטן. The shoresh itself is untouched',
     ex:'הוּרַד · וְהוּבָא · וַיֻּגַּד',
     ymore:'דער פּאַסיוו פון הפעיל.',
     emore:'The passive of הפעיל.'},
    {n:'הִתְפַּעֵל',
     ym:'ער טוט עס צו זיך אַליין',em:'He does it to himself',
-    ys:'הת׳ פאָרנט, ית׳ אין עתיד',
-    es:'הת at the front, ית in the future',
+    ys:'הִתְ פאָרנט אין עבר, מִתְ אין הוה, יִתְ אין עתיד, און אַ דגש אין דער מיטלסטער שורש־אות. ביי שׁ שׂ ס צ בייט זיך די ת׳ אויס מיט דער ערשטער שורש־אות: הִשְׁתַּמֵּר',
+    es:'הִתְ in front in the past, מִתְ in the present, יִתְ in the future, and a דגש in the middle ROOT letter. With שׁ שׂ ס צ the ת swaps places with the first root letter: הִשְׁתַּמֵּר',
     ex:'הִתְהַלֵּךְ · וַיִּתְחַבֵּא · וַיִּתְעַצֵּב',
     ymore:'דער וואָס טוט און דער וואָס מען טוט מיט אים איז דער זעלבער.',
     emore:'The one doing it and the one it is done to are the same person.'}
@@ -703,6 +703,59 @@ function viewRules(){
   host.appendChild(fold("rl_bin7",
     yB?"די זיבן בנינים":"The seven binyanim","",
     box=>{box.appendChild(c);},false,7));
+
+  /* HOW TO TELL WHICH BINYAN - Drills' handover, 2026-12-17. A binyan is
+     known by its SHAPE; the meaning only confirms afterwards. Every line
+     below came out of a fault a boy or a melamed actually hit. Both languages,
+     same lines, same examples. */
+  const HT=yB?{
+    t:'ווי אַזוי דערקענט מען אַ בנין?',
+    steps:['שרייב קודם אויס דעם שורש.',
+      'געפין די אותיות אינעם וואָרט וואָס זיינען נישט פונעם שורש.',
+      'קוק וועלכע נקודה עס שטייט אויף זיי.',
+      'ערשט יעצט קוק אויף דער באַדייטונג — נאָר כדי צו זען אַז דו האָסט גוט געטראָפן. פאַסט נישט די באַדייטונג? גיי צוריק צו נומער 1. די באַדייטונג איז נישט שטאַרקער ווי די פאָרעם.'],
+    lines:['די אות פאָרנט זאָגט דיר די משפחה. אַן ״אוּ״ זאָגט דיר אַז עס איז דער פאַסיוו (מען טוט צו אים). און וואו דאָס ״אוּ״ שטייט — אויף אַ שורש־אות אָדער אויף אַ צוגעלייגטער אות — דאָס זאָגט דיר צי עס איז פֻּעַל אָדער הֻפְעַל.',
+      'וַיְבָרֶךְ און וַיַּבְדֵּל הייבן זיך ביידע אָן מיט וַי. אין וַיְבָרֶךְ האָט די י׳ אַ שוא — די משפחה פון פִּעֵל. אין וַיַּבְדֵּל האָט די י׳ אַ פתח — די משפחה פון הִפְעִיל. די נקודה אויף דער אות פאָרנט מאַכט דעם גאַנצן חילוק.',
+      'דאָס ״אוּ״ איז נישט תמיד אַ קובוץ. אין הֻפְעַל איז עס אָפט אַ קמץ קטן, וואָס זעט אויס פונקט ווי אַ קמץ: הָגְלָה, מָשְׁזָר. אין פֻּעַל קען עס זיין אַ שורוק. קוק נישט נאָר אויף איין סימן — קוק וועלכע אות עס טראָגט.',
+      'ביי הִתְפַּעֵל: איז די ערשטע שורש־אות אַ שׁ, שׂ, ס אָדער צ, בייטן זיך די ת׳ און די אות אויס די ערטער: הִשְׁתַּמֵּר (שׁ-מ-ר), מִסְתַּתֵּר (ס-ת-ר). זוכסטו ״הִתְ״ פאָרנט, וועסטו עס דאָ נישט געפינען!']
+  }:{
+    t:'How to tell which binyan',
+    steps:['Write the shoresh down first.',
+      'Find the letters in the word that are NOT in the shoresh.',
+      'See what vowel is sitting on them.',
+      'Only now check the meaning — to confirm your answer, never to reach it. If the meaning does not fit, go back to step 1. The meaning does not overrule the shape.'],
+    lines:['The prefix tells you the family. A u-vowel tells you it is the passive. And where that u sits — on a root letter or on an added letter — tells פועל from הופעל.',
+      'Both וַיְבָרֶךְ and וַיַּבְדֵּל begin with וַי. The י of וַיְבָרֶךְ has a sheva — the פיעל family. The י of וַיַּבְדֵּל has a patach — the הפעיל family. The vowel on the prefix is the whole difference.',
+      'The u is not always a kubutz. In הופעל it is often a kamatz katan, written exactly like a kamatz: הָגְלָה, מָשְׁזָר. In פועל it can be a shuruk. Don\'t hunt for one mark — look at which letter is carrying it.',
+      'In התפעל: if the first root letter is שׁ, שׂ, ס or צ, the ת swaps places with it: הִשְׁתַּמֵּר (שׁ-מ-ר), מִסְתַּתֵּר (ס-ת-ר). Look for הִתְ in front and you will not find it there.']
+  };
+  const DG=yB?{
+    t:'דריי פאַלן מיטן דגש',
+    lines:['אַ דגש מיינט נישט תמיד אַז אַן אות איז טאָפל. אָפט איז עס אַן איינגעשלונגענע שורש־אות: אין הֻגַּד איז דער דגש אין דער ג׳ די נ׳ פונעם שורש (נ-ג-ד). אין יֻקַּח איז דער דגש אין דער ק׳ די ל׳ (ל-ק-ח). אין יִשָּׁמֵר איז דער דגש אין דער שׁ׳ די נ׳ פון נִפְעַל. אַלע דריי זעען אויס ווי פֻּעַל — און זיינען נישט.',
+      'אַ דגש קל: ב ג ד כ פ ת אין אָנהייב פון אַ וואָרט האָבן אָפט אַ דגש, און ער זאָגט גאָרנישט וועגן דעם בנין. דִּבֵּר האָט צוויי דגשים — נאָר דער צווייטער, אין דער ב׳, איז פון פִּעֵל.',
+      'א ה ח ע ר נעמען קיין מאָל נישט קיין דגש. אַ פִּעֵל אויף אַזאַ שורש ווייזט נישט קיין טאָפלטע אות: בֵּרֵךְ איז אַ פִּעֵל, און די ר׳ אין מיטן האָט גאָרנישט. דערפאַר ווערט די נקודה אויף דער ערשטער אות לענגער — אַ צירי. דאָרט גיי נאָך די נקודות, נישט נאָכן פינטל.']
+  }:{
+    t:'Three traps about the dagesh',
+    lines:['A dagesh is not always a doubling. Often it is a SWALLOWED root letter: in הֻגַּד the dagesh in the ג is the נ of the root (נ-ג-ד); in יֻקַּח the dagesh in the ק is the ל (ל-ק-ח); in יִשָּׁמֵר the dagesh in the שׁ is the נפעל\'s נ. All three look like פועל and are not.',
+      'A dagesh kal: ב ג ד כ פ ת at the start of a word often carry a dagesh, and it says nothing about the binyan. דִּבֵּר carries two dots — only the second one, in the ב, is the פיעל.',
+      'א ה ח ע ר never take a dagesh, so a פיעל built on one shows no doubling anywhere: בֵּרֵךְ is a פיעל whose middle letter carries nothing, and the vowel on the first root letter stretches to a tsere to make up for it. There, go by the vowels and not the dot.']
+  };
+  const para=(box,t,bold)=>{const d=el("div","body rulep");
+    if(yB)d.textContent=t;else{d.innerHTML=hebIsolate(t);
+      d.style.cssText="direction:ltr;text-align:left;font-family:var(--f-en)";}
+    d.style.marginTop="8px";if(bold)d.style.fontWeight="700";box.appendChild(d);};
+  host.appendChild(fold("rl_binhow",HT.t,"",box=>{
+    const ol=document.createElement("ol");ol.className="body rulep";
+    ol.style.cssText="margin:6px 0;padding-inline-start:1.6em;"+(yB?"direction:rtl":"direction:ltr;font-family:var(--f-en)");
+    HT.steps.forEach(t=>{const li=document.createElement("li");li.style.margin="6px 0";
+      if(yB)li.textContent=t;else li.innerHTML=hebIsolate(t);ol.appendChild(li);});
+    box.appendChild(ol);
+    para(box,yB?BMEANLINE.yi:BMEANLINE.en,true);
+    HT.lines.forEach(t=>para(box,t));
+  },false,7));
+  host.appendChild(fold("rl_dagesh",DG.t,"",box=>{
+    DG.lines.forEach((t,i)=>para(box,(i+1)+". "+t));
+  },false,7));
 
   /* The reason half the binyan examples look like they break their own סימן:
      five letters can never hold a דגש, so something else stands in for it. */
