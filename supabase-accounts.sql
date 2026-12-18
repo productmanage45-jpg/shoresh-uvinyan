@@ -52,6 +52,10 @@ create table if not exists public.shoresh_students (
   created_at timestamptz not null default now()
 );
 create index if not exists shoresh_students_class_idx on public.shoresh_students (class_id);
+-- 5 wrong PINs in a row lock his sign-in for 15 minutes (his teacher or tutor
+-- can unlock it sooner). Only for a while, so no boy can lock out another.
+alter table public.shoresh_students add column if not exists pin_fails int not null default 0;
+alter table public.shoresh_students add column if not exists pin_locked_until timestamptz;
 
 create table if not exists public.shoresh_student_tutors (
   student_id text not null references public.shoresh_students(id) on delete cascade,
@@ -210,8 +214,20 @@ begin
   end if;
   if pin is not null and pin !~ '^[0-9]{4}$' then raise exception 'A PIN is 4 digits.'; end if;
   update shoresh_students set
-    pin_hash = case when pin is null then null else extensions.crypt(pin, extensions.gen_salt('bf')) end
+    pin_hash = case when pin is null then null else extensions.crypt(pin, extensions.gen_salt('bf')) end,
+    pin_fails = 0, pin_locked_until = null
   where id = sid;
+end $$;
+
+-- his teacher or tutor lets him try again now, without changing the PIN
+create or replace function public.shoresh_unlock_pin(sid text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not shoresh_can_manage(sid) and not exists (
+       select 1 from shoresh_student_tutors where student_id = sid and email = shoresh_me()) then
+    raise exception 'Not your student.';
+  end if;
+  update shoresh_students set pin_fails = 0, pin_locked_until = null where id = sid;
 end $$;
 
 -- the names in a class, for the boy to tap his own (needs the class code)
@@ -229,20 +245,32 @@ language sql stable security definer set search_path = public as $$
   where length(coalesce(k, '')) >= 32 and key_hash = encode(extensions.digest(k, 'sha256'), 'hex');
 $$;
 
--- a boy signs in on this device. He may try as many times as he needs.
--- On the right PIN the device gets its key: {ok:true, key, student}.
+-- a boy signs in on this device. On the right PIN the device gets its key:
+-- {ok:true, key, student}. A wrong one answers {why:'wrong', left} - tries
+-- left before the lock - and the fifth in a row {why:'locked', minutes}.
 drop function if exists public.shoresh_student_logout();
 create or replace function public.shoresh_student_login(class_code text, sid text, pin text) returns json
 language plpgsql security definer set search_path = public as $$
 declare s shoresh_students; k text;
 begin
   select st.* into s from shoresh_students st join shoresh_classes c on c.id = st.class_id
-    where st.id = sid and c.code = upper(trim(class_code));
+    where st.id = sid and c.code = upper(trim(class_code))
+    for update of st;   -- one try at a time, so tries sent together still count
   if not found then return json_build_object('ok', false, 'why', 'nostudent'); end if;
   if s.pin_hash is null then return json_build_object('ok', false, 'why', 'nopin'); end if;
-  if s.pin_hash <> extensions.crypt(coalesce(pin, ''), s.pin_hash) then
-    return json_build_object('ok', false, 'why', 'wrong');
+  if s.pin_locked_until > now() then
+    return json_build_object('ok', false, 'why', 'locked',
+      'minutes', ceil(extract(epoch from s.pin_locked_until - now()) / 60)::int);
   end if;
+  if s.pin_hash <> extensions.crypt(coalesce(pin, ''), s.pin_hash) then
+    if s.pin_fails + 1 >= 5 then
+      update shoresh_students set pin_fails = 0, pin_locked_until = now() + interval '15 minutes' where id = s.id;
+      return json_build_object('ok', false, 'why', 'locked', 'minutes', 15);
+    end if;
+    update shoresh_students set pin_fails = s.pin_fails + 1 where id = s.id;
+    return json_build_object('ok', false, 'why', 'wrong', 'left', 5 - (s.pin_fails + 1));
+  end if;
+  update shoresh_students set pin_fails = 0, pin_locked_until = null where id = s.id;
   k := encode(extensions.gen_random_bytes(24), 'hex');
   insert into shoresh_student_keys (key_hash, student_id)
     values (encode(extensions.digest(k, 'sha256'), 'hex'), s.id);
@@ -299,12 +327,12 @@ begin
     on conflict (path) do update set data = excluded.data, updated_at = now();
 end $$;
 
-revoke execute on function public.shoresh_set_pin(text, text), public.shoresh_class_names(text),
+revoke execute on function public.shoresh_set_pin(text, text), public.shoresh_unlock_pin(text), public.shoresh_class_names(text),
   public.shoresh_student_login(text, text, text), public.shoresh_student_logout(text),
   public.shoresh_key_student(text), public.shoresh_stu_whoami(text), public.shoresh_stu_path_ok(text, text),
   public.shoresh_stu_get(text, text), public.shoresh_stu_list(text, text),
   public.shoresh_stu_set(text, text, jsonb) from public;
-grant execute on function public.shoresh_set_pin(text, text) to authenticated;
+grant execute on function public.shoresh_set_pin(text, text), public.shoresh_unlock_pin(text) to authenticated;
 grant execute on function public.shoresh_class_names(text), public.shoresh_student_login(text, text, text),
   public.shoresh_student_logout(text), public.shoresh_stu_whoami(text), public.shoresh_stu_get(text, text),
   public.shoresh_stu_list(text, text), public.shoresh_stu_set(text, text, jsonb) to anon, authenticated;
@@ -402,7 +430,7 @@ grant select, insert, delete on public.shoresh_students to authenticated;
 revoke all on public.shoresh_students, public.shoresh_student_keys from anon;
 revoke all on public.shoresh_student_keys from authenticated;
 revoke select, update on public.shoresh_students from authenticated;
-grant select (id, name, class_id, has_pin, created_at) on public.shoresh_students to authenticated;
+grant select (id, name, class_id, has_pin, pin_locked_until, created_at) on public.shoresh_students to authenticated;
 grant update (name, class_id) on public.shoresh_students to authenticated;
 
 -- ---------- bring over what is there now ----------

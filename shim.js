@@ -82,6 +82,12 @@
     location.reload();
   };
   /* a teacher or tutor sets a boy's PIN (4 digits), or clears it with null */
+  /* ...or lets him try again now, after 5 wrong tries locked it */
+  AUTH.unlockPin=async function(sid){
+    if(!sb)return {error:{message:"not configured"}};
+    try{const r=await sb.rpc("shoresh_unlock_pin",{sid:sid});return {error:r.error||null};}
+    catch(e){return {error:e};}
+  };
   AUTH.setPin=async function(sid,pin){
     if(!sb)return {error:{message:"not configured"}};
     try{const r=await sb.rpc("shoresh_set_pin",{sid:sid,pin:pin});return {error:r.error||null};}
@@ -110,7 +116,7 @@
       :res(T("shoresh_class_teachers").delete().eq("class_id",cid).eq("email",lc(email))),
     /* a boy on his own sees only himself */
     students:()=>AUTH.student?Promise.resolve({data:[{id:AUTH.student}],error:null})
-      :res(T("shoresh_students").select("id,name,class_id,has_pin").order("name")),
+      :res(T("shoresh_students").select("id,name,class_id,has_pin,pin_locked_until").order("name")),
     addStudent:(id,name,cid)=>res(T("shoresh_students").insert({id:id,name:name,class_id:cid})),
     moveStudent:(id,cid)=>res(T("shoresh_students").update({class_id:cid}).eq("id",id)),
     removeStudent:id=>res(T("shoresh_students").delete().eq("id",id)),

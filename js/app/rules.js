@@ -175,6 +175,10 @@ function studentCard(){
     if(r&&r.ok){lsSet("cur",stuPick.id);location.reload();return;}
     pin.disabled=false;pin.value="";
     stuMsg=(r&&r.why==="nopin")?(yi?"דיין מלמד האָט נאָך נישט געמאַכט קיין PIN פאַר דיר.":"Your teacher hasn't made a PIN for you yet.")
+      :(r&&r.why==="locked")?(yi?"צו פיל מאָל נישט ריכטיג. וואַרט "+(r.minutes||15)+" מינוט, אָדער בעט דיין מלמד."
+          :"Too many wrong tries. Wait "+(r.minutes||15)+" minutes, or ask your teacher.")
+      :(r&&r.why==="wrong"&&r.left<=2)?(yi?"נישט ריכטיג. דו קענסט נאָך פּרובירן "+r.left+" מאָל."
+          :"Not right. "+r.left+(r.left===1?" try":" tries")+" left.")
       :(r&&r.why==="wrong")?(yi?"נישט ריכטיג — פּרוביר נאָכאַמאָל.":"Not right - try again.")
       :(yi?"עס האָט נישט געאַרבעט. פּרוביר נאָכאַמאָל.":"That didn't work. Try again.");
     msg.textContent=stuMsg;pin.focus();
@@ -573,7 +577,14 @@ function viewTeacher(){
         ps.onclick=()=>{if(pi.value.length!==4){pi.focus();return;}
           acctDo(SHORESH_AUTH.setPin(l.id,pi.value));};
         pi.onkeydown=e=>{if(e.key==="Enter")ps.onclick();};
-        pr.appendChild(pi);pr.appendChild(ps);pw.appendChild(pr);ctl.appendChild(pw);
+        pr.appendChild(pi);pr.appendChild(ps);
+        /* 5 wrong tries locked it for a while: let him in now */
+        if(m.pin_locked_until&&new Date(m.pin_locked_until)>new Date()){
+          pr.appendChild(el("span","tchip tlock",yi?"🔒 פאַרשלאָסן":"🔒 Locked"));
+          const un=el("button","btn ghost",yi?"אויפמאַכן":"Unlock");un.type="button";
+          un.onclick=()=>acctDo(SHORESH_AUTH.unlockPin(l.id));pr.appendChild(un);
+        }
+        pw.appendChild(pr);ctl.appendChild(pw);
       }
     }
     if(acct&&!canManage(l.id)){/* a tutor works with him but does not remove him */}

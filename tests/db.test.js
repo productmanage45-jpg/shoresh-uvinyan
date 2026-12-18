@@ -168,7 +168,7 @@ const call = (fn, ...a) => boy(async ({ q }) =>
 test('a boy signs in with his class code and PIN, and then sees only himself', { skip }, async () => {
   const names = await boy(({ q }) => q('select * from shoresh_class_names($1)', [CODE2.toLowerCase()]));
   assert.deepEqual(names, [{ id: 's3', name: 'Levi' }]);
-  assert.deepEqual(await login('9999'), { ok: false, why: 'wrong' });
+  assert.deepEqual(await login('9999'), { ok: false, why: 'wrong', left: 4 });
   assert.deepEqual(await login('1234', 'WRONG1'), { ok: false, why: 'nostudent' },
     'nor does the right PIN with the wrong class code');
   const r = await login('1234');
@@ -202,11 +202,30 @@ test('a boy signs in with his class code and PIN, and then sees only himself', {
   assert.equal((await db.query('select count(*)::int n from shoresh_student_keys where key_hash = $1', [k2])).rows[0].n, 0);
 });
 
-test('wrong PINs never lock him out', { skip }, async () => {
-  for (let i = 0; i < 12; i++) assert.equal((await login('0000')).why, 'wrong');
-  assert.equal((await login('1234')).ok, true, 'after any number of wrong tries, the right PIN works');
+test('5 wrong PINs in a row lock him out for 15 minutes', { skip }, async () => {
+  for (let left = 4; left >= 1; left--) assert.deepEqual(await login('0000'), { ok: false, why: 'wrong', left });
+  assert.deepEqual(await login('0000'), { ok: false, why: 'locked', minutes: 15 }, 'the fifth wrong try locks it');
+  assert.equal((await login('1234')).why, 'locked', 'while locked, even the right PIN waits');
+  // after the 15 minutes, he may try again, with 5 fresh tries
+  await db.query("update shoresh_students set pin_locked_until = now() - interval '1 second' where id = 's3'");
+  assert.deepEqual(await login('0000'), { ok: false, why: 'wrong', left: 4 });
+  assert.equal((await login('1234')).ok, true);
+  assert.deepEqual(await login('0000'), { ok: false, why: 'wrong', left: 4 }, 'the right PIN starts the count again');
+});
+
+test('his teacher or tutor can unlock him, and nobody else', { skip }, async () => {
+  for (let i = 0; i < 5; i++) await login('0000');
+  assert.equal((await login('1234')).why, 'locked');
+  await as('t2@x', async ({ q }) => {
+    const r = (await q("select pin_locked_until from shoresh_students where id = 's3'"))[0];
+    assert.ok(r.pin_locked_until > new Date(), 'his teacher sees that he is locked');
+  });
+  await as('t1@x', async ({ fails }) => assert.match(await fails("select shoresh_unlock_pin('s3')") || '', /Not your student/));
+  await as('tu@x', ({ q }) => q("select shoresh_unlock_pin('s3')"), true);
+  assert.equal((await login('1234')).ok, true, 'his tutor unlocked him');
+  for (let i = 0; i < 5; i++) await login('0000');
   await as('t2@x', ({ q }) => q("select shoresh_set_pin('s3', '4321')"), true);
-  assert.equal((await login('4321')).ok, true, 'and his teacher can change it');
+  assert.equal((await login('4321')).ok, true, 'a new PIN unlocks him too');
   assert.equal((await login('1234')).why, 'wrong', 'and the old one stops working');
 });
 

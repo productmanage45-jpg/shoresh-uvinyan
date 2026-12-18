@@ -596,6 +596,7 @@ body.welcoming .ctrls .tabs{display:none}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px}
 .tchip{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent);
   border-radius:99px;padding:4px 6px 4px 12px;font-size:.9rem;font-weight:600}
+.tchip.tlock{background:var(--bad-bg);color:var(--bad);padding:4px 12px}
 .tchip .tx{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;
   min-width:32px;min-height:32px;border-radius:99px}
 .tchip .tx:hover{background:rgba(0,0,0,.08)}

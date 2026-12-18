@@ -234,6 +234,36 @@ test('he stays signed in, gets no teacher switch, and signing out takes him back
   assert.deepEqual(boy.errors, []);
 });
 
+test('5 wrong PINs lock him out until his teacher unlocks him', { skip }, async () => {
+  const p = await fresh();
+  await p.getByLabel('Class code').fill(await alefCode());
+  await p.getByRole('button', { name: 'Next' }).click();
+  await p.locator('.stucard .welkid', { hasText: 'Moshe' }).click();
+  for (const want of ['Not right - try again.', 'Not right - try again.', 'Not right. 2 tries left.', 'Not right. 1 try left.']) {
+    await p.getByLabel('PIN').fill('0000');
+    await p.getByText(want).waitFor();
+    await p.locator('.stupin:not([disabled])').waitFor();
+  }
+  await p.getByLabel('PIN').fill('0000');
+  await p.getByText('Too many wrong tries. Wait 15 minutes, or ask your teacher.').waitFor();
+  await p.locator('.stupin:not([disabled])').waitFor();
+  await p.getByLabel('PIN').fill('4321');
+  await p.getByText('Too many wrong tries. Wait 15 minutes, or ask your teacher.').waitFor();
+  assert.equal(await p.locator('.hname').count(), 0, 'even the right PIN waits');
+  // his teacher unlocks him from the class page
+  const t = await as('t1@x.org');
+  await classPage(t);
+  const row = t.locator('.trow').filter({ hasText: 'Moshe' });
+  await row.getByText('Locked').waitFor();
+  await row.getByRole('button', { name: 'Unlock' }).click();
+  await settle(t);
+  assert.equal(await row.getByText('Locked').count(), 0);
+  await p.getByLabel('PIN').fill('4321');
+  await p.locator('.hname').waitFor({ timeout: 15000 });
+  assert.match(await p.locator('.hname').innerText(), /Moshe/);
+  assert.deepEqual(p.errors, []); assert.deepEqual(t.errors, []);
+});
+
 test('a boy with no PIN yet is told to ask his teacher', { skip }, async () => {
   const p = await fresh();
   const code = (await q("select code from shoresh_classes where name = 'Beis'"))[0].code;
