@@ -330,6 +330,8 @@ function viewTLogin(){
   host.appendChild(w);setTimeout(()=>{try{pw.focus();}catch(e){}},60);
 }
 let tDel=null,tutorList=null,tutErr="";
+/* the class page, grouped by class: which classes are open, and the "find a boy" box */
+let openCls=new Map(),stuFind="",findBox=null;
 async function loadTutors(){
   if(!AUTH.client){tutorList=[];return;}
   const {data,error}=await AUTH.client.from("shoresh_tutors").select("email,name").order("email");
@@ -367,7 +369,12 @@ function myClasses(){
   const me=acctMe();
   return ACCT.classes.filter(c=>ACCT.ct.some(x=>x.class_id===c.id&&x.email===me));
 }
-function stuMeta(id){return ACCT&&ACCT.students.find(s=>s.id===id)||null;}
+/* looked up for every row on every redraw, so kept in a map (a school is 600+ boys) */
+let stuMap=null,stuMapOf=null;
+function stuMeta(id){
+  if(!ACCT)return null;
+  if(stuMapOf!==ACCT.students){stuMapOf=ACCT.students;stuMap=new Map(ACCT.students.map(x=>[x.id,x]));}
+  return stuMap.get(id)||null;}
 function canManage(id){
   if(SHORESH_AUTH.isAdmin)return true;
   const m=stuMeta(id);return !!(m&&myClasses().some(c=>c.id===m.class_id));
@@ -532,8 +539,8 @@ function viewTeacher(){
     sel.onchange=async()=>{l.tlv=Object.assign({},l.tlv||{});l.tlv[key]=+sel.value;await setClassLv(l.id,key,+sel.value);};
     return sel;
   };
-  real.forEach(l=>{
-    const r=el("div","trow");
+  const rowOf=l=>{
+    const r=el("div","trow tstu");
     const top=el("div","trtop");
     top.appendChild(el("span","welnm",l.name));
     top.appendChild(el("span","welwd",wordsLearned(l)+" "+(yi?"ווערטער":"words")+" · "+medCount(l)+" "+(yi?"מעדאַלן":"medals")));
@@ -601,8 +608,49 @@ function viewTeacher(){
       d.onclick=()=>{tDel=l.id;render();};ctl.appendChild(d);
     }
     r.appendChild(ctl);
-    list.appendChild(r);
-  });
+    return r;
+  };
+  if(!acct||!ACCT)real.forEach(l=>list.appendChild(rowOf(l)));
+  else{
+    /* one group per class, closed until it is opened: an admin's page holds
+       the whole school, so only the open classes are drawn */
+    const byCls=new Map();
+    real.forEach(l=>{const m=stuMeta(l.id),k=m&&m.class_id||"";
+      if(!byCls.has(k))byCls.set(k,[]);byCls.get(k).push(l);});
+    const groups=ACCT.classes.filter(c=>byCls.has(c.id)).map(c=>({id:c.id,name:c.name,code:c.code,boys:byCls.get(c.id)}));
+    if(byCls.has(""))groups.push({id:"",name:yi?"אָן אַ כיתה":"No class",boys:byCls.get("")});
+    /* a small school starts with every class open, a big one closed */
+    const openDef=groups.length===1||real.length<=30;
+    /* find a boy anywhere in the school */
+    if(real.length>30){
+      const fr=el("div","welrow tfindrow");
+      /* the same box every time, so nothing typed is lost while the page redraws */
+      if(!findBox){findBox=document.createElement("input");findBox.type="search";findBox.className="welin tfind";
+        findBox.oninput=()=>{stuFind=findBox.value;const at=findBox.selectionStart;render();
+          findBox.focus();try{findBox.setSelectionRange(at,at);}catch(e){}};}
+      const fi=findBox;fi.placeholder=yi?"זוך אַ תלמיד":"Find a student";fi.setAttribute("aria-label",fi.placeholder);
+      if(fi.value!==stuFind)fi.value=stuFind;
+      fr.appendChild(fi);list.appendChild(fr);
+    }
+    const q=stuFind.trim().toLowerCase();
+    if(q){
+      const hits=real.filter(l=>String(l.name).toLowerCase().includes(q));
+      if(!hits.length)list.appendChild(el("div","note",yi?"קיינער נישט געפונען.":"Nobody found."));
+      hits.slice(0,40).forEach(l=>{const m=stuMeta(l.id),c=m&&ACCT.classes.find(x=>x.id===m.class_id);
+        if(c)list.appendChild(el("div","tgrpof",c.name));list.appendChild(rowOf(l));});
+      if(hits.length>40)list.appendChild(el("div","note",(yi?"און נאָך ":"And ")+(hits.length-40)+(yi?" — שרייב מער.":" more - type more of the name.")));
+    }else groups.forEach(g=>{
+      const open=openCls.has(g.id)?openCls.get(g.id):openDef;
+      const h=el("button","tgrp"+(open?" open":""));h.type="button";h.setAttribute("aria-expanded",open?"true":"false");
+      h.appendChild(el("span","tgarrow",open?"\u25BE":"\u25B8"));
+      h.appendChild(el("span","tgname",g.name));
+      h.appendChild(el("span","tgcount",g.boys.length+" "+(yi?(g.boys.length===1?"תלמיד":"תלמידים"):(g.boys.length===1?"student":"students"))));
+      if(g.code)h.appendChild(el("span","tcode",g.code));
+      h.onclick=()=>{openCls.set(g.id,!open);render();};
+      list.appendChild(h);
+      if(open){const b=el("div","tgbody");g.boys.forEach(l=>b.appendChild(rowOf(l)));list.appendChild(b);}
+    });
+  }
   list.appendChild(el("div","note",yi?"דער לעוועל איז וואו ער הויבט אָן; ווען ער קען אים, גייט ער ווייטער אַליין."
     :"The level is where he starts; once he knows it, he moves up by himself."));
   w.appendChild(list);

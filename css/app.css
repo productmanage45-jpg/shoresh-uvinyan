@@ -2364,3 +2364,17 @@ body.welcoming .topin .ctrls>#homebtn{margin-inline-start:auto}
   .topin>.ctrls>.lang,.topin>.ctrls>.sndbtn{order:1!important}
   .topin>.ctrls>.lang:not([hidden]),.topin>.ctrls>#homebtn{margin-inline-start:auto}
 }
+/* the class page, grouped by class */
+.tgrp{display:flex;align-items:center;gap:10px;width:100%;text-align:start;font:inherit;cursor:pointer;
+  background:var(--accent-soft);color:inherit;border:2px solid var(--line);border-radius:14px;
+  padding:10px 12px;margin-bottom:8px}
+.tgrp:hover{border-color:var(--accent)}
+.tgrp.open{border-color:var(--accent)}
+.tgarrow{color:var(--accent);font-size:1.1rem;width:1em}
+.tgname{font-weight:700}
+.tgcount{color:var(--muted);font-size:.9rem;margin-inline-start:auto}
+.tgrp .tcode{margin-inline-start:0}
+.tgbody{padding-inline-start:14px;margin-bottom:12px}
+.tfindrow{margin-bottom:12px}
+.tfind{width:100%}
+.tgrpof{color:var(--muted);font-size:.85rem;font-weight:600;margin:6px 2px 4px}

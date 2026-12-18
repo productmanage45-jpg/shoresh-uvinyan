@@ -279,3 +279,25 @@ test('a boy with no PIN yet is told to ask his teacher', { skip }, async () => {
   await p2.getByRole('button', { name: 'Next' }).click();
   await p2.getByText('That code is not right.').waitFor();
 });
+
+test('a big school: the class page is grouped by class, and a boy can be found by name', { skip }, async () => {
+  // 35 more boys in Beis, so the school is past the size where every class starts open
+  await q(`insert into shoresh_students (id, name, class_id)
+    select 'big' || g, 'Boy ' || g, (select id from shoresh_classes where name = 'Beis') from generate_series(1, 35) g`);
+  await q(`insert into shoresh_docs (path, coll, data)
+    select 'progress/big' || g, 'progress', jsonb_build_object('id', 'big' || g, 'name', 'Boy ' || g) from generate_series(1, 35) g`);
+  const p = await as('admin@x.org');
+  await classPage(p);
+  const groups = p.locator('.tgrp');
+  await groups.first().waitFor();
+  assert.ok(await groups.count() >= 2, 'one heading per class');
+  assert.equal(await p.locator('.tstu .welnm', { hasText: 'Boy 7' }).count(), 0, 'closed until it is opened');
+  await groups.filter({ hasText: 'Beis' }).click();
+  await p.locator('.tstu .welnm', { hasText: /^Boy 7$/ }).waitFor();
+  await groups.filter({ hasText: 'Beis' }).click();
+  assert.equal(await p.locator('.tstu .welnm', { hasText: 'Boy 7' }).count(), 0, 'and closes again');
+  await p.locator('.tfind').pressSequentially('Boy 12');
+  assert.equal(await p.locator('.tfind').inputValue(), 'Boy 12', 'nothing typed is lost');
+  assert.deepEqual(await p.locator('.tstu .welnm').allTextContents(), ['Boy 12']);
+  assert.deepEqual(p.errors, []);
+});
