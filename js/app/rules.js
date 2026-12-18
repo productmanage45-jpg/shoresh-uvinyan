@@ -175,7 +175,6 @@ function studentCard(){
     if(r&&r.ok){lsSet("cur",stuPick.id);location.reload();return;}
     pin.disabled=false;pin.value="";
     stuMsg=(r&&r.why==="nopin")?(yi?"דיין מלמד האָט נאָך נישט געמאַכט קיין PIN פאַר דיר.":"Your teacher hasn't made a PIN for you yet.")
-      :(r&&r.why==="noanon")?(yi?"תלמידים קענען זיך נאָך נישט אַליין אַריינלייגן.":"Student sign-in isn't switched on yet.")
       :(r&&r.why==="wrong")?(yi?"נישט ריכטיג — פּרוביר נאָכאַמאָל.":"Not right - try again.")
       :(yi?"עס האָט נישט געאַרבעט. פּרוביר נאָכאַמאָל.":"That didn't work. Try again.");
     msg.textContent=stuMsg;pin.focus();
@@ -213,7 +212,7 @@ function viewWelcome(){
     o.onclick=()=>AUTH.studentLogout();nc.appendChild(o);
     w.appendChild(nc);host.appendChild(w);return;
   }
-  if(AUTH.configured&&(!AUTH.session||(AUTH.anon&&!AUTH.student))){
+  if(AUTH.configured&&!AUTH.session){
     if(AUTH.accounts)w.appendChild(studentCard());
     nc.appendChild(el("div","welh",AUTH.accounts?(yi?"מלמדים און טוטאָרן":"Teachers and tutors"):(yi?"דער לערער / מלמד לייגט זיך אַריין":"Tutor sign-in")));
     nc.appendChild(el("div","note",yi?"דער לערער לייגט זיך אַריין, און דערנאָך קלייבט ער דעם תלמיד."

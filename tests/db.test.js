@@ -24,11 +24,11 @@ const skip = !URL && 'set DATABASE_URL to run the database tests';
 
 /* run fn as one signed-in visitor, then undo everything it did unless keep */
 async function as(who, fn, keep) {
-  const claims = who === null ? {} : who.includes('@') ? { email: who, sub: '00000000-0000-0000-0000-' + '0'.repeat(12) } : { sub: who };
+  const claims = who === null || who === 'anon' ? {} : who.includes('@') ? { email: who, sub: '00000000-0000-0000-0000-' + '0'.repeat(12) } : { sub: who };
   await db.query('begin');
   try {
     await db.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify(claims)]);
-    await db.query('set local role authenticated');
+    await db.query('set local role ' + (who === 'anon' ? 'anon' : 'authenticated'));
     const out = await fn({ q: async (t, v) => (await db.query(t, v)).rows,
       fails: async (t, v) => { await db.query('savepoint s'); try { await db.query(t, v); } catch (e) { await db.query('rollback to savepoint s'); return e.message; } await db.query('release savepoint s'); return null; } });
     await db.query(keep ? 'commit' : 'rollback');
@@ -157,37 +157,57 @@ test('nobody can read a PIN', { skip }, async () => {
   });
 });
 
+// a boy's own device is not signed in to Supabase at all: it only holds the
+// key his PIN got it
+const boy = (fn, keep) => as('anon', fn, keep);
+const login = (pin, code) => boy(async ({ q }) =>
+  (await q('select shoresh_student_login($1, $2, $3) r', [code || CODE2, 's3', pin]))[0].r, true);
+const call = (fn, ...a) => boy(async ({ q }) =>
+  (await q('select ' + fn + '(' + a.map((_, i) => '$' + (i + 1)).join(', ') + ') r', a))[0].r, true);
+
 test('a boy signs in with his class code and PIN, and then sees only himself', { skip }, async () => {
-  const dev = '11111111-1111-1111-1111-111111111111';
-  const names = await as(dev, ({ q }) => q('select * from shoresh_class_names($1)', [CODE2.toLowerCase()]));
+  const names = await boy(({ q }) => q('select * from shoresh_class_names($1)', [CODE2.toLowerCase()]));
   assert.deepEqual(names, [{ id: 's3', name: 'Levi' }]);
-  const login = pin => as(dev, async ({ q }) => (await q('select shoresh_student_login($1, $2, $3) r', [CODE2, 's3', pin]))[0].r, true);
   assert.deepEqual(await login('9999'), { ok: false, why: 'wrong' });
-  assert.deepEqual(await as(dev, ({ q }) => saved(q)), [], 'a wrong PIN opens nothing');
-  assert.deepEqual(await as(dev, async ({ q }) => (await q('select shoresh_student_login($1, $2, $3) r', ['WRONG1', 's3', '1234']))[0].r),
-    { ok: false, why: 'nostudent' }, 'nor does the right PIN with the wrong class code');
-  assert.deepEqual(await login('1234'), { ok: true });
-  await as(dev, async ({ q, fails }) => {
-    assert.deepEqual(await saved(q), ['levels/s3', 'progress/s3']);
-    assert.deepEqual(ids(await q('select id from shoresh_students')), ['s3']);
-    assert.equal((await q("update shoresh_docs set data = '{\"name\":\"Levi\",\"pts\":2}' where path = 'progress/s3' returning path")).length, 1,
-      'he can save his own work');
-    assert.equal((await q("select path from shoresh_docs where path = 'class/settings'")).length, 0);
-    assert.equal((await q("delete from shoresh_docs where path = 'progress/s3' returning path")).length, 0, 'he cannot delete his work');
-    assert.ok(await fails('insert into shoresh_students (id, name, class_id) values ($1, $2, $3)', ['n3', 'Me2', C2]));
-    assert.deepEqual((await q('select shoresh_whoami() w'))[0].w, { email: null, staff: false, admin: false, student: 's3' });
+  assert.deepEqual(await login('1234', 'WRONG1'), { ok: false, why: 'nostudent' },
+    'nor does the right PIN with the wrong class code');
+  const r = await login('1234');
+  assert.equal(r.ok, true); assert.equal(r.student, 's3'); assert.ok(r.key.length >= 32);
+  const k = r.key;
+  assert.deepEqual(await call('shoresh_stu_whoami', k), { student: 's3', name: 'Levi' });
+  assert.deepEqual(await call('shoresh_stu_get', k, 'progress/s3'), { name: 'Levi' });
+  assert.ok(await call('shoresh_stu_get', k, 'levels/s3'));
+  assert.deepEqual((await call('shoresh_stu_list', k, 'progress')).map(d => d.path), ['progress/s3']);
+  assert.equal(await call('shoresh_stu_get', k, 'progress/s2'), null, 'not another boy');
+  assert.equal(await call('shoresh_stu_get', k, 'class/settings'), null, 'not the class settings');
+  await call('shoresh_stu_set', k, 'progress/s3', { name: 'Levi', pts: 2 });
+  assert.equal((await db.query("select data->>'pts' p from shoresh_docs where path = 'progress/s3'")).rows[0].p, '2',
+    'he can save his own work');
+  await assert.rejects(call('shoresh_stu_set', k, 'progress/s2', { name: 'X' }), /not allowed/);
+  await assert.rejects(call('shoresh_stu_set', k, 'class/settings', {}), /not allowed/);
+  await assert.rejects(call('shoresh_stu_get', 'made-up-key-made-up-key-made-up-key', 'progress/s3'), /not signed in/);
+  // the key alone opens no table directly
+  await boy(async ({ fails }) => {
+    assert.ok(await fails('select * from shoresh_student_keys'));
+    assert.ok(await fails('select id from shoresh_students'));
   });
-  await as(dev, ({ q }) => q('select shoresh_student_logout()'), true);
-  assert.deepEqual(await as(dev, ({ q }) => saved(q)), [], 'after signing out, nothing');
+  assert.deepEqual(await boy(({ q }) => saved(q)), [], 'and without the functions he sees nothing');
+  // a second device has its own key; signing out on one leaves the other
+  const k2 = (await login('1234')).key;
+  await call('shoresh_student_logout', k);
+  assert.equal(await call('shoresh_stu_whoami', k), null, 'after signing out, his key opens nothing');
+  await assert.rejects(call('shoresh_stu_get', k, 'progress/s3'), /not signed in/);
+  assert.deepEqual(await call('shoresh_stu_whoami', k2), { student: 's3', name: 'Levi' });
+  // only a fingerprint of the key is stored
+  assert.equal((await db.query('select count(*)::int n from shoresh_student_keys where key_hash = $1', [k2])).rows[0].n, 0);
 });
 
 test('wrong PINs never lock him out', { skip }, async () => {
-  const dev = '22222222-2222-2222-2222-222222222222';
-  const login = pin => as(dev, async ({ q }) => (await q('select shoresh_student_login($1, $2, $3) r', [CODE2, 's3', pin]))[0].r, true);
   for (let i = 0; i < 12; i++) assert.equal((await login('0000')).why, 'wrong');
-  assert.deepEqual(await login('1234'), { ok: true }, 'after any number of wrong tries, the right PIN works');
+  assert.equal((await login('1234')).ok, true, 'after any number of wrong tries, the right PIN works');
   await as('t2@x', ({ q }) => q("select shoresh_set_pin('s3', '4321')"), true);
-  assert.deepEqual(await login('4321'), { ok: true }, 'and his teacher can change it');
+  assert.equal((await login('4321')).ok, true, 'and his teacher can change it');
+  assert.equal((await login('1234')).why, 'wrong', 'and the old one stops working');
 });
 
 test('renaming a boy keeps the list in step, and removing him removes his work', { skip }, async () => {
@@ -198,6 +218,10 @@ test('renaming a boy keeps the list in step, and removing him removes his work',
   }, true);
   const left = (await db.query("select path from shoresh_docs where path like '%/s1'")).rows;
   assert.deepEqual(left, []);
+  // and removing a boy ends his keys on every device
+  const k = (await login('4321')).key;
+  await as('t2@x', ({ q }) => q("delete from shoresh_students where id = 's3'"), true);
+  assert.equal(await call('shoresh_stu_whoami', k), null);
 });
 
 test('a visitor who is not signed in at all sees nothing', { skip }, async () => {

@@ -222,8 +222,11 @@ test('he stays signed in, gets no teacher switch, and signing out takes him back
   assert.doesNotMatch(await boy.locator('body').innerText(), new RegExp(await boy.evaluate(() => tr().mlmd)),
     'no teacher-mode row in his settings');
   await boy.keyboard.press('Escape');
+  const reloaded = boy.waitForEvent('load', { timeout: 15000 });
   await boy.locator('#learnersel').selectOption('__out');
+  await reloaded;
   await boy.getByText("I'm a student").waitFor({ timeout: 15000 });
+  assert.equal(await boy.evaluate(() => localStorage.getItem('shoresh_stu_key')), null, 'this computer forgets his key');
   await boy.locator('.stucard .welkid').first().waitFor();
   assert.deepEqual(await boy.locator('.stucard .welkid').allTextContents(), ['Moshe'],
     'the computer remembers his class code, but he needs his PIN again');

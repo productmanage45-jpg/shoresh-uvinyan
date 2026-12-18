@@ -2,8 +2,9 @@
 // fake-supabase.js, every query goes to a REAL Postgres (through the test
 // server), run as the signed-in person, so the database's own rules decide
 // what comes back - the same rules Supabase applies on the live site.
-// Who is signed in comes from localStorage "test_who": an email for staff,
-// or "anon:<uuid>" for a boy signed in on his own (an anonymous session).
+// Who is signed in comes from localStorage "test_who": an email for staff.
+// A boy on his own is not signed in at all; his device holds only the key
+// his PIN got it, and every call goes through the database functions.
 window.supabase = { createClient() {
   const who = () => localStorage.getItem('test_who') || '';
   const call = b => fetch('/__pg', { method: 'POST', body: JSON.stringify(Object.assign({ who: who() }, b)) })

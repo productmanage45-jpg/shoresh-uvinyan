@@ -60,12 +60,16 @@ create table if not exists public.shoresh_student_tutors (
 );
 create index if not exists shoresh_student_tutors_email_idx on public.shoresh_student_tutors (email);
 
--- step 2: a boy's own sign-in. One row per device he has signed in on.
-create table if not exists public.shoresh_student_logins (
-  uid uuid primary key,
+-- step 2: a boy's own sign-in. Signing in with his class code, name and PIN
+-- gives his device a long secret key, and that key opens his own work and
+-- nothing else. One row per device; only a fingerprint of the key is kept.
+-- (No Supabase sign-in is involved, so "anonymous sign-ins" stay off.)
+create table if not exists public.shoresh_student_keys (
+  key_hash text primary key,
   student_id text not null references public.shoresh_students(id) on delete cascade,
   created_at timestamptz not null default now()
 );
+create index if not exists shoresh_student_keys_student_idx on public.shoresh_student_keys (student_id);
 
 -- ---------- who am I ----------
 create or replace function public.shoresh_me() returns text
@@ -100,9 +104,7 @@ language sql stable security definer set search_path = public as $$
     or exists (select 1 from shoresh_students s
                join shoresh_class_teachers ct on ct.class_id = s.class_id
                where s.id = sid and ct.email = shoresh_me())
-    or exists (select 1 from shoresh_student_tutors t where t.student_id = sid and t.email = shoresh_me())
-    or (auth.uid() is not null and exists (
-          select 1 from shoresh_student_logins l where l.uid = auth.uid() and l.student_id = sid));
+    or exists (select 1 from shoresh_student_tutors t where t.student_id = sid and t.email = shoresh_me());
 $$;
 
 -- may he add, rename, re-PIN or remove this boy (teachers and admins, not tutors)
@@ -120,7 +122,7 @@ language sql stable security definer set search_path = public as $$
     'email', nullif(shoresh_me(), ''),
     'staff', shoresh_is_staff(),
     'admin', shoresh_is_admin(),
-    'student', (select student_id from shoresh_student_logins where uid = auth.uid()));
+    'student', null);
 $$;
 
 -- class codes: six letters and digits, none that are easy to mix up
@@ -220,12 +222,20 @@ language sql stable security definer set search_path = public as $$
   where c.code = upper(trim(class_code)) order by s.name;
 $$;
 
+-- the boy a device key belongs to, or null
+create or replace function public.shoresh_key_student(k text) returns text
+language sql stable security definer set search_path = public as $$
+  select student_id from shoresh_student_keys
+  where length(coalesce(k, '')) >= 32 and key_hash = encode(extensions.digest(k, 'sha256'), 'hex');
+$$;
+
 -- a boy signs in on this device. He may try as many times as he needs.
+-- On the right PIN the device gets its key: {ok:true, key, student}.
+drop function if exists public.shoresh_student_logout();
 create or replace function public.shoresh_student_login(class_code text, sid text, pin text) returns json
 language plpgsql security definer set search_path = public as $$
-declare s shoresh_students;
+declare s shoresh_students; k text;
 begin
-  if auth.uid() is null then return json_build_object('ok', false, 'why', 'nosession'); end if;
   select st.* into s from shoresh_students st join shoresh_classes c on c.id = st.class_id
     where st.id = sid and c.code = upper(trim(class_code));
   if not found then return json_build_object('ok', false, 'why', 'nostudent'); end if;
@@ -233,21 +243,74 @@ begin
   if s.pin_hash <> extensions.crypt(coalesce(pin, ''), s.pin_hash) then
     return json_build_object('ok', false, 'why', 'wrong');
   end if;
-  insert into shoresh_student_logins (uid, student_id) values (auth.uid(), sid)
-    on conflict (uid) do update set student_id = excluded.student_id, created_at = now();
-  return json_build_object('ok', true);
+  k := encode(extensions.gen_random_bytes(24), 'hex');
+  insert into shoresh_student_keys (key_hash, student_id)
+    values (encode(extensions.digest(k, 'sha256'), 'hex'), s.id);
+  return json_build_object('ok', true, 'key', k, 'student', s.id);
 end $$;
 
-create or replace function public.shoresh_student_logout() returns void
+-- signing out ends this device's key only
+create or replace function public.shoresh_student_logout(k text) returns void
 language sql security definer set search_path = public as $$
-  delete from shoresh_student_logins where uid = auth.uid();
+  delete from shoresh_student_keys
+  where key_hash = encode(extensions.digest(coalesce(k, ''), 'sha256'), 'hex');
 $$;
 
+-- who a key belongs to: {student, name}, or null if it no longer works
+create or replace function public.shoresh_stu_whoami(k text) returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object('student', s.id, 'name', s.name)
+  from shoresh_students s where s.id = shoresh_key_student(k);
+$$;
+
+-- a boy reads and saves only his own two documents
+create or replace function public.shoresh_stu_path_ok(sid text, p text) returns boolean
+language sql immutable as $$
+  select sid is not null and (p = 'progress/' || sid or p = 'levels/' || sid);
+$$;
+
+create or replace function public.shoresh_stu_get(k text, p text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare sid text := shoresh_key_student(k);
+begin
+  if sid is null then raise exception 'not signed in' using errcode = '28000'; end if;
+  return (select d.data from shoresh_docs d where d.path = p and shoresh_stu_path_ok(sid, p));
+end $$;
+
+create or replace function public.shoresh_stu_list(k text, coll text) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare sid text := shoresh_key_student(k);
+begin
+  if sid is null then raise exception 'not signed in' using errcode = '28000'; end if;
+  return (select coalesce(json_agg(json_build_object('path', d.path, 'data', d.data)), '[]'::json)
+          from shoresh_docs d where d.coll = shoresh_stu_list.coll and shoresh_stu_path_ok(sid, d.path));
+end $$;
+
+create or replace function public.shoresh_stu_set(k text, p text, d jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare sid text := shoresh_key_student(k);
+begin
+  if sid is null then raise exception 'not signed in' using errcode = '28000'; end if;
+  if not shoresh_stu_path_ok(sid, p) then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  insert into shoresh_docs (path, coll, data, updated_at)
+    values (p, split_part(p, '/', 1), coalesce(d, '{}'::jsonb), now())
+    on conflict (path) do update set data = excluded.data, updated_at = now();
+end $$;
+
 revoke execute on function public.shoresh_set_pin(text, text), public.shoresh_class_names(text),
-  public.shoresh_student_login(text, text, text), public.shoresh_student_logout() from public;
+  public.shoresh_student_login(text, text, text), public.shoresh_student_logout(text),
+  public.shoresh_key_student(text), public.shoresh_stu_whoami(text), public.shoresh_stu_path_ok(text, text),
+  public.shoresh_stu_get(text, text), public.shoresh_stu_list(text, text),
+  public.shoresh_stu_set(text, text, jsonb) from public;
 grant execute on function public.shoresh_set_pin(text, text) to authenticated;
 grant execute on function public.shoresh_class_names(text), public.shoresh_student_login(text, text, text),
-  public.shoresh_student_logout() to anon, authenticated;
+  public.shoresh_student_logout(text), public.shoresh_stu_whoami(text), public.shoresh_stu_get(text, text),
+  public.shoresh_stu_list(text, text), public.shoresh_stu_set(text, text, jsonb) to anon, authenticated;
+
+-- the old way (a Supabase anonymous sign-in per device) is gone
+drop table if exists public.shoresh_student_logins;
 
 -- ---------- row-level security ----------
 alter table public.shoresh_staff enable row level security;
@@ -255,7 +318,7 @@ alter table public.shoresh_classes enable row level security;
 alter table public.shoresh_class_teachers enable row level security;
 alter table public.shoresh_students enable row level security;
 alter table public.shoresh_student_tutors enable row level security;
-alter table public.shoresh_student_logins enable row level security;
+alter table public.shoresh_student_keys enable row level security;
 
 -- staff: every staff member sees the list (to know who is who); admins change it
 drop policy if exists "staff read" on public.shoresh_staff;
@@ -306,7 +369,7 @@ drop policy if exists "admin set tutors" on public.shoresh_student_tutors;
 create policy "admin set tutors" on public.shoresh_student_tutors for insert to authenticated with check (public.shoresh_is_admin());
 drop policy if exists "admin unset tutors" on public.shoresh_student_tutors;
 create policy "admin unset tutors" on public.shoresh_student_tutors for delete to authenticated using (public.shoresh_is_admin());
--- shoresh_student_logins: no policies, so it is reached only through the functions above
+-- shoresh_student_keys: no policies, so it is reached only through the functions above
 
 -- saved work: a boy's own documents follow the rule above; everything else
 -- (class-wide settings) is for staff only
@@ -336,8 +399,8 @@ grant select, insert, update, delete on public.shoresh_staff, public.shoresh_cla
   public.shoresh_class_teachers, public.shoresh_student_tutors to authenticated;
 grant select, insert, delete on public.shoresh_students to authenticated;
 -- the PIN itself never leaves the database: only these columns can be read or changed
-revoke all on public.shoresh_students, public.shoresh_student_logins from anon;
-revoke all on public.shoresh_student_logins from authenticated;
+revoke all on public.shoresh_students, public.shoresh_student_keys from anon;
+revoke all on public.shoresh_student_keys from authenticated;
 revoke select, update on public.shoresh_students from authenticated;
 grant select (id, name, class_id, has_pin, created_at) on public.shoresh_students to authenticated;
 grant update (name, class_id) on public.shoresh_students to authenticated;

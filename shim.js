@@ -11,17 +11,26 @@
   const sb=configured?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
   const AUTH={configured:configured,client:sb,session:null,email:"",isTutor:!configured,ready:null};
   window.SHORESH_AUTH=AUTH;
+  /* a boy signed in on his own: his device keeps the key the database gave
+     it (shoresh_student_login). It opens his own work and nothing else. */
+  const SK="shoresh_stu_key";
+  const stuKey=()=>{try{return localStorage.getItem(SK)||"";}catch(e){return "";}};
+  const setStuKey=k=>{try{k?localStorage.setItem(SK,k):localStorage.removeItem(SK);}catch(e){}};
 
   AUTH.ready=(async function(){
     if(!sb)return AUTH;
     try{
+      if(stuKey()){
+        const w=await sb.rpc("shoresh_stu_whoami",{k:stuKey()});
+        if(!w.error&&w.data&&w.data.student){
+          AUTH.accounts=true;AUTH.student=w.data.student;return AUTH;
+        }
+        if(!w.error)setStuKey("");   /* signed out elsewhere, or removed */
+        else{AUTH.accounts=true;AUTH.student="?";return AUTH;}   /* offline: loading fails, he is asked to try again */
+      }
       const {data}=await sb.auth.getSession();
       AUTH.session=data&&data.session||null;
       AUTH.email=AUTH.session&&AUTH.session.user&&AUTH.session.user.email||"";
-      const u=AUTH.session&&AUTH.session.user;
-      /* a boy signed in on his own: an anonymous Supabase session, tied to him
-         by his class code and PIN (shoresh_student_login) */
-      AUTH.anon=!!(u&&u.is_anonymous);
       /* nobody signed in: still find out whether the database has accounts,
          so the first screen can offer the boys their own sign-in */
       if(!AUTH.session){
@@ -38,14 +47,13 @@
           const w=await sb.rpc("shoresh_whoami");
           if(!w.error&&w.data&&typeof w.data==="object"){
             AUTH.accounts=true;AUTH.isAdmin=w.data.admin===true;
-            AUTH.student=w.data.student||null;
           }
         }catch(e){}
       }
     }catch(e){}
     return AUTH;
   })();
-  AUTH.accounts=false;AUTH.isAdmin=false;AUTH.anon=false;AUTH.student=null;
+  AUTH.accounts=false;AUTH.isAdmin=false;AUTH.student=null;
 
   /* ---------- a boy's own sign-in ---------- */
   /* the names in a class, for him to tap his own; [] if the code is wrong */
@@ -57,21 +65,21 @@
   /* answers {ok:true} or {ok:false, why:"wrong"|"nopin"|"nostudent"|...}.
      He stays signed in on this computer until he signs out. */
   AUTH.studentLogin=async function(code,sid,pin){
-    if(!sb)return {ok:false,why:"nosession"};
+    if(!sb)return {ok:false,why:"error"};
     try{
-      if(!AUTH.session){
-        const a=await sb.auth.signInAnonymously();
-        if(a.error)return {ok:false,why:"noanon"};
-        AUTH.session=a.data&&a.data.session||null;AUTH.anon=true;
-      }
       const r=await sb.rpc("shoresh_student_login",{class_code:String(code||""),sid:sid,pin:String(pin||"")});
-      if(r.error)return {ok:false,why:"error"};
-      return r.data||{ok:false,why:"error"};
+      if(r.error||!r.data)return {ok:false,why:"error"};
+      if(!r.data.ok||!r.data.key)return r.data.ok?{ok:false,why:"error"}:r.data;
+      /* a teacher left signed in on this computer is signed out here */
+      if(AUTH.session){try{await sb.auth.signOut({scope:"local"});}catch(e){}}
+      setStuKey(r.data.key);AUTH.student=r.data.student;
+      return {ok:true};
     }catch(e){return {ok:false,why:"error"};}
   };
   AUTH.studentLogout=async function(){
-    if(sb){try{await sb.rpc("shoresh_student_logout");}catch(e){}}
-    await AUTH.signOut();
+    if(sb&&stuKey()){try{await sb.rpc("shoresh_student_logout",{k:stuKey()});}catch(e){}}
+    setStuKey("");
+    location.reload();
   };
   /* a teacher or tutor sets a boy's PIN (4 digits), or clears it with null */
   AUTH.setPin=async function(sid,pin){
@@ -100,7 +108,9 @@
     setTeacher:(cid,email,on)=>on
       ?res(T("shoresh_class_teachers").insert({class_id:cid,email:lc(email)}))
       :res(T("shoresh_class_teachers").delete().eq("class_id",cid).eq("email",lc(email))),
-    students:()=>res(T("shoresh_students").select("id,name,class_id,has_pin").order("name")),
+    /* a boy on his own sees only himself */
+    students:()=>AUTH.student?Promise.resolve({data:[{id:AUTH.student}],error:null})
+      :res(T("shoresh_students").select("id,name,class_id,has_pin").order("name")),
     addStudent:(id,name,cid)=>res(T("shoresh_students").insert({id:id,name:name,class_id:cid})),
     moveStudent:(id,cid)=>res(T("shoresh_students").update({class_id:cid}).eq("id",id)),
     removeStudent:id=>res(T("shoresh_students").delete().eq("id",id)),
@@ -181,6 +191,27 @@
       };
     }
   };
+  /* the same, for a boy on his own: everything goes through his key */
+  const stuCall=async(fn,args)=>{
+    const r=await sb.rpc(fn,Object.assign({k:stuKey()},args));
+    if(r.error)throw r.error;return r.data;
+  };
+  const stuDb={
+    collection(name){
+      return {async get(){
+        const rows=await stuCall("shoresh_stu_list",{coll:name});
+        return {docs:(rows||[]).map(r=>snap(r.path,r)),metadata:{fromCache:false}};
+      }};
+    },
+    doc(path){
+      return {
+        async get(){const d=await stuCall("shoresh_stu_get",{p:path});
+          return snap(path,d===null||d===undefined?null:{data:d});},
+        async set(obj){await stuCall("shoresh_stu_set",{p:path,d:obj});},
+        async delete(){throw new Error("not allowed");}
+      };
+    }
+  };
   const downloads={
     async save(o){
       const blob=o.data instanceof Blob?o.data:new Blob([o.data],{type:"text/html"});
@@ -191,7 +222,9 @@
   };
   window.claude={
     async use(name){
-      if(name==="db"){await AUTH.ready;return (sb&&(AUTH.isTutor||AUTH.student))?db:null;}
+      if(name==="db"){await AUTH.ready;
+        if(sb&&AUTH.student)return stuDb;
+        return (sb&&AUTH.isTutor)?db:null;}
       if(name==="downloads")return downloads;
       return null;   /* Claude-only features (AI, dictation) are off on the website */
     }

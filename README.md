@@ -42,11 +42,7 @@ Originally built as a Claude artifact; this is the website version, with:
 3. **Supabase → Authentication → URL Configuration**: set *Site URL* to the website's
    address (e.g. `https://<user>.github.io/shoresh-uvinyan/`) and add the same address under
    *Redirect URLs*.
-4. **Supabase → Authentication → Sign In / Providers**: switch on *Allow anonymous
-   sign-ins*. That is how a boy signs in on his own (class code, his name, his
-   4-number PIN) without an email address; the database ties the sign-in to him
-   only once his PIN is right. His teacher or tutor sets the PIN on the class page.
-5. Optional, Google sign-in: switch on Google under *Authentication → Providers*
+4. Optional, Google sign-in: switch on Google under *Authentication → Providers*
    (it needs a Google Cloud OAuth client), then set `googleSignIn: true` in `config.js`.
 
 With `config.js` left empty the site runs in **demo mode**: everything works and is saved
