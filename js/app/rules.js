@@ -641,15 +641,22 @@ function viewHome(){
      there is nobody to switch to, so it was pure repetition. It earns its
      place the moment there is a second learner, which is the same test
      settings already uses. His call, 2026-12-11. */
-  if(rec){
-    const lsel=learnerSelect();lsel.style.cssText="";   /* the band styles it instead */
-    top.appendChild(lsel);
-  }
-  /* no cog and no אַלץ here: the cog sits in the top corner and the tab strip
-     is already the way out of this screen */
-  h.appendChild(top);
+  /* His name was still on the band twice: in the small picker AND in the big
+     greeting. The big name IS the picker now - tap it to switch student.
+     His call, 2026-12-17. */
   h.appendChild(el("div","heyebrow",lang==="yi"?"ברוך הבא":"Welcome"));
-  h.appendChild(el("div","hname",rec?rec.name:"\u2014"));
+  if(rec){
+    const lsel=learnerSelect();lsel.style.cssText="";lsel.className="hname hnamesel";
+    lsel.setAttribute("aria-label",lang==="yi"?"תלמיד":"Student");
+    h.appendChild(lsel);
+    /* a select is as wide as its LONGEST option ("Switch student"), which
+       left a gap between the name and its arrow. Size it to the name. */
+    if(!(window.CSS&&CSS.supports&&CSS.supports("field-sizing","content")))requestAnimationFrame(()=>{try{
+      const cs=getComputedStyle(lsel),cv=document.createElement("canvas").getContext("2d");
+      cv.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;
+      const pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
+      lsel.style.width=Math.ceil(cv.measureText(rec.name).width+pad+4)+"px";}catch(e){}});
+  }else h.appendChild(el("div","hname","\u2014"));
   /* what he is wearing. It used to be a title that opened at a points
      number; now it is the medals themselves, which is the only collection
      left and the one he actually goes looking at. */
