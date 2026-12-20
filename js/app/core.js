@@ -732,7 +732,7 @@ const BANDSUB=[
  ["פיר קאַרטלעך, ניין קעסטלעך אין יעדערן","Four charts, nine cards each"],
  ["די זיבן בנינים","The seven binyanim"],
  ["{NG} שפּילן","{NG} games"],
- ["וואָס ער קען שוין, און וואָס דאַרף נאָך אַרבעט","What he knows, and what still needs work"],
+ ["וואָס דו קענסט שוין, און וואָס דאַרף נאָך אַרבעט","What you know already, and what still needs work"],
  ["די כללים פון חומש־לשון","The rules behind the words"],
  ["וואָס קומט פאַר דעם וואָרט, און וואָס קומט נאָך","What goes in front of a word, and what goes on the end"]
 ];

@@ -221,8 +221,8 @@ function viewWelcome(){
   }
   if(AUTH.configured&&!AUTH.session){
     if(AUTH.accounts)w.appendChild(studentCard());
-    nc.appendChild(el("div","welh",AUTH.accounts?(yi?"מלמדים און טוטאָרן":"Teachers and tutors"):(yi?"דער לערער / מלמד לייגט זיך אַריין":"Tutor sign-in")));
-    nc.appendChild(el("div","note",yi?"דער לערער לייגט זיך אַריין, און דערנאָך קלייבט ער דעם תלמיד."
+    nc.appendChild(el("div","welh",AUTH.accounts?(yi?"מלמדים און טוטאָרן":"Teachers and tutors"):(yi?"דער מלמד לייגט זיך אַריין":"Tutor sign-in")));
+    nc.appendChild(el("div","note",yi?"דער מלמד לייגט זיך אַריין, און דערנאָך קלייבט ער דעם תלמיד."
                                     :"The tutor signs in, then picks the student."));
     const em=document.createElement("input");em.type="email";em.className="welin";em.style.width="100%";
     em.placeholder=yi?"אימעיל":"Email";em.setAttribute("autocomplete","email");
@@ -253,7 +253,7 @@ function viewWelcome(){
       nc.appendChild(g);}
   }else if(AUTH.configured&&!AUTH.isTutor){
     nc.appendChild(el("div","welh",yi?"דער חשבון איז נישט אויף דער רשימה":"This account is not on the tutor list"));
-    nc.appendChild(el("div","note",(AUTH.email||"")+" — "+(yi?"בעט דעם לערער אים צולייגן.":"ask a tutor to add it.")));
+    nc.appendChild(el("div","note",(AUTH.email||"")+" — "+(yi?"בעט דעם מלמד אים צולייגן.":"ask a tutor to add it.")));
     const o=el("button","btn ghost",yi?"אַרויס":"Sign out");o.type="button";o.style.marginTop="12px";
     o.onclick=()=>AUTH.signOut();nc.appendChild(o);
   }else{
@@ -701,7 +701,7 @@ function viewTeacher(){
   if(acct){acctCards(w);}
   else if(AUTH.configured){
     const tc=el("div","card welcard");
-    tc.appendChild(el("div","welh",(FX.plain?(yi?"טוטאָרן":"Tutors"):(yi?"לערער (Google חשבונות)":"Tutors (Google accounts)"))));
+    tc.appendChild(el("div","welh",(FX.plain?(yi?"טוטאָרן":"Tutors"):(yi?"מלמדים (Google חשבונות)":"Tutors (Google accounts)"))));
     if(tutorList===null){tc.appendChild(el("div","note",tr().loading));loadTutors().then(render);}
     else{
       tutorList.forEach(t=>{
