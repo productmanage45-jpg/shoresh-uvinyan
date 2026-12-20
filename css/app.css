@@ -31,6 +31,7 @@
   --mf-sh:#E8622B; --mf-sh-b:#FFE3D6; --mf-sh-d:#B9471A;
   --mf-et:#C98400; --mf-et-b:#FFEFCC; --mf-et-d:#9A6400;
   --mf-bn:#7C4DD4; --mf-bn-b:#EBE1FF; --mf-bn-d:#5B33A8;
+  --mf-tm:#C2410C; --mf-tm-b:#FFE4D3; --mf-tm-d:#9A3412;
   --mf-pt:#5B3DF5; --mf-pt-b:#E3DCFF; --mf-pt-d:#3F27C4;
   --mf-pk:#0F7B8A; --mf-pk-b:#D2F1F5; --mf-pk-d:#0A5C67;
   --medal-1:#FFF8DE; --medal-2:#FFDE7A; --medal-3:#FFBE1A; --medal-edge:#E09B00;
@@ -74,6 +75,7 @@
   --mf-sh:#FF9A63; --mf-sh-b:#3A2118; --mf-sh-d:#24140E;
   --mf-et:#F3C256; --mf-et-b:#3A2E12; --mf-et-d:#241C0A;
   --mf-bn:#C0A6FF; --mf-bn-b:#2B2150; --mf-bn-d:#1B1535;
+  --mf-tm:#FDBA74; --mf-tm-b:#431A08; --mf-tm-d:#2A1005;
   --mf-pt:#A78BFA; --mf-pt-b:#262046; --mf-pt-d:#17132C;
   --mf-pk:#5CC7D6; --mf-pk-b:#103034; --mf-pk-d:#081E21;
   --medal-1:#8A6410; --medal-2:#C79318; --medal-3:#FFCB45; --medal-edge:#FFD469;
@@ -107,6 +109,7 @@
   --mf-sh:#FF9A63; --mf-sh-b:#3A2118; --mf-sh-d:#24140E;
   --mf-et:#F3C256; --mf-et-b:#3A2E12; --mf-et-d:#241C0A;
   --mf-bn:#C0A6FF; --mf-bn-b:#2B2150; --mf-bn-d:#1B1535;
+  --mf-tm:#FDBA74; --mf-tm-b:#431A08; --mf-tm-d:#2A1005;
   --mf-pt:#A78BFA; --mf-pt-b:#262046; --mf-pt-d:#17132C;
   --mf-pk:#5CC7D6; --mf-pk-b:#103034; --mf-pk-d:#081E21;
   --medal-1:#8A6410; --medal-2:#C79318; --medal-3:#FFCB45; --medal-edge:#FFD469;
@@ -1076,8 +1079,7 @@ body.welcoming .ctrls .tabs{display:none}
 .tbl th{background:var(--panel2);font-weight:700;font-size:.9rem}
 .scrollx{overflow-x:auto}
 .chip{display:inline-block;font-family:var(--f-heb);background:var(--shimush-bg);color:var(--shimush);border-radius:6px;padding:1px 8px;font-weight:700}
-/* ================= skin v2 =================
-   The complaint was that it read as a lot of white on light blue. So the
+/* ================= skin v2 ==========   The complaint was that it read as a lot of white on light blue. So the
    furniture carries the weight now: a white bar that floats over a tinted
    page, one vivid violet that only ever means "this is the live thing",
    section headings with a coloured rule, and rounder, softer tiles. The four
@@ -2380,3 +2382,28 @@ body.welcoming .topin .ctrls>#homebtn{margin-inline-start:auto}
 .tgrpof{color:var(--muted);font-size:.85rem;font-weight:600;margin:6px 2px 4px}
 /* "who is learning now?" with a whole school: pick the class, then the boy */
 .welclssel{width:100%;margin-bottom:14px;font-size:1.05rem;padding:10px 12px}
+=======
+
+/* ---- טעמים מפסיקים ---- the trop needs a face that carries cantillation */
+.trline{display:flex;flex-wrap:wrap;gap:6px 10px;direction:rtl;justify-content:center;margin:12px 0 4px;
+  font-family:"Noto Serif Hebrew",var(--f-heb);font-size:1.55rem;line-height:2.2}
+.trw{font:inherit;font-family:"Noto Serif Hebrew",var(--f-heb);background:none;border:2px solid transparent;
+  border-radius:10px;padding:0 6px;color:var(--ink)}
+button.trw{cursor:pointer;background:var(--panel2);border-color:var(--line)}
+button.trw:hover{border-color:var(--accent)}
+.trw.lit{background:var(--accent-soft);border-color:var(--accent)}
+.trw.ok{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.trw.bad{background:var(--bad-bg,#FFE4E9);border-color:var(--bad)}
+.trw.dim{opacity:.35}
+.trcut{color:#C2410C;font-weight:800;font-size:1.4rem;align-self:center}
+.fpcut{margin:0 4px}
+.trbig{font-family:"Noto Serif Hebrew",var(--f-heb);direction:rtl;font-size:2.6rem;line-height:1.9}
+.optbtn .trw{font-size:1.7rem;line-height:2;border:0;background:none}
+.trcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--panel)}
+.trch{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.trch b{font-family:var(--f-heb);font-size:1.25rem}
+.trhalves{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.trhalf{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2)}
+.trhw{font-family:var(--f-heb);direction:rtl;font-size:1.2rem;line-height:1.8}
+.trsigns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;direction:rtl}
+.optbtn .trw{font-family:"Noto Serif Hebrew",var(--f-heb)!important}

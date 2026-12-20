@@ -459,7 +459,7 @@ function render_(){
        already carved out of the loading branch below. */
     if(FX.tabs&&!(booting&&!rec)){const lr=learnRow();if(lr)host.appendChild(lr);}
     if(!(booting&&!rec&&view!==V_RULES))
-      [viewLearn,viewVocab,viewShoresh,viewVerb,viewBinyan,viewGames,viewMastery,viewRules,viewAffix][view]();
+      [viewLearn,viewVocab,viewShoresh,viewVerb,viewBinyan,viewGames,viewMastery,viewRules,viewAffix,(typeof viewTrop==="function"?viewTrop:viewRules)][view]();
   }
   if(booting&&!rec&&view!==V_RULES){
     const w8=el("div","card");w8.style.marginTop="10px";
@@ -672,7 +672,7 @@ function fbBandify(){
 }
 /* a republish reloads every open view - hand the next one back where he was */
 const HOT=(function(){try{return (window.claude&&claude.hot&&claude.hot.data)||{};}catch(e){return {};}})();
-if(typeof HOT.view==="number"&&HOT.view>=0&&HOT.view<9)view=HOT.view;
+if(typeof HOT.view==="number"&&HOT.view>=0&&HOT.view<10)view=HOT.view;
 if(HOT.lang==="yi"||HOT.lang==="en")lang=HOT.lang;
 if(HOT.cur)lsSet("cur",HOT.cur);
 try{
