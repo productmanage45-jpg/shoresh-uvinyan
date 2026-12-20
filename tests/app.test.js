@@ -290,3 +290,18 @@ test("the phone's Back button steps back inside the app, and home stops a game",
   // (the test's own start-up script cannot reach storage on the blank page)
   assert.deepEqual(page.errors.filter(e => !/Access is denied for this document/.test(e)), []);
 });
+
+test('"Switch student" in settings closes settings and shows the student page', async () => {
+  await seed();
+  await db('put', { path: 'progress/tB', coll: 'progress', data: { name: 'Yossi', skills: {}, pts: 0 } });
+  const page = await computer({ lang: 'en' });
+  await openStudent(page);
+  await page.locator('#setbtn').click();
+  await page.locator('#setscrim #learnersel').selectOption('__out');
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('#setscrim').count(), 0, 'settings is closed');
+  assert.equal(await page.evaluate(() => welcomed), false, 'on the student page');
+  await page.getByText('Yossi').first().click();
+  await page.locator('.tab').first().waitFor();
+  assert.deepEqual(page.errors, []);
+});

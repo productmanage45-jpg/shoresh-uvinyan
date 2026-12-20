@@ -149,7 +149,10 @@ function openSettings(){
   if(learners.length>1||(rec&&rec.guest)){
     const sel=learnerSelect();
     const was=sel.onchange;
-    sel.onchange=async(e)=>{ await was.call(sel,e); if(setOpen)openSettings(); };
+    /* "switch student" leaves for the first screen - the sheet closes first,
+       or it was drawn again right on top of the page he went to */
+    sel.onchange=async(e)=>{ if(sel.value==="__out"){closeSettings();await was.call(sel,e);return;}
+      await was.call(sel,e); if(setOpen)openSettings(); };
     sel.style.cssText="font:inherit;font-size:.92rem;padding:6px 10px;border-radius:8px;"+
       "border:1px solid var(--line);background:var(--panel2);color:var(--ink);"+
       "max-width:100%;min-width:0;margin-inline-start:auto";
