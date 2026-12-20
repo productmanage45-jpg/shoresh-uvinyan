@@ -34,7 +34,7 @@ function viewMastery(){
 
   const rp=el("div","chiprow");
   const rpb=el("button","pbtn",tr().report);rpb.type="button";
-  rpb.onclick=()=>{subView="report";render();};
+  rpb.onclick=()=>{subView="report";render();try{window.scrollTo({top:0});}catch(e){}};
   rp.appendChild(rpb);host.appendChild(rp);
 
   /* the folds are built here but laid out by FORDER below, so that reading

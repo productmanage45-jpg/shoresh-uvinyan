@@ -366,7 +366,7 @@ function render(){
   try{if(rec&&!rec.guest&&lvCredit(rec)>0){medSweep().forEach(m=>{rec.md[m.id]="lc";});queueSave();}}catch(e){}
   medSeed();
   applySkin();
-  try{ render_(); gameScene(); calmOpts(); emphNot(); maybeGuide(); tipBtns(); medFlush(); }catch(e){ oops("drawing the screen",e); throw e; }
+  try{ render_(); gameScene(); calmOpts(); emphNot(); maybeGuide(); tipBtns(); medFlush(); if(typeof backSync==="function")backSync(); }catch(e){ oops("drawing the screen",e); throw e; }
 }
 /* MY COPY: the answers used to fly in again on EVERY redraw - so tapping a
    choice made all of them vanish and come back. They now fly in only when the

@@ -1159,7 +1159,7 @@ function medRail(fams){
     gr.type="button";
     gr.setAttribute("aria-label",tr()[t.k].replace("{n}",String(need))+" \u2014 "+tr().tabs[t.v]);
     gr.onclick=()=>{if(typeof gStop==="function"){gStop();gSel=null;}
-      subView=null;view=t.v;atHome=false;fromHome=false;render();};
+      subView=null;view=t.v;atHome=false;fromHome=false;render();try{window.scrollTo({top:0});}catch(e){}};
   }
   gr.appendChild(svg(P_TASK));
   const g1=el("div");

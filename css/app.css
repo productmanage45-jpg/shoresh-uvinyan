@@ -556,6 +556,8 @@ body.welcoming .ctrls .tabs{display:none}
 .welh{font-weight:800;font-size:1.1rem;margin-bottom:12px}
 [dir="rtl"] .welh{font-family:var(--f-heb)}
 .welrow{display:flex;gap:8px}
+/* the button beside a box keeps its words on one line ("Sign / in" on a phone) */
+.welrow>.btn{flex:0 0 auto;white-space:nowrap}
 .welin{flex:1 1 auto;min-width:0;font:inherit;font-size:1.1rem;padding:12px 14px;border-radius:14px;
   border:2px solid var(--line);background:var(--panel2);color:var(--ink)}
 .welin:focus{border-color:var(--accent);outline:none}
@@ -2359,6 +2361,10 @@ button.gtask:focus-visible{outline:2px solid var(--eitan);outline-offset:2px}
 .topin .ctrls>.lang:not([hidden]),.topin .ctrls>#homebtn{margin-inline-start:auto}
 .topin .ctrls>.lang:not([hidden])~#homebtn{margin-inline-start:0}
 body.welcoming .topin .ctrls>#homebtn{margin-inline-start:auto}
+/* the guide walks through the tabs; on the first screen there are none yet,
+   so it was ten bubbles pointing at nothing - and it then never came on its
+   own once he was in, because it counted as seen */
+body.welcoming #guidebtn{display:none}
 @media (max-width:719px){
   .topin{flex-wrap:wrap!important;row-gap:6px}
   .topin .ctrls{display:contents!important}

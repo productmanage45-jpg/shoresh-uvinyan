@@ -83,7 +83,7 @@ let fromHome=false;
    Now it opens here: type your name, or tap it if you are already in, and
    see the leaderboard. Once he has picked, the rest of the visit is as it was. */
 let welcomed=false;
-function enterAs(r){flushSave();sess=null;medQ.length=0;mq=null;mFit=false;dq=null;dFit=false;revPlan=null;
+function enterAs(r){if(G&&typeof gStop==="function")gStop();flushSave();sess=null;medQ.length=0;mq=null;mFit=false;dq=null;dFit=false;revPlan=null;
   welcomed=true;rec=r;if(!r.guest)lsSet("cur",r.id);
   atHome=true;subView=null;lessonOn=false;fromHome=false;gSel=null;
   render();try{window.scrollTo({top:0});}catch(e){}}
@@ -100,7 +100,7 @@ async function signOut(){
     await SHORESH_AUTH.studentLogout();return;
   }
   flushSave();welcomed=false;welMsg="";subView=null;lessonOn=false;
-  gSel=null;G=null;render();try{window.scrollTo({top:0});}catch(e){}}
+  if(G&&typeof gStop==="function")gStop();gSel=null;G=null;render();try{window.scrollTo({top:0});}catch(e){}}
 function wHero(t,sub){
   const top=el("div","welhero");
   top.appendChild(el("div","welt",t));
@@ -133,7 +133,10 @@ function studentCard(){
     stuBusy=false;
     if(r.error||!r.data.length){stuNames=null;stuMsg=r.error
         ?(yi?"עס האָט נישט געאַרבעט. פּרוביר נאָכאַמאָל.":"That didn't work. Try again.")
-        :(yi?"דער קאָד איז נישט ריכטיג.":"That code is not right.");}
+        :(yi?"דער קאָד איז נישט ריכטיג.":"That code is not right.");
+      /* the box keeps what he typed, so he can fix one letter instead of
+         typing it all again (it is not remembered on the computer) */
+      stuCode=String(code).trim().toUpperCase();}
     else{stuCode=String(code).trim().toUpperCase();lsSet("ccode",stuCode);stuNames=r.data;}
     render();
   };
@@ -727,7 +730,9 @@ function viewTeacher(){
   w.appendChild(out);
   host.appendChild(w);
 }
-function goHome(){fromHome=false;lessonOn=false;atHome=true;subView=null;gSel=null;render();try{window.scrollTo({top:0});}catch(e){}}
+/* a game left running behind the home screen kept its clock going and
+   marked words wrong that he never saw - the tabs stop it, so home does too */
+function goHome(){if(G&&typeof gStop==="function")gStop();fromHome=false;lessonOn=false;atHome=true;subView=null;gSel=null;render();try{window.scrollTo({top:0});}catch(e){}}
 const P_ARROW="M14 5l7 7-7 7-1.4-1.4 4.6-4.6H3v-2h14.2l-4.6-4.6z";
 const P_LADDER="M6 2h2v20H6zM16 2h2v20h-2zM8 5h8v2H8zM8 10h8v2H8zM8 15h8v2H8z";
 function viewHome(){
@@ -821,7 +826,7 @@ function viewHome(){
     const a=svg(P_ARROW);a.setAttribute("fill","currentColor");
     if(lang==="yi")a.style.transform="scaleX(-1)";
     go.appendChild(a);b.appendChild(go);
-    b.onclick=fn2;g.appendChild(b);
+    b.onclick=()=>{fn2();try{window.scrollTo({top:0});}catch(e){}};g.appendChild(b);
   };
   /* Every door used to land on a chooser, and the first two landed on the SAME
      chooser. Each one now sets his level, builds its own queue and opens the
@@ -922,7 +927,7 @@ function viewHome(){
       const n=el("div","mcnum");n.textContent=nFmt(cur)+" / "+nFmt(md.n);
       row.appendChild(n);
       card.appendChild(row);});
-    card.onclick=()=>{atHome=false;fromHome=false;subView="badges";render();};
+    card.onclick=()=>{atHome=false;fromHome=false;subView="badges";render();try{window.scrollTo({top:0});}catch(e){}};
     card.style.cursor="pointer";
     host.appendChild(card);
   }

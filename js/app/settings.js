@@ -9,6 +9,7 @@ function closeSettings(){
   setOpen=false;setMode="";
   const old=document.getElementById("setscrim");
   if(old)old.remove();
+  if(typeof backSync==="function")backSync();
 }
 function openSettings(){
   /* redrawing the sheet must not forget which step it is on - closeSettings
@@ -16,6 +17,7 @@ function openSettings(){
   const prev=document.getElementById("setscrim");
   if(prev)prev.remove();
   setOpen=true;
+  if(typeof backSync==="function")backSync();
   const scrim=el("div","scrim");scrim.id="setscrim";
   scrim.setAttribute("dir",tr().dir);
   scrim.onclick=(e)=>{if(e.target===scrim)closeSettings();};

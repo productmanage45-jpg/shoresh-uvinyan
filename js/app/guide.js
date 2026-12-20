@@ -129,7 +129,10 @@ function tourSnap(){
 }
 function tourShow(i){
   if(!TOUR)TOUR=TOURSTEPS();
-  if(ti<0&&i===0)tourSnap();
+  if(ti<0&&i===0){tourSnap();
+    /* a game left running under the guide kept its clock going; it is
+       stopped here, and comes back at the start when the guide closes */
+    if(G&&typeof gStop==="function")gStop();}
   if(i<0||i>=TOUR.length)return tourEnd();
   ti=i;const s=TOUR[i];
   $("#tour").hidden=false;

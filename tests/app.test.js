@@ -254,3 +254,39 @@ test('no leftover merge markers in the site files', () => {
     assert.doesNotMatch(t, /^(<{7}|={7}|>{7})( |$)/m, f + ' has a leftover merge marker');
   }
 });
+
+test("the phone's Back button steps back inside the app, and home stops a game", async () => {
+  await seed();
+  const page = await computer({ lang: 'en' });
+  await page.goto('about:blank');
+  await openStudent(page);
+  const where = () => page.evaluate(() => ({ home: atHome, game: !!G, set: setOpen }));
+  const back = async () => { await page.goBack(); await page.waitForTimeout(300); };
+  // a tab, then Back: home, still in the app
+  await page.locator('.tab').nth(3).click();
+  assert.equal(await page.evaluate(() => scrollY), 0, 'a tab opens at its top');
+  await back();
+  assert.equal((await where()).home, true);
+  assert.ok(page.url().startsWith(srv.url), 'still in the app');
+  // a game, then Back: the game stops, he is on the games shelf
+  await page.locator('.tab').first().click();
+  await page.locator('.gtile').first().click();
+  await page.waitForTimeout(600);
+  assert.equal((await where()).game, true);
+  await back();
+  assert.deepEqual(await where(), { home: false, game: false, set: false });
+  // settings, then Back: just the sheet closes
+  await page.locator('#setbtn').click();
+  await back();
+  assert.deepEqual(await where(), { home: false, game: false, set: false });
+  // the home button stops a game rather than leaving it running behind
+  await page.locator('.gtile').first().click();
+  await page.waitForTimeout(600);
+  await page.locator('#homebtn').click();
+  assert.deepEqual(await where(), { home: true, game: false, set: false });
+  // on the home screen, Back leaves the app as it always did
+  await back();
+  assert.equal(page.url(), 'about:blank');
+  // (the test's own start-up script cannot reach storage on the blank page)
+  assert.deepEqual(page.errors.filter(e => !/Access is denied for this document/.test(e)), []);
+});
