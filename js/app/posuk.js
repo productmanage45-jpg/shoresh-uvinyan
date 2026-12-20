@@ -1146,6 +1146,10 @@ function viewLearn(){
   host.appendChild(el("div","fpq",tr().fpHow));
 
   const box=el("div","fpsk");
+  /* once he has met the esnachta, the posuk is shown cut at it, so a posuk
+     he divided is a posuk he then teitches (טעמים מפסיקים, Part 9) */
+  if(typeof loadTrop==="function")loadTrop();
+  const trCut=(typeof trPosukCut==="function")?trPosukCut(p):-1;
   toks.forEach((tok,i)=>{
     const an=fpAnchor(p,i);
     const ast=fpWordState(R,key,an);   /* the group's answer */
@@ -1163,6 +1167,10 @@ function viewLearn(){
     else w.style.cursor="default";
     box.appendChild(w);
     const es=fpEsJoin(p,i);
+    if(i===trCut&&i<toks.length-1){box.appendChild(document.createTextNode(" "));
+      const cutEl=el("span","trcut fpcut","\u2016");
+      cutEl.title=lang==="yi"?"אֶתְנַחְתָּא — די צוויי העלפטן פון פסוק":"Esnachta - the two halves of the posuk";
+      box.appendChild(cutEl);}
     box.appendChild(document.createTextNode(es&&es[0]===i?FP_MAQ:" "));
   });
   host.appendChild(box);

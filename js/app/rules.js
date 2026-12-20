@@ -1152,6 +1152,7 @@ function viewRules(){
   host.appendChild(fold("rl_five",h3b,"",box=>{box.appendChild(c3);},false,7));
 
   smichusCard();
+  if(typeof trRulesFold==="function")trRulesFold();
 }
 /* ---------- סמיכות, the part that has no exceptions ---------- */
 const SMICHUS=[

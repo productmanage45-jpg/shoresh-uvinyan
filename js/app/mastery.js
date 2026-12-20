@@ -176,6 +176,9 @@ function viewMastery(){
   levelBoard("binyan",lang==="yi"?"די זיבן בנינים":"The seven binyanim","",
     [{label:lang==="yi"?"איין לעוועל פאַר יעדן בנין":"One level per binyan",
       items:BINYANIM.map(b=>({t:b.he,id:"b_"+b.id,tip:b.formula}))}],4);
+  if(typeof TSETS!=="undefined")levelBoard("trop",lang==="yi"?"טעמים מפסיקים":"Stop signs","",
+    TSETS.map(st=>({label:(lang==="yi"?"לעוועל ":"Level ")+st.n+" · "+(lang==="yi"?st.he:st.en),
+      items:st.ids.map(id=>({t:(SKMAP[id]?(lang==="yi"?SKMAP[id].he:SKMAP[id].en):id),id:id}))})),9);
 
   let cdone=0,call=0;
   GROUPS.forEach(g=>TENSES.forEach(t=>[0,1,2].forEach(pi=>{call++;
@@ -248,7 +251,7 @@ function viewMastery(){
   /* what to do now first, then the tabs in their own order —
      ווערטער, שורש, גוף און זמן, בנינים — and the medals last */
   const FORDER=["badges","weak","words","c_shoresh","roots","c_shimush","affix",
-                "c_grammar","binyan","adv"];
+                "c_grammar","binyan","trop","adv"];
   FD.sort((a,b)=>{const x=FORDER.indexOf(a.dataset.k),y=FORDER.indexOf(b.dataset.k);
     return (x<0?99:x)-(y<0?99:y);});
   /* nine strips down a page is a long scroll of nothing. As tiles they fit on

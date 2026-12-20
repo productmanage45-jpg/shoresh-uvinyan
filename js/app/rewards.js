@@ -412,6 +412,7 @@ const MFAM={
  sh:{he:"תחיליות און סופיות",en:"Prefixes & endings",v:"sh",i:"shim"},
  et:{he:"גוף און זמן",      en:"Person & tense",   v:"et", i:"grid"},
  bn:{he:"בנינים",           en:"Binyanim",         v:"bn", i:"pillar"},
+ tm:{he:"טעמים מפסיקים",     en:"Stop signs",       v:"tm", i:"posuk"},
  pt:{he:"נאָכאַנאַנד",        en:"Streaks",           v:"pt", i:"flame"},
  pk:{he:"פסוקים",           en:"Pesukim",          v:"pk", i:"posuk"}
 };
@@ -419,7 +420,7 @@ const MFAM={
    parts are FOR - a boy takes a posuk apart with everything the other five
    families taught him. Teal: it is not one of the four letter roles, so it
    must not borrow any of their colours. */
-const MFORD=["wd","rt","sh","et","bn","pk","pt"];
+const MFORD=["wd","rt","sh","et","bn","tm","pk","pt"];
 /* the icons. One per family, and the shoresh one is drawn rather than filled
    because three letter-tiles with roots under them says what a shoresh is and
    a trophy says nothing. */
@@ -529,6 +530,10 @@ function mLive(r,m){
     case "cells": return cntCat(r,"cells");
     case "gram":  return cntCat(r,"grammar");
     case "bin":   return cntCat(r,"binyan");
+    /* טעמים מפסיקים: levels mastered, the eleven signs, pesukim divided */
+    case "tlv":   return (typeof TSETS!=="undefined")?TSETS.filter(st=>st.ids.every(id=>r.skills[id]&&r.skills[id].m)).length:0;
+    case "tsg":   return (typeof TSIGN!=="undefined")?TSIGN.filter(s=>r.skills["t_"+s.id]&&r.skills["t_"+s.id].m).length:0;
+    case "tsp":   return r.tsp?Object.keys(r.tsp).length:0;
     case "g_zy": case "g_zr": case "g_ny": case "g_nr": return grpCount(r,m.slice(2));
     case "pts":   return r.pts||0;
     case "run":   return r.bestStreak||0;
@@ -710,6 +715,17 @@ const MEDALS=(function(){
   [1,2,3,5,7].forEach(n=>out.push(
     mk("bn","bin",n,(n===7?"אַלע 7 בנינים":(n===1?"איין בנין":n+" בנינים")),
        (n===7?"All 7 binyanim":(n===1?"1 binyan":n+" binyanim")),gotten,got2)));
+  /* טעמים מפסיקים: one medal per level mastered, one for all the stop signs,
+     and a ladder for pesukim divided - the real skill, so it climbs highest.
+     Both "all" counts are read off the section's own lists. */
+  if(typeof TSETS!=="undefined"){
+    for(let k=1;k<=TSETS.length;k++)out.push(mk("tm","tlv",k,
+      (k===TSETS.length?"אַלע "+k+" לעוועלס":(k===1?"איין לעוועל":k+" לעוועלס"))+" — טעמים",
+      (k===TSETS.length?"All "+k+" levels":(k===1?"1 level":k+" levels"))+" - stop signs",gotten,got2));
+    out.push(mk("tm","tsg",TSIGN.length,"אַלע "+TSIGN.length+" סטאָפ־צייכנס","All "+TSIGN.length+" stop signs",gotten,got2));
+    [1,5,15,40,100,250].forEach(n=>out.push(mk("tm","tsp",n,
+      (n===1?"איין פסוק צעטיילט":n+" פסוקים צעטיילט"),(n===1?"One posuk divided":n+" pesukim divided"),"","")));
+  }
   /* Points are a lifetime total that never goes down, so a ladder with a top
      is a family that one day stops meaning anything - and the boy who reaches
      it is exactly the boy who is working hardest. He was 3,650 points from the
@@ -742,6 +758,7 @@ const MEDALS=(function(){
     sh:["שימוש־יעגער","Prefix Hunter"],
     et:["זמן־שאַרפשיסער","Tense Sharpshooter"],
     bn:["בנין־בויער","Binyan Builder"],
+    tm:["סטאָפ־מייסטער","Stop Master"],
     pk:["פסוק־טייטשער","Posuk Translator"],
     pt:["נאָכאַנאַנד־העלד","Streak Hero"]};
   const ROM=["I","II","III","IV","V","VI","VII","VIII"];
