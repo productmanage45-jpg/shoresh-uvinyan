@@ -2407,3 +2407,7 @@ button.trw:hover{border-color:var(--accent)}
 .trhw{font-family:var(--f-heb);direction:rtl;font-size:1.2rem;line-height:1.8}
 .trsigns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;direction:rtl}
 .optbtn .trw{font-family:"Noto Serif Hebrew",var(--f-heb)!important}
+/* "Add a student": the class on its own line, then the name and Add */
+.addcls{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.addcls .tlabt{font-size:.85rem;font-weight:700;color:var(--muted)}
+.addclssel{width:100%;font-size:1.05rem;padding:10px 12px}

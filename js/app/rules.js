@@ -531,8 +531,13 @@ function viewTeacher(){
     e0.appendChild(el("div","welerr",acctErr));w.appendChild(e0);}
   const add=el("div","card welcard");
   add.appendChild(el("div","welh",yi?"צולייגן אַ תלמיד":"Add a student"));
+  /* the class on its own line (class names are long), then the name and Add */
+  if(acct&&mine.length>1){
+    const cl=el("label","addcls");cl.appendChild(el("span","tlabt",yi?"כיתה":"Class"));
+    const cs=selectOf(mine.map(c=>[c.id,c.name]),addCid,v=>{addCid=v;lsSet("addcls",v);});
+    cs.classList.add("addclssel");cl.appendChild(cs);add.appendChild(cl);
+  }
   const row=el("div","welrow");
-  if(acct&&mine.length>1)row.appendChild(selectOf(mine.map(c=>[c.id,c.name]),addCid,v=>{addCid=v;lsSet("addcls",v);}));
   const nm=document.createElement("input");nm.type="text";nm.className="welin";nm.maxLength=40;
   nm.placeholder=yi?"נאָמען":"Name";
   const ab=el("button","btn",yi?"צולייגן":"Add");ab.type="button";
