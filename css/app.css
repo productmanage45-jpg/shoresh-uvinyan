@@ -1079,7 +1079,8 @@ body.welcoming .ctrls .tabs{display:none}
 .tbl th{background:var(--panel2);font-weight:700;font-size:.9rem}
 .scrollx{overflow-x:auto}
 .chip{display:inline-block;font-family:var(--f-heb);background:var(--shimush-bg);color:var(--shimush);border-radius:6px;padding:1px 8px;font-weight:700}
-/* ================= skin v2 ==========   The complaint was that it read as a lot of white on light blue. So the
+/* ================= skin v2 =================
+   The complaint was that it read as a lot of white on light blue. So the
    furniture carries the weight now: a white bar that floats over a tinted
    page, one vivid violet that only ever means "this is the live thing",
    section headings with a coloured rule, and rounder, softer tiles. The four
@@ -2382,7 +2383,6 @@ body.welcoming .topin .ctrls>#homebtn{margin-inline-start:auto}
 .tgrpof{color:var(--muted);font-size:.85rem;font-weight:600;margin:6px 2px 4px}
 /* "who is learning now?" with a whole school: pick the class, then the boy */
 .welclssel{width:100%;margin-bottom:14px;font-size:1.05rem;padding:10px 12px}
-=======
 
 /* ---- טעמים מפסיקים ---- the trop needs a face that carries cantillation */
 .trline{display:flex;flex-wrap:wrap;gap:6px 10px;direction:rtl;justify-content:center;margin:12px 0 4px;

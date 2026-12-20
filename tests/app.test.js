@@ -243,3 +243,14 @@ test('the space bar presses Check, then Next, and never skips a question', async
   noErrors(page);
   await page.context().close();
 });
+
+test('no leftover merge markers in the site files', () => {
+  // a stray "=======" from combining two people's changes once made the
+  // browser skip a style rule, and the stop-signs line ran off the screen
+  const files = ['index.html', 'shim.js', ...fs.readdirSync(path.join(__dirname, '..', 'css')).map(f => 'css/' + f),
+    ...fs.readdirSync(path.join(__dirname, '..', 'js', 'app')).map(f => 'js/app/' + f)];
+  for (const f of files) {
+    const t = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    assert.doesNotMatch(t, /^(<{7}|={7}|>{7})( |$)/m, f + ' has a leftover merge marker');
+  }
+});
