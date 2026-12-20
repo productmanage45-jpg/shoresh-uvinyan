@@ -2378,3 +2378,5 @@ body.welcoming .topin .ctrls>#homebtn{margin-inline-start:auto}
 .tfindrow{margin-bottom:12px}
 .tfind{width:100%}
 .tgrpof{color:var(--muted);font-size:.85rem;font-weight:600;margin:6px 2px 4px}
+/* "who is learning now?" with a whole school: pick the class, then the boy */
+.welclssel{width:100%;margin-bottom:14px;font-size:1.05rem;padding:10px 12px}

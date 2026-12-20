@@ -301,3 +301,17 @@ test('a big school: the class page is grouped by class, and a boy can be found b
   assert.deepEqual(await p.locator('.tstu .welnm').allTextContents(), ['Boy 12']);
   assert.deepEqual(p.errors, []);
 });
+
+test('a big school: "who is learning now?" asks for the class first', { skip }, async () => {
+  const p = await as('admin@x.org');
+  const sel = p.locator('.welclssel');
+  await sel.waitFor();
+  assert.equal(await p.locator('.welkid').count(), 0, 'no wall of names before a class is picked');
+  const beis = await sel.locator('option').evaluateAll(o => o.find(x => x.textContent.startsWith('Beis')).value);
+  await sel.selectOption(beis);
+  await p.locator('.welkid', { hasText: /^Boy 7$/ }).waitFor();
+  assert.equal(await p.locator('.welkid', { hasText: 'Moshe' }).count(), 0, 'only that class');
+  await p.locator('.tfind').pressSequentially('Boy 12');
+  assert.deepEqual(await p.locator('.welkid').allTextContents(), ['Boy 12'], 'or find him by name');
+  assert.deepEqual(p.errors, []);
+});

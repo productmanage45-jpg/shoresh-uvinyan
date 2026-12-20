@@ -269,19 +269,53 @@ function viewWelcome(){
         :(yi?"נאָך קיין תלמידים נישט. לייג צו אין „די כיתה“.":"No students yet. Add them under “The class”.")));
     }else{
       const lastId=lsGet("cur");
-      const grid=el("div","welgrid");
-      real.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).forEach(l=>{
-        const b=el("button","welkid"+(l.id===lastId?" last":""),l.name);b.type="button";
-        b.onclick=()=>enterAs(ensure(l));
-        grid.appendChild(b);
-      });
-      nc.appendChild(grid);
+      const kids=list=>{const grid=el("div","welgrid");
+        list.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).forEach(l=>{
+          const b=el("button","welkid"+(l.id===lastId?" last":""),l.name);b.type="button";
+          b.onclick=()=>enterAs(ensure(l));
+          grid.appendChild(b);
+        });
+        return grid;};
+      /* a whole school: pick the class first, then the boy (or find him by name) */
+      if(acctOn()&&real.length>30&&!ACCT){
+        nc.appendChild(el("div","note",tr().loading));loadAcct().then(render,render);
+      }else if(acctOn()&&real.length>30){
+        const byCls=new Map();
+        real.forEach(l=>{const m=stuMeta(l.id),k=m&&m.class_id||"";
+          if(!byCls.has(k))byCls.set(k,[]);byCls.get(k).push(l);});
+        const groups=ACCT.classes.filter(c=>byCls.has(c.id)).map(c=>({id:c.id,name:c.name,boys:byCls.get(c.id)}));
+        if(byCls.has(""))groups.push({id:"",name:yi?"אָן אַ כיתה":"No class",boys:byCls.get("")});
+        let cur=groups.find(g=>g.id===pickCls);
+        if(!cur&&lastId){const m=stuMeta(lastId);cur=m&&groups.find(g=>g.id===(m.class_id||""));}
+        if(!pickBox){pickBox=document.createElement("input");pickBox.type="search";pickBox.className="welin tfind";
+          pickBox.oninput=()=>{pickFind=pickBox.value;const at=pickBox.selectionStart;render();
+            pickBox.focus();try{pickBox.setSelectionRange(at,at);}catch(e){}};}
+        pickBox.placeholder=yi?"זוך אַ תלמיד":"Find a student";pickBox.setAttribute("aria-label",pickBox.placeholder);
+        if(pickBox.value!==pickFind)pickBox.value=pickFind;
+        const fr=el("div","welrow tfindrow");fr.appendChild(pickBox);nc.appendChild(fr);
+        const q=pickFind.trim().toLowerCase();
+        if(q){
+          const hits=real.filter(l=>String(l.name).toLowerCase().includes(q));
+          if(!hits.length)nc.appendChild(el("div","note",yi?"קיינער נישט געפונען.":"Nobody found."));
+          else nc.appendChild(kids(hits.slice(0,40)));
+        }else{
+          const cs=selectOf(groups.map(g=>[g.id||"-",g.name+"  ("+g.boys.length+")"]),cur?(cur.id||"-"):"",
+            v=>{if(!v)return;pickCls=v==="-"?"":v;lsSet("pickcls",pickCls);render();},yi?"קלייב אַ כיתה…":"Pick a class…");
+          cs.classList.add("welclssel");cs.setAttribute("aria-label",yi?"כיתה":"Class");
+          nc.appendChild(cs);
+          if(cur)nc.appendChild(kids(cur.boys));
+          else nc.appendChild(el("div","note",yi?"קלייב אַ כיתה.":"Pick a class."));
+        }
+        pickShown=q?null:(cur?cur.boys:null);
+      }else nc.appendChild(kids(real));
     }
     w.appendChild(nc);
-    if(real.length){
+    /* with a whole school, "who knows the most" is for the class that is open */
+    const board=(acctOn()&&real.length>30)?(pickShown||[]):real;
+    if(board.length){
       const lb=el("div","card welcard");
       lb.appendChild(el("div","welh",yi?"ווער קען די מערסטע":"Who knows the most"));
-      real.slice().sort((a,b)=>(wordsLearned(b)+medCount(b))-(wordsLearned(a)+medCount(a))).slice(0,15).forEach((l,i)=>{
+      board.slice().sort((a,b)=>(wordsLearned(b)+medCount(b))-(wordsLearned(a)+medCount(a))).slice(0,15).forEach((l,i)=>{
         const r=el("div","welrank");
         r.appendChild(el("span","welno",String(i+1)));
         r.appendChild(el("span","welnm",l.name));
@@ -332,6 +366,8 @@ function viewTLogin(){
 let tDel=null,tutorList=null,tutErr="";
 /* the class page, grouped by class: which classes are open, and the "find a boy" box */
 let openCls=new Map(),stuFind="",findBox=null;
+/* the "who is learning now?" picker: the class picked, and its find box */
+let pickCls=lsGet("pickcls")||null,pickFind="",pickBox=null,pickShown=null;
 async function loadTutors(){
   if(!AUTH.client){tutorList=[];return;}
   const {data,error}=await AUTH.client.from("shoresh_tutors").select("email,name").order("email");
