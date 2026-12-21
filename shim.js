@@ -46,14 +46,14 @@
         try{
           const w=await sb.rpc("shoresh_whoami");
           if(!w.error&&w.data&&typeof w.data==="object"){
-            AUTH.accounts=true;AUTH.isAdmin=w.data.admin===true;
+            AUTH.accounts=true;AUTH.isAdmin=w.data.admin===true;AUTH.isTeacher=w.data.teacher===true;
           }
         }catch(e){}
       }
     }catch(e){}
     return AUTH;
   })();
-  AUTH.accounts=false;AUTH.isAdmin=false;AUTH.student=null;
+  AUTH.accounts=false;AUTH.isAdmin=false;AUTH.isTeacher=false;AUTH.student=null;
 
   /* ---------- a boy's own sign-in ---------- */
   /* the whole school - classes and the boys in each - for him to find his

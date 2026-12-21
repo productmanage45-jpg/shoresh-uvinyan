@@ -43,11 +43,11 @@ async function as(email) {
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   page.on('pageerror', e => page.errors.push(e.message));
   await page.goto(srv.url);
-  await page.getByText('The class').first().waitFor();
+  await page.getByText(/^(Classes and staff|My class|My boys)$/).first().waitFor();
   return page;
 }
 async function classPage(page) {
-  await page.getByRole('button', { name: 'The class', exact: true }).click();
+  await page.getByRole('button', { name: /^(Classes and staff|My class|My boys)$/ }).click();
   await page.getByText('Add a student').first().waitFor({ timeout: 10000 }).catch(() => {});
   await page.waitForTimeout(400);
 }
@@ -56,6 +56,7 @@ const settle = p => p.waitForTimeout(600);
 
 test('an admin sets up two classes, a teacher and a tutor from the class page', { skip }, async () => {
   const p = await as('admin@x.org');
+  assert.equal((await p.locator('.welfoot .welguest').first().textContent()), 'Classes and staff', 'the staff page is named for who opens it');
   await classPage(p);
   // two classes
   for (const n of ['Alef', 'Beis']) {
@@ -114,6 +115,7 @@ test('an admin sets up two classes, a teacher and a tutor from the class page', 
 
 test('the teacher sees only his class, and his boy\'s work is saved', { skip }, async () => {
   const p = await as('t1@x.org');
+  assert.equal((await p.locator('.welfoot .welguest').first().textContent()), 'My class', 'the staff page is named for who opens it');
   const names = await p.locator('.welkid').allTextContents();
   assert.deepEqual(names, ['Moshe']);
   await p.locator('.welkid', { hasText: 'Moshe' }).click();
@@ -137,6 +139,7 @@ test('the teacher sees only his class, and his boy\'s work is saved', { skip }, 
 
 test('the tutor sees only the boy assigned to him, and cannot remove him', { skip }, async () => {
   const p = await as('tu@x.org');
+  assert.equal((await p.locator('.welfoot .welguest').first().textContent()), 'My boys', 'the staff page is named for who opens it');
   assert.deepEqual(await p.locator('.welkid').allTextContents(), ['Levi']);
   await classPage(p);
   const txt = await p.locator('body').innerText();
@@ -205,7 +208,7 @@ test('a boy from before stays hidden from a teacher on a shared computer', { ski
   await p.route(/cdn\.jsdelivr\.net.*supabase/, r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await p.goto(srv.url);
-  await p.getByText('The class').first().waitFor();
+  await p.getByText(/^(Classes and staff|My class|My boys)$/).first().waitFor();
   await p.waitForTimeout(1200);
   assert.deepEqual(await p.locator('.welkid').allTextContents(), ['Moshe']);
   const pts = (await q("select data->>'pts' pts from shoresh_docs where path = 'progress/' || $1", [leviId]))[0].pts;

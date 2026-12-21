@@ -157,6 +157,7 @@ language sql stable security definer set search_path = public as $$
     'email', nullif(shoresh_me(), ''),
     'staff', shoresh_is_staff(),
     'admin', shoresh_is_admin(),
+    'teacher', exists (select 1 from shoresh_class_teachers where email = shoresh_me()),
     'student', null);
 $$;
 

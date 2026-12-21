@@ -312,7 +312,7 @@ function viewWelcome(){
     lk.onclick=async()=>{const e2=okEmail();if(!e2)return;lk.disabled=true;const res=await AUTH.emailLink(e2);lk.disabled=false;
       msg.style.color=res&&res.error?"var(--bad)":"var(--good)";
       msg.textContent=res&&res.error?(res.error.message||"error")
-        :(yi?"קוק אין דיין אימעיל און דריק אויף דעם לינק. דערנאָך שטעל אַריין אַ פאַסוואָרט אין \u201Eדי כיתה\u201C.":"Check your email and tap the link. Then set a password under \u201CThe class\u201D.");};
+        :(yi?"קוק אין דיין אימעיל און דריק אויף דעם לינק. דערנאָך שטעל אַריין אַ פאַסוואָרט אויף דעם בלאַט וואָס עפנט זיך.":"Check your email and tap the link. Then set a password on the page that opens.");};
     nc.appendChild(lk);
     if(AUTH.google){
       const g=el("button","btn ghost welgo",yi?"אַריין מיט Google":"Sign in with Google");g.type="button";
@@ -335,8 +335,8 @@ function viewWelcome(){
     nc.appendChild(el("div","welh",yi?"ווער לערנט יעצט?":"Who is learning now?"));
     if(!real.length){
       nc.appendChild(el("div","note",(acctOn()&&!SHORESH_AUTH.isAdmin)
-        ?(yi?"נאָך קיין תלמידים פאַר דיר. לייג צו אין „די כיתה“, אָדער בעט אַן אַדמין דיר צו געבן אַ כיתה.":"No students for you yet. Add them under “The class”, or ask an admin to give you a class.")
-        :(yi?"נאָך קיין תלמידים נישט. לייג צו אין „די כיתה“.":"No students yet. Add them under “The class”.")));
+        ?(yi?"נאָך קיין תלמידים פאַר דיר. לייג צו אין „"+hubName()+"“, אָדער בעט אַן אַדמין דיר צו געבן אַ כיתה.":"No students for you yet. Add them under “"+hubName()+"”, or ask an admin to give you a class.")
+        :(yi?"נאָך קיין תלמידים נישט. לייג צו אין „"+hubName()+"“.":"No students yet. Add them under “"+hubName()+"”.")));
     }else{
       const lastId=lsGet("cur");
       const kids=list=>{const grid=el("div","welgrid");
@@ -395,7 +395,7 @@ function viewWelcome(){
       w.appendChild(lb);
     }
     const foot=el("div","welfoot");
-    const tb=el("button","welguest",yi?"די כיתה":"The class");tb.type="button";
+    const tb=el("button","welguest",hubName());tb.type="button";
     tb.onclick=()=>{subView=(AUTH.configured&&AUTH.pwSet&&AUTH.pwSet()&&!classOK)?"tlogin":"teacher";render();};
     foot.appendChild(tb);
     if(AUTH.configured){
@@ -411,12 +411,20 @@ function viewWelcome(){
   w.appendChild(gl);
   host.appendChild(w);
 }
+/* the staff page is named for who opens it: an admin runs the whole school
+   there, a teacher sees his own class, a tutor only his boys */
+function hubName(){
+  const yi=lang==="yi",A=SHORESH_AUTH;
+  if(A&&A.accounts&&A.isAdmin)return yi?"כיתות און מלמדים":"Classes and staff";
+  if(A&&A.accounts&&!A.isTeacher&&A.session)return yi?"מיינע תלמידים":"My boys";
+  return yi?"מיין כיתה":"My class";
+}
 let classOK=false;
 let telOpen=false;   /* the staff sign-in, opened on the first screen */
 function viewTLogin(){
   const yi=lang==="yi";
   const w=el("div","wel");
-  w.appendChild(wHero(yi?"די כיתה":"The class"));
+  w.appendChild(wHero(hubName()));
   const c=el("div","card welcard");
   c.appendChild(el("div","welh",yi?"שרייב דיין פאַסוואָרט":"Type your password"));
   const r=el("div","welrow");
@@ -747,12 +755,12 @@ let tuPick=new Map();
 function viewTeacher(){
   const yi=lang==="yi";
   if(acctOn()&&!ACCT){
-    const w0=el("div","wel wide");w0.appendChild(wHero(yi?"די כיתה":"The class"));
+    const w0=el("div","wel wide");w0.appendChild(wHero(hubName()));
     const c0=el("div","card welcard");c0.appendChild(el("div","note",tr().loading));w0.appendChild(c0);
     host.appendChild(w0);loadAcct().then(render,render);return;
   }
   const w=el("div","wel wide");
-  w.appendChild(wHero(yi?"די כיתה":"The class",
+  w.appendChild(wHero(hubName(),
     yi?"צולייגן תלמידים, און אויף וועלכן לעוועל יעדער האַלט."
       :"Add students and choose the level each one is on."));
   if(AUTH.configured){
