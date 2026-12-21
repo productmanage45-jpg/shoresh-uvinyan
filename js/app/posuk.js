@@ -1861,9 +1861,9 @@ function fpSay(r){
   if(r.asking){w.appendChild(el("div","fpmsg no",tr().fpChecking));return w;}
   if(r.ok&&r.kind==="whole")w.appendChild(el("div","fpmsg ok",tr().fpWholeOk));
   else if(r.ok)w.appendChild(el("div","fpmsg ok",r.byClaude?tr().fpAlsoGood:tr().fpYes));
-  else if(r.near)w.appendChild(el("div","fpmsg no",lang==="yi"?"כמעט! קוק איבער ווי דו האסט עס געשריבן.":"Almost! Check the spelling."));
-  else if(r.partCore)w.appendChild(el("div","fpmsg bad",lang==="yi"?"די אותיות זענען נאר א שטיקל פונעם וואָרט אליין - קלייב דעם גאנצן וואָרט, אדער א תחילית אדער א סופית.":"These letters are only part of the word itself - pick the whole word, or a prefix or an ending."));
-  else if(r.rootLetter)w.appendChild(el("div","fpmsg bad",lang==="yi"?"נישט דא - דער אות געהערט דא צום וואָרט אליין.":"Not here - this letter belongs to the word itself."));
+  else if(r.near)w.appendChild(el("div","fpmsg no",lang==="yi"?"כמעט! קוק איבער ווי דו האָסט עס געשריבן.":"Almost! Check the spelling."));
+  else if(r.partCore)w.appendChild(el("div","fpmsg bad",lang==="yi"?"די אותיות זיינען נאָר אַ שטיקל פונעם וואָרט אַליין - קלייב דעם גאַנצן וואָרט, אָדער אַ תחילית אָדער אַ סופית.":"These letters are only part of the word itself - pick the whole word, or a prefix or an ending."));
+  else if(r.rootLetter)w.appendChild(el("div","fpmsg bad",lang==="yi"?"נישט דאָ - דער אות געהערט דאָ צום וואָרט אַליין.":"Not here - this letter belongs to the word itself."));
   else w.appendChild(el("div","fpmsg bad",tr().fpNotIt));
   /* the teitch itself waits until he has worked the whole posuk */
   const r1=el("div","fprow");r1.appendChild(el("span","lb",tr().fpMine));

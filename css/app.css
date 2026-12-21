@@ -2493,8 +2493,10 @@ button.trw:hover{border-color:var(--accent)}
 @media (max-width:600px){.trrow{grid-template-columns:1fr}}
 .rgbox{display:flex;flex-direction:column;gap:8px;padding:4px 0}
 .rgbox>details.fold.subfold{margin:0}
-.trjoin>.trw:not(.lit):not(.ok):not(.bad){padding-left:0;padding-right:0;border-color:transparent}
-.trjoin .trmaq{margin:0 -1px}
+/* each word of a maqaf pair is still its own box: same border and hover glow
+   as every other word, only the maqaf between them */
+.trjoin>.trw{padding-left:4px;padding-right:4px}
+.trjoin .trmaq{margin:0 2px}
 /* a Hebrew answer row is marked dir=rtl (optsDir): the words inside each
    button start on the right too, not only the order of the buttons */
 .opts[dir=rtl] .optbtn,.gopts[dir=rtl] button,.mopts[dir=rtl] button,.copts[dir=rtl] button{direction:rtl;text-align:right}
