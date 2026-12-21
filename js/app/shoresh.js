@@ -847,7 +847,7 @@ function affixDrill(){
 function viewAffix(){
   host.appendChild(sectionBand(8));
   const sm=el("div","scopebar");sm.style.marginTop="14px";
-  [["afl",tr().afxList],["afd",tr().mAffixDrill]].forEach(m=>{
+  [["afl",tr().afxList],["afd",tr().testBtn]].forEach(m=>{
     const b=el("button","pbtn",m[1]);b.type="button";
     b.setAttribute("aria-pressed",aMode===m[0]?"true":"false");
     b.onclick=()=>{aMode=m[0];lsSet("amode",m[0]);if(m[0]==="afd")buildAq();render();};sm.appendChild(b);});

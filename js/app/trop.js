@@ -446,7 +446,7 @@ function viewTrop(){
     if(CHfail||TROPfail){failNote(c);}else c.appendChild(el("div","note",tpw().noData));
     host.appendChild(c);return;}
   const mb=el("div","scopebar");mb.style.marginTop="14px";
-  [["learn",tpw().learn],["drill",tpw().drill]].forEach(m=>{
+  [["learn",tpw().learn],["drill",tr().testBtn]].forEach(m=>{
     const b=el("button","pbtn",m[1]);b.type="button";
     b.setAttribute("aria-pressed",tpMode===m[0]?"true":"false");
     b.onclick=()=>{tpMode=m[0];if(m[0]==="drill")tpBuild();render();};mb.appendChild(b);});

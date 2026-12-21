@@ -258,7 +258,7 @@ function buildMq(fit){
 function viewVocab(){
   host.appendChild(sectionBand(1));
   const mb=el("div","scopebar");mb.style.marginTop="14px";
-  [["list",tr().vlist],["cards",tr().vcards],["quiz",tr().vquiz]].forEach(m=>{
+  [["list",tr().vlist],["cards",tr().vcards],["quiz",tr().testBtn]].forEach(m=>{
     const b=el("button","pbtn",m[1]);b.type="button";
     b.setAttribute("aria-pressed",vwMode===m[0]?"true":"false");
     b.onclick=()=>{vwMode=m[0];vwReview=false;if(m[0]==="cards")buildFq();if(m[0]==="quiz")buildMq(false);render();};

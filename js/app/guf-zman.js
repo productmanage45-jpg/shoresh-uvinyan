@@ -126,7 +126,7 @@ function matchesFor(v,form){
 function viewVerb(){
   host.appendChild(sectionBand(3));
   const sw=el("div","scopebar");sw.style.marginTop="14px";
-  [["board",tr().board],["drill",tr().drill]].forEach(m=>{
+  [["board",tr().board],["drill",tr().testBtn]].forEach(m=>{
     const b=el("button","pbtn",m[1]);b.type="button";b.setAttribute("aria-pressed",vMode===m[0]?"true":"false");
     b.onclick=()=>{vMode=m[0];if(m[0]==="drill"&&!vq)buildVq();render();};sw.appendChild(b);});
   host.appendChild(sw);

@@ -221,7 +221,7 @@ function viewBinyan(){
     ?"מיר לערנען איין בנין אויף אַ מאָל: מאַסטער אים, און דער ווייטערדיקער לעוועל עפֿנט זיך. די פאַרב זאָגט ווער עס באַקומט די פּעולה — ראָז: ער טוט. בלוי: מען טוט צו אים. טערקיז: ער טוט צו זיך."
     :"One binyan at a time: master it and the next level opens. The color says who the action lands on - pink: he does it. Indigo: it is done to him. Teal: he does it to himself.")));
   const mb=el("div","scopebar");mb.style.marginTop="14px";
-  [["learn",tr().blist],["drill",tr().bboth]].forEach(m=>{
+  [["learn",tr().blist],["drill",tr().testBtn]].forEach(m=>{
     const b=el("button","pbtn",m[1]);b.type="button";
     b.setAttribute("aria-pressed",bMode===m[0]?"true":"false");
     b.onclick=()=>{bMode=m[0];if(m[0]==="drill")buildBq();render();};mb.appendChild(b);});
