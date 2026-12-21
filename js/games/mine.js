@@ -188,8 +188,8 @@ function viewGames(){
   const tp=el("div","chiprow");
   /* same names, same order as the strip across the top */
   const TOPICS=[["words",tr().tpWords],["shoresh",tr().tpShoresh],["affix",tr().tpAffix],
-                ["verb",tr().tpVerb],["binyan",tr().tpBin],["trop",T[lang].tabs[V_TROP]]];
-  if(gTopic==="trop"){loadChumash();loadTrop();}
+                ["verb",tr().tpVerb],["binyan",tr().tpBin]];
+  if(typeof V_TROP!=="undefined")TOPICS.push(["trop",tr().tabs[V_TROP]]);
   TOPICS.forEach(o=>{
     const b=el("button","pbtn",o[1]);b.type="button";
     b.setAttribute("aria-pressed",gTopic===o[0]?"true":"false");
@@ -276,7 +276,7 @@ const GFITS={
   verb:   ["mine","catch","clock","match","sort"],
   affix:  ["mine","catch","clock","match","build"],
   binyan: ["mine","catch","clock","match","sort"],
-  trop:   ["mine","catch","clock","match"]
+  trop:   ["mine","catch","clock","match","sort"]
 };
 /* Which section is shakiest, and a game that actually drills it. The games
    door used to drop him on the shelf, where he picked the same tile every
@@ -301,7 +301,7 @@ function gameName(g){
 }
 function topicName(t){
   return ({words:tr().tpWords,shoresh:tr().tpShoresh,affix:tr().tpAffix,
-           verb:tr().tpVerb,binyan:tr().tpBin,trop:T[lang].tabs[V_TROP]})[t]||"";
+           verb:tr().tpVerb,binyan:tr().tpBin,trop:(typeof V_TROP!=="undefined"?tr().tabs[V_TROP]:"")})[t]||"";
 }
 /* what the chosen topic plays with */
 function gameScope(){
@@ -341,12 +341,16 @@ function gameScope(){
     syncBinPick();
     itemChips(BINYANIM.filter(b=>binPick.indexOf(b.id)>=0)
       .map(b=>({t:b.he,id:"b_"+b.id,tip:b.formula})));return;}
+  if(gTopic==="trop"&&typeof TSETS!=="undefined"){
+    loadChumash();loadTrop();
+    levelPicker(TSETS,tpLvl,tIdsOf,()=>{lsSet("tsel",tpLvl);});
+    if(!trGameReady())host.appendChild(el("div","note",tpw().noData));
+    else itemChips(trOpen().signs.map(s=>({t:TSBY[s].he,id:"t_"+s})));
+    return;}
   if(gTopic==="affix"){
     host.appendChild(pickRow(lang==="yi"?"וועלכע טיילן?":"Which parts?",
       AGROUPS.map(g=>g.id),AGROUPS.map(g=>lang==="yi"?g.he:g.en),afxPick,
       v=>lsSet("afxpick",v)));return;}
-  if(gTopic==="trop"){
-    levelPicker(TSETS,tpLvl,tIdsOf,()=>{lsSet("tsel2",tpLvl);});return;}
   if(gTopic!=="words")return;
 
   const nHard=hardPool().length;

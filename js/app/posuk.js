@@ -1031,6 +1031,11 @@ function fpBuildPool(){
         if(a[0]+a[1]!==b[0])continue;
         if(FPCUT[fpLastTok(a[2])+"|"+fpFirstTok(b[2])])return;
       }
+      /* 2026-12-21 those cut words were joined back in teitch.json (his board:
+         "האָ ב גערעדט"), so the test above no longer sees them. These pesukim
+         still have no answer key (wordkey.json), so they stay out exactly as
+         before - the pool is unchanged. */
+      if(FP_WASCUT[pk.p+"|"+vCh(pk,vv)+":"+vv[0]])return;
       let letters=0;
       ws.forEach(t=>{letters+=splitLetters(String(t[0])).length;});
       out.push({pi:pi,vi:vi,sc:ws.length*2+letters/ws.length,n:ws.length});
@@ -1044,6 +1049,7 @@ function fpBuildPool(){
   fpPool=out;
   fpPoolL=lang;   /* so a switch of language rebuilds it, not reuses it */
 }
+const FP_WASCUT={};["אחרי מות|טז:יז", "אחרי מות|טז:כו", "אחרי מות|טז:כח", "אחרי מות|יח:ז", "אחרי מות|יח:יא", "במדבר|ב:יב", "במדבר|ג:כח", "במדבר|ד:ו", "בהעלותך|ח:טו", "בהעלותך|ט:ו", "בהעלותך|ט:ז", "בהעלותך|ט:יז", "בהעלותך|י:יט", "בהעלותך|יא:כג", "בהעלותך|יא:כו", "בהר|כה:ד", "בהר|כה:י", "בהר|כה:כג", "בהר|כה:לג", "בהר|כה:לד", "בהר|כה:מח", "בשלח|טו:טז", "בשלח|טז:לה", "בא|יא:א", "בא|יא:ח", "בא|יב:כב", "בא|יב:כט", "אמור|כד:יא", "קדושים|יט:יט", "נשא|ד:כו", "נשא|ד:מד", "נשא|ד:מח", "נשא|ה:יט", "נשא|ה:כ", "נשא|ו:ה", "נשא|ו:כ", "שלח|יג:לב", "שלח|יד:לד", "שלח|טו:לא", "וארא|ז:יז", "ויצא|כט:יב", "ויצא|לא:מו", "יתרו|יט:יג", "יתרו|כ:יט", "מקץ|מא:כח", "מקץ|מא:לא", "מקץ|מב:ב", "מקץ|מב:יד", "מקץ|מג:ח", "מקץ|מד:ד", "מקץ|מד:טז"].forEach(k=>{FP_WASCUT[k]=1;});
 /* the joins the booklet makes mid-word, by the two halves it leaves behind */
 const FPCUT={};
 "גע|רעדט מילי|טער ני|שט הא|ט שטא|רבן ארויסגעגא|נגען פ|יין הא|ב טויז|נט געוו|ען זיינ|ען וו|עסטו הא|בן ווע|רט אויפהי|יבונג נא|כדעם בער|גל"
@@ -1131,24 +1137,6 @@ function viewLearn(){
      open, and that is now this one. */
   if(gSel==="pasuk"){ if(pasukOpen())return gamePasuk(); gSel=null; }
   host.appendChild(sectionBand(0));
-  /* Two things live here - teitching a posuk and building one - and the build
-     tile used to sit under the posuk he was teitching, in the way. The teachers
-     asked (2026-12-21) for two squares first; each opens on its own. */
-  if(fpRoom!=="tr"){
-    const two=el("div","fpgtile fptwo");
-    const t=el("button","gtile");t.type="button";
-    const ic=el("div","gi");ic.style.background="linear-gradient(145deg,#4F7BFF,#2F4FD8)";
-    const sv=svg(P_BOOK2);sv.setAttribute("fill","#fff");ic.appendChild(sv);t.appendChild(ic);
-    t.appendChild(el("div","gt",lang==="yi"?"טייטש דעם פּסוק":"Translate the posuk"));
-    t.appendChild(el("div","gs",lang==="yi"?"קלאַפּ אויף אַ וואָרט און שרייב וואָס עס מיינט.":"Tap a word and write what it means."));
-    t.onclick=()=>{fpRoom="tr";render();try{window.scrollTo({top:0});}catch(e){}};
-    two.appendChild(t);
-    two.appendChild(pasukTile().firstChild);
-    host.appendChild(two);
-    return;
-  }
-  {const bk=el("button","drback","\u2039 "+(lang==="yi"?"צוריק":"Back"));bk.type="button";
-   bk.style.margin="10px 0 0";bk.onclick=()=>{fpRoom=null;render();};host.appendChild(bk);}
   loadChumash();
   if(CHfail){failNote(host);return;}
   if(!CH){host.appendChild(el("div","note",lang==="yi"?"לאָדט…":"Loading…"));return;}
@@ -1258,13 +1246,12 @@ function viewLearn(){
   }
   if(fpWmode)host.appendChild(fpWholePanel(p,key,toks));
   else if(fpOpen>=0&&fpOpen<toks.length)host.appendChild(fpPanel(p,key,fpOpen));
+  host.appendChild(pasukTile());
 }
 /* The games shelf drew this tile for years; it is the same tile, in its new
    room. It keeps the lock it always had - a boy still sees what he is working
    toward rather than an empty space - and the lock wording is the shelf's own
    strings, not a second copy that could drift from it. */
-let fpRoom=null;   /* null: the two squares; "tr": teitching a posuk */
-const P_BOOK2="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5A1.5 1.5 0 014 17.5zM13 4h5.5c.8 0 1.5.7 1.5 1.5v12c0 .8-.7 1.5-1.5 1.5H13z";
 function pasukTile(){
   const open=pasukOpen();
   const wrap=el("div","fpgtile");

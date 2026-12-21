@@ -161,9 +161,7 @@ function viewVerb(){
     const HINTS=[[()=>vHint,v=>{vHint=v;lsSet("vhint",v);}],
                  [()=>vTime,v=>{vTime=v;lsSet("vtime",v);}],
                  [()=>vFaces,v=>{vFaces=v;lsSet("vfaces",v);}]];
-    /* Coworker's note, 2026-12-21: this was labelled "How hard", and 3 / 3
-       looked like the hardest when it is the easiest - all three are HELPS. */
-    row.appendChild(dropPick("d",tr().hints||tr().diff,[tr().hRed,tr().hTime,tr().hFaces],
+    row.appendChild(dropPick("d",tr().diff,[tr().hRed,tr().hTime,tr().hFaces],
       i=>HINTS[i][0](),i=>{HINTS[i][1](!HINTS[i][0]());render();},
       ()=>{HINTS.forEach(h=>h[1](true));render();}));
     host.appendChild(row);
@@ -331,7 +329,7 @@ function buildVq(){
     }
   }
   out.forEach((x,i)=>{x.flip=(i%2)===1;});
-  vq=out;vIdx=0;vStep=0;vPick=[null,null,null];vTmp=[null,null,null];vShown=false;vRight=0;vTotal=0;
+  vq=qFit(out,gLvl.length);vIdx=0;vStep=0;vPick=[null,null,null];vTmp=[null,null,null];vShown=false;vRight=0;vTotal=0;
 }
 /* The flipped turn: the chart cell on top in words, and four forms of the
    same verb underneath. He reads the answer and finds the word, which is the

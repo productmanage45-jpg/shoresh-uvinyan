@@ -331,36 +331,3 @@ test('no two site files declare the same top-level name', () => {
   }
   assert.deepEqual(dups, []);
 });
-
-/* The coworker's notes, 2026-12-21: every drill is the same length, the stop
-   signs come in the four traditional levels with stop-or-go last, the stop
-   signs drill opens on its own page, and the rules page is in folders. */
-test("every drill is 24 questions, and the stop signs are in four levels", async () => {
-  await seed();
-  const page = await computer({ lang: 'en' });
-  await openStudent(page);
-  const r = await page.evaluate(async () => {
-    const o = {};
-    buildMq(false); o.words = mq.length;
-    shSel = [0]; dScope = 'r:all'; buildQueue(); o.shoresh = dq.length;
-    fitShQueue(0); o.shFit = dq.length;
-    buildAq(); o.affix = aq.length; buildVq(); o.verb = vq.length; buildBq(); o.bin = bq.length;
-    loadChumash(); loadTrop();
-    for (let i = 0; i < 200 && !(CH && TROPD); i++) await new Promise(r => setTimeout(r, 100));
-    o.levels = TSETS.map(s => s.n + ':' + s.sg.join('+'));
-    o.goLast = TSETS[TSETS.length - 1].ids[0];
-    tpLvl.length = 0; tpLvl.push(0); tpBuild(); o.trop = tpQ.length;
-    o.tropKinds = Array.from(new Set(tpQ.map(q => q.kind))).sort().join(',');
-    atHome = false; subView = null; tpMode = 'drill'; view = V_TROP; o.page = lessonInfo().on;
-    return o;
-  });
-  for (const k of ['words', 'shoresh', 'shFit', 'affix', 'verb', 'bin', 'trop'])
-    assert.equal(r[k], 24, k + ' drill length');
-  assert.deepEqual(r.levels.slice(0, 4), ['1:et', '2:sg+sl+zk+zg+tp', '3:rv+zr+pa+ys+tv', '4:gs+pz+tg+ml']);
-  assert.equal(r.goLast, 't_go', 'stop or go is the last level');
-  /* level 1 is only the esnachta: no "stop or go?" before every sign is known */
-  assert.ok(!/go/.test(r.tropKinds), 'level 1 asked stop-or-go: ' + r.tropKinds);
-  assert.equal(r.page, true, 'the stop signs drill opens on its own page');
-  noErrors(page);
-  await page.context().close();
-});

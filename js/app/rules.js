@@ -1476,30 +1476,30 @@ function viewRules(){
 
   smichusCard();
   if(typeof trRulesFold==="function")trRulesFold();
-  rulesGroup();
+  rlGroup();
 }
-/* Coworker's note, 2026-12-21: sixteen rules in one long list, and a boy
-   could not tell which belong together. The rules themselves are untouched;
-   they are only put into folders - every prefix and suffix rule behind one
-   button, the verb rules behind another, the binyan pages behind a third.
-   סמיכות and the stop signs stand on their own and stay as they were. */
-function rulesGroup(){
-  const yi=(lang==="yi");
+/* Related klalim under one button - his board, 2026-12-21: "all the prefix
+   and suffix rules under one button, which opens the sub-rules". Built AFTER
+   the folds, by moving them, so no rule's own code changed. */
+function rlGroup(){
+  const yi=lang==="yi";
   const G=[
-   {k:"rg_affix",y:"אותיות השימוש — פאָרנט און הינטן",e:"Prefixes and suffixes",
-    m:["rl_0","rl_1","rl_2","rl_3","rl_4","rl_10"]},
-   {k:"rg_verb",y:"דער פּועל און דער שורש",e:"The verb and its shoresh",
-    m:["rl_5","rl_6","rl_7","rl_8","rl_9","rl_groups"]},
-   {k:"rg_bin",y:"די בנינים",e:"The binyanim",
-    m:["rl_bin7","rl_binhow","rl_dagesh","rl_five"]}];
-  let after=null;
-  G.forEach((g,gi)=>{
-    const kids=g.m.map(k=>host.querySelector(':scope > details.fold[data-k="'+k+'"]')).filter(Boolean);
-    if(!kids.length)return;
-    const f=fold(g.k,yi?g.y:g.e,"",box=>{kids.forEach(d=>box.appendChild(d));},gi===0,7);
-    f.classList.add("rgroup");
-    if(after)after.after(f); else host.insertBefore(f,host.querySelector(':scope > details.fold')||null);
-    after=f;
+    {k:"affix",yi:"תחיליות און סופיות",en:"Prefixes and suffixes",ids:["rl_0","rl_1","rl_2","rl_3","rl_4","rl_5","rl_6","rl_9"]},
+    {k:"shoresh",yi:"געפינען דעם שורש",en:"Finding the shoresh",ids:["rl_7","rl_8"]},
+    {k:"verb",yi:"גוף און זמן",en:"Person and tense",ids:["rl_groups"]},
+    {k:"bin",yi:"בנינים",en:"Binyanim",ids:["rl_bin7","rl_binhow","rl_dagesh","rl_five"]},
+    {k:"words",yi:"ווערטער",en:"Words",ids:["rl_10","rl_smichus"]},
+    {k:"trop",yi:"טעמים מפסיקים",en:"Stop signs",ids:["rl_trop"]}];
+  const kids=Array.prototype.slice.call(host.children).filter(x=>x.tagName==="DETAILS"&&x.dataset&&x.dataset.k);
+  G.forEach(g=>{
+    const items=g.ids.map(id=>kids.filter(x=>x.dataset.k===id)[0]).filter(Boolean);
+    /* one rule alone is already one button - nothing to group */
+    if(items.length<2)return;
+    const mark=document.createComment("rg");host.insertBefore(mark,items[0]);
+    items.forEach(x=>{x.parentNode.removeChild(x);x.classList.add("subfold");});
+    const gf=fold("rg_"+g.k,(yi?g.yi:g.en)+" ("+items.length+")","",box=>{
+      const w=el("div","rgbox");items.forEach(x=>w.appendChild(x));box.appendChild(w);},false,7);
+    host.replaceChild(gf,mark);
   });
 }
 /* ---------- סמיכות, the part that has no exceptions ---------- */

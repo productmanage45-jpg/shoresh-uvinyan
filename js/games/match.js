@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- pairs, shared by פאַרבינד and זכרון ---------- */
 function pairMaker(){
-  if(gTopic==="trop")return ()=>trGamePair();
+  if(gTopic==="trop"&&typeof trPairMaker==="function")return trPairMaker();
   if(gTopic==="affix"){
     const pool=AFFIX.filter(a=>!a.nd&&a.ex&&a.ex.length&&afxIn(a));
     return ()=>{if(!pool.length)return null;const a=pool[(Math.random()*pool.length)|0];

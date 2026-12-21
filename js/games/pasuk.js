@@ -338,10 +338,10 @@ function gamePasuk(){
     return out;
   }
   function roundMean(p){
-    /* the foils are found BEFORE anything is drawn: when there are too few
-       this turn becomes the missing-word question, and it used to inherit this
-       one's heading and the whole posuk - the missing word printed right above
-       its own blank (seen by the teachers, 2026-12-21) */
+    /* decided BEFORE anything is drawn: the fallback used to run after the
+       heading and the whole posuk were already on the board, so "Which word
+       is missing?" sat under "Which teitch is the right one?" with the
+       missing word in plain sight. His board, 2026-12-21 (שמות טו:יב). */
     const wrong=pMeanOpts(p);
     if(wrong.length<3)return roundMissing(p);
     wrap.appendChild(el("div","pask",tr().pMean));

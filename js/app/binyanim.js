@@ -100,7 +100,7 @@ function binQs(want2){
   want2=want2||14;
   /* a word with no shoresh cannot show red letters, so it is only used when
      there is nothing better to ask */
-  const pool=binBank();
+  const withSh=BPOOL.filter(x=>x.sh), pool=withSh.length>=8?withSh:BPOOL;
   /* Balanced by binyan, not by word. Drawing words at random from a bank that
      is 28% קל made "always say קל" the best answer a boy could give without
      reading - 53% on his first day, when קל is the only binyan he has picked.
@@ -162,7 +162,7 @@ function binQs(want2){
 function binFlipPairable(it){
   const blen=t=>String(t).replace(/[\u0591-\u05C7]/g,"").length;
   const L=blen(it.t);
-  return binBank().some(x=>x.b!==it.b&&x.t!==it.t&&blen(x.t)===L);
+  return BPOOL.some(x=>x.b!==it.b&&x.t!==it.t&&blen(x.t)===L);
 }
 function binFlipOpts(it){
   /* LENGTH FIRST, AND THE ROW NARROWS RATHER THAN PADS. Games' finding,
@@ -184,7 +184,7 @@ function binFlipOpts(it){
      foils), and it can only be asked once התפעל is open at all. */
   const blen=t=>String(t).replace(/[\u0591-\u05C7]/g,"").length;
   const mine=it.t, L=blen(mine);
-  const others=binBank().filter(x=>x.b!==it.b&&x.t!==mine);
+  const others=BPOOL.filter(x=>x.b!==it.b&&x.t!==mine);
   const seen={};seen[mine]=1;
   const opts=[it];
   shuffle(others.filter(x=>blen(x.t)===L)).forEach(o=>{
@@ -213,7 +213,7 @@ function buildBq(){
     if(j<B.length)out.push(B[j++]);
     if(k<C.length)out.push(C[k++]);
   }
-  bq=out;
+  bq=qFit(out,bLvl.length);
   bIdx=0;bSel=null;bShown=false;bRight=0;bTotal=0;
 }
 function viewBinyan(){
@@ -483,10 +483,10 @@ function binyanDrill(){
     const bigb=el("div","bigword",bn0?bn0.he:it.b);
     bigb.style.cssText="direction:rtl;font-family:var(--f-heb)";
     c.appendChild(bigb);
-    /* The binyan's "usual" sense (הוּא גּוֹרֵם לְאַחֵר לַעֲשׂוֹת) stood here, and
-       the right answer often did not fit it - וַיַּבְדֵּל is הפעיל and makes
-       nobody do anything. The sense is not how a binyan is recognised (the
-       rules say so), so it is not shown as if it were. 2026-12-21. */
+    /* a plain line, not a bordered box - boxed, it read as a fifth option */
+    /* the formula line under the binyan is gone - his board, 2026-12-21:
+       הִפְעִיל is only USUALLY causing, and a line under the name read as the
+       definition */
     const box=el("div","opts col");
     it.opts.forEach(o=>{
       const btn=el("button","optbtn");btn.type="button";
@@ -541,14 +541,21 @@ function binyanDrill(){
         if(bo)c.appendChild(el("div","help "+lang,
           o.t+" — "+bo.he+" — "+(lang==="yi"?bo.fyi:bo.efyi)));});
     }else{
-      /* the word, its binyan and what it means - not "usually causing",
-         which this word may not be at all */
+      /* what THIS word means and what shows its binyan - not the binyan's
+         usual sense glued to the word's own (that read "Usually causing - and
+         he made a separation"). His board, 2026-12-21. */
       const bn=BINYANIM.filter(x=>x.id===it.b)[0];
       const hl=el("div","help "+lang);
-      const hw=el("span",null,it.t);hw.style.cssText="font-family:var(--f-heb);direction:rtl;unicode-bidi:isolate";
-      hl.appendChild(hw);
-      hl.appendChild(document.createTextNode(" — "+(bn?bn.he:it.b)+" — "+(lang==="yi"?it.yi:it.en)+"."));
+      const mean=(lang==="yi"?it.yi:it.en)||"";
+      const head=it.t+(mean?" — "+mean:"");
+      const tail=(lang==="yi"?"שורש ":"Shoresh ")+shTxt(it.sh)+" · "+bn.he;
+      if(lang==="yi")hl.textContent=head+". "+tail+".";else hl.innerHTML=hebIsolate(head+". "+tail+".");
       c.appendChild(hl);
+      const sg=lang==="yi"?bn.signy:bn.signe;
+      if(sg){const s2=el("div","note");
+        s2.style.cssText=lang==="yi"?"direction:rtl;text-align:right":"direction:ltr;text-align:left;font-family:var(--f-en)";
+        if(lang==="yi")s2.textContent=(lang==="yi"?"דער סימן: ":"")+sg;else s2.innerHTML=hebIsolate("The sign: "+sg);
+        c.appendChild(s2);}
     }
     const nx=el("button","btn",tr().next);nx.type="button";nx.style.marginTop="12px";
     nx.onclick=()=>{bIdx++;bSel=null;bShown=false;render();};
