@@ -1137,6 +1137,24 @@ function viewLearn(){
      open, and that is now this one. */
   if(gSel==="pasuk"){ if(pasukOpen())return gamePasuk(); gSel=null; }
   host.appendChild(sectionBand(0));
+  /* Two things live here - teitching a posuk and building one - and the build
+     tile used to sit under the posuk he was teitching, in the way. The teachers
+     asked (2026-12-21) for two squares first; each opens on its own. */
+  if(fpRoom!=="tr"){
+    const two=el("div","fpgtile fptwo");
+    const t=el("button","gtile");t.type="button";
+    const ic=el("div","gi");ic.style.background="linear-gradient(145deg,#4F7BFF,#2F4FD8)";
+    const sv=svg(P_BOOK2);sv.setAttribute("fill","#fff");ic.appendChild(sv);t.appendChild(ic);
+    t.appendChild(el("div","gt",lang==="yi"?"טייטש דעם פּסוק":"Translate the posuk"));
+    t.appendChild(el("div","gs",lang==="yi"?"קלאַפּ אויף אַ וואָרט און שרייב וואָס עס מיינט.":"Tap a word and write what it means."));
+    t.onclick=()=>{fpRoom="tr";render();try{window.scrollTo({top:0});}catch(e){}};
+    two.appendChild(t);
+    two.appendChild(pasukTile().firstChild);
+    host.appendChild(two);
+    return;
+  }
+  {const bk=el("button","drback","\u2039 "+(lang==="yi"?"צוריק":"Back"));bk.type="button";
+   bk.style.margin="10px 0 0";bk.onclick=()=>{fpRoom=null;render();};host.appendChild(bk);}
   loadChumash();
   if(CHfail){failNote(host);return;}
   if(!CH){host.appendChild(el("div","note",lang==="yi"?"לאָדט…":"Loading…"));return;}
@@ -1246,12 +1264,13 @@ function viewLearn(){
   }
   if(fpWmode)host.appendChild(fpWholePanel(p,key,toks));
   else if(fpOpen>=0&&fpOpen<toks.length)host.appendChild(fpPanel(p,key,fpOpen));
-  host.appendChild(pasukTile());
 }
 /* The games shelf drew this tile for years; it is the same tile, in its new
    room. It keeps the lock it always had - a boy still sees what he is working
    toward rather than an empty space - and the lock wording is the shelf's own
    strings, not a second copy that could drift from it. */
+let fpRoom=null;   /* null: the two squares; "tr": teitching a posuk */
+const P_BOOK2="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5A1.5 1.5 0 014 17.5zM13 4h5.5c.8 0 1.5.7 1.5 1.5v12c0 .8-.7 1.5-1.5 1.5H13z";
 function pasukTile(){
   const open=pasukOpen();
   const wrap=el("div","fpgtile");

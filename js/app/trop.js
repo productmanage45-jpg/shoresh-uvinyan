@@ -140,7 +140,9 @@ function trShow(tok,pi,vi,wi,hide){
     /* yesiv is written BEFORE the word, not under its first letter - the way
        a chumash prints it (his screenshot, 2026-12-21). It rides on a
        no-break space in front of the word. */
-    if(m[0]===TR_YESIV){head="\u00A0\u059A";return;}
+    /* the right-to-left mark keeps the yesiv on the word's right even
+       inside a left-to-right button, where it slid to the far side */
+    if(m[0]===TR_YESIV){head="\u200F\u00A0\u059A";return;}
     const i=Math.max(0,Math.min(L.length-1,m[1]));L[i]+=c;});
   return head+L.join("")+tail+sof;
 }

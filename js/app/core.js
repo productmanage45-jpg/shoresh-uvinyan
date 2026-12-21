@@ -627,7 +627,7 @@ function buildTabs(){
        loop alive to meet the next game's state, which is the crash itself. */
     b.onclick=()=>{if(G&&typeof gStop==="function"){gStop();gSel=null;}
       else if(view!==i){gSel=null;}
-      subView=null;view=i;atHome=false;fromHome=false;render();try{window.scrollTo({top:0});}catch(e){}};tabsEl.appendChild(b);});
+      subView=null;view=i;atHome=false;fromHome=false;if(typeof fpRoom!=="undefined")fpRoom=null;render();try{window.scrollTo({top:0});}catch(e){}};tabsEl.appendChild(b);});
   $("#subtitle").textContent=tr().sub;
   const d=tr().dir;
   $("#topin").setAttribute("dir",d); wrap.setAttribute("dir",d);

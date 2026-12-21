@@ -625,7 +625,10 @@ function fbBandify(){
     }
     if(!nx||nx.textContent.trim()!==tr().next)continue;
     const vd=card.querySelector(".verdict");
+    /* .trw.bad: a wrong word tapped in the stop signs drill - without it the
+       band said "Correct!" in green over a wrong answer */
     const ok=!(card.querySelector(".optbtn.bad")||card.querySelector(".lt.bad2")||
+               card.querySelector(".trw.bad")||
                card.querySelector(".optbtn.miss")||card.querySelector(".lt.miss")||
                (vd&&vd.classList.contains("bad")));
     const band=el("div","fbband "+(ok?"good":"bad"));

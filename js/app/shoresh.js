@@ -1137,6 +1137,8 @@ function fitShQueue(lv){
   if(!units.length)return;
   const ptr={};
   dq=fitRounds(units).map(r=>{const i=(ptr[r]||0);ptr[r]=i+1;return pool[r][i%pool[r].length];});
+  /* the same 24 as every other drill: five roots four times each was 20 */
+  dq=qFit(dq,1);
   dIdx=0;dFit=true;dPool=pool;
 }
 function judge(key,step,correct){

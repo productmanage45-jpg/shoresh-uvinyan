@@ -2489,3 +2489,10 @@ button.trw:hover{border-color:var(--accent)}
 .rgbox>details.fold.subfold{margin:0}
 .trjoin>.trw:not(.lit):not(.ok):not(.bad){padding-left:0;padding-right:0;border-color:transparent}
 .trjoin .trmaq{margin:0 -1px}
+/* a Hebrew answer row is marked dir=rtl (optsDir): the words inside each
+   button start on the right too, not only the order of the buttons */
+.opts[dir=rtl] .optbtn,.gopts[dir=rtl] button,.mopts[dir=rtl] button,.copts[dir=rtl] button{direction:rtl;text-align:right}
+.opts.col[dir=rtl] .optbtn{justify-content:flex-start}
+/* the posuk section's two squares, side by side */
+.fptwo{max-width:720px;gap:14px;flex-wrap:wrap}
+.fptwo>.gtile{flex:1 1 260px}
