@@ -5,7 +5,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+  '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 
 // For the accounts tests: run one supabase-js style query on a real Postgres,
 // as the signed-in person, so the database's own rules apply.

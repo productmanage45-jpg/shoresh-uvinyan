@@ -137,7 +137,7 @@ function trShow(tok,pi,vi,wi,hide){
   const L=splitLetters(t);let tail="";
   ms.forEach(m=>{const c=String.fromCharCode(m[0]);
     if(m[0]===TR_PASEQ){tail=" \u05C0";return;}
-    /* yesiv rides on the word's first letter; the Ezra SIL font sets it
+    /* yesiv rides on the word's first letter; the Taamey Frank font sets it
        just before the word, as a chumash prints it. (On a space of its own
        it hung loose behind the word.) */
     if(m[0]===TR_YESIV){L[0]+=c;return;}

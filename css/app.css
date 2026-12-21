@@ -2411,13 +2411,13 @@ body.welcoming #guidebtn{display:none}
 .weltch{margin-top:4px}
 
 /* ---- טעמים מפסיקים ---- the trop needs a face that carries cantillation */
-/* Ezra SIL (SIL, Open Font License - fonts/EzraSIL-LICENSE.txt) was drawn for
-   Tanach with full trop: every mark sits on its own letter, yesiv before the
-   word, pashta and zarka after it - as in a chumash. Noto crowded them. */
-@font-face{font-family:"Ezra SIL";src:url(../fonts/EzraSIL.woff2) format("woff2");font-display:swap}
+/* Taamey Frank CLM - the font Sefaria prints the trop in (Culmus, Yoram Gnat;
+   GPL with the font-embedding exception - fonts/TaameyFrankCLM-LICENSE.txt).
+   Each mark sits on its letter, the yesiv just before the word. */
+@font-face{font-family:"Taamey Frank";src:url(../fonts/TaameyFrankCLM-Medium.ttf) format("truetype");font-display:swap}
 .trline{display:flex;flex-wrap:wrap;gap:6px 10px;direction:rtl;justify-content:center;margin:12px 0 4px;
-  font-family:"Ezra SIL",var(--f-heb);font-size:1.55rem;line-height:2.2}
-.trw{font:inherit;font-family:"Ezra SIL",var(--f-heb);background:none;border:2px solid transparent;
+  font-family:"Taamey Frank",var(--f-heb);font-size:1.8rem;line-height:2.2}
+.trw{font:inherit;font-family:"Taamey Frank",var(--f-heb);background:none;border:2px solid transparent;
   border-radius:10px;padding:0 6px;color:var(--ink)}
 button.trw{cursor:pointer;background:var(--panel2);border-color:var(--line)}
 button.trw:hover{border-color:var(--accent)}
@@ -2427,17 +2427,17 @@ button.trw:hover{border-color:var(--accent)}
 .trw.dim{opacity:.35}
 .trcut{color:#C2410C;font-weight:800;font-size:1.4rem;align-self:center}
 .fpcut{margin:0 4px}
-.trbig{font-family:"Ezra SIL",var(--f-heb);direction:rtl;font-size:2.6rem;line-height:1.9}
+.trbig{font-family:"Taamey Frank",var(--f-heb);direction:rtl;font-size:2.6rem;line-height:1.9}
 .optbtn .trw{font-size:1.7rem;line-height:2;border:0;background:none}
 .trcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--panel)}
 .trch{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .trch b{font-family:var(--f-heb);font-size:1.25rem}
 .trhalves{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
 .trhalf{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2)}
-.trhw{font-family:"Ezra SIL",var(--f-heb);direction:rtl;font-size:1.2rem;line-height:1.8}
+.trhw{font-family:"Taamey Frank",var(--f-heb);direction:rtl;font-size:1.2rem;line-height:1.8}
 .trsigns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;direction:rtl}
-.optbtn .trw{font-family:"Ezra SIL",var(--f-heb)!important}
-/* Ezra has one weight; a made-up bold smudges the marks */
+.optbtn .trw{font-family:"Taamey Frank",var(--f-heb)!important}
+/* the plain weight, as Sefaria shows it; a bold smudges the marks */
 .trline,.trw,.trbig,.trhw,.trmaq{font-weight:400!important}
 /* "Add a student": the class on its own line, then the name and Add */
 .addcls{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
@@ -2479,7 +2479,7 @@ button.trw:hover{border-color:var(--accent)}
 .tbox .btn{flex:0 0 auto;white-space:nowrap}
 .tbox .welerr{flex:1 1 100%}
 .trjoin{display:inline-flex;align-items:center;gap:0}
-.trmaq{font-family:"Ezra SIL",var(--f-heb);color:var(--ink);padding:0 1px}
+.trmaq{font-family:"Taamey Frank",var(--f-heb);color:var(--ink);padding:0 1px}
 .trtable{display:grid;gap:6px;margin-top:10px}
 .trrow{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:baseline;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .trrow b{white-space:nowrap}
