@@ -169,7 +169,8 @@ test('the sign-in screen gets the whole school without a code, and a boy signs i
   const school = await boy(async ({ q }) => (await q('select shoresh_school() r'))[0].r);
   const beis = school.find(c => c.boys.some(b => b.id === 's3'));
   assert.ok(beis, 'his class is on the list');
-  assert.deepEqual(Object.keys(beis).sort(), ['boys', 'id', 'name'], 'no class code is given out');
+  assert.deepEqual(Object.keys(beis).sort(), ['boys', 'id', 'name', 'teachers'], 'no class code is given out');
+  assert.ok(school.every(c => c.teachers.every(t => !t.includes('@'))), 'teachers by name only - never an email');
   assert.deepEqual(Object.keys(beis.boys[0]).sort(), ['id', 'name'], 'only names - nothing about PINs');
   assert.ok(school.every(c => c.boys.length), 'empty classes are left off');
   const r = await boy(async ({ q }) =>
@@ -268,4 +269,17 @@ test('a visitor who is not signed in at all sees nothing', { skip }, async () =>
     assert.deepEqual((await db.query('select email from shoresh_staff')).rows, []);
     await assert.rejects(db.query('select id from shoresh_students'));   // last: it ends the transaction
   } finally { await db.query('rollback'); }
+});
+
+test('a class name with teachers in it becomes a plain class with a list of teachers', { skip }, async () => {
+  const id = (await db.query("insert into shoresh_classes (name) values ('Gimmel · Rabbi A, Rabbi B and Rabbi C') returning id")).rows[0].id;
+  await db.query(sql('supabase-accounts.sql'));
+  assert.equal((await db.query('select name from shoresh_classes where id = $1', [id])).rows[0].name, 'Gimmel');
+  const t = (await db.query('select name, email from shoresh_class_teachers where class_id = $1 order by name', [id])).rows;
+  assert.deepEqual(t, [{ name: 'Rabbi A', email: null }, { name: 'Rabbi B', email: null }, { name: 'Rabbi C', email: null }]);
+  await db.query(sql('supabase-accounts.sql'));   // again: no doubles
+  assert.equal((await db.query('select count(*)::int n from shoresh_class_teachers where class_id = $1', [id])).rows[0].n, 3);
+  const sees = await as('nobody@x', ({ q }) => q('select id from shoresh_classes where id = $1', [id]));
+  assert.deepEqual(sees, [], 'a teacher with no email gives nobody a way in');
+  await db.query('delete from shoresh_classes where id = $1', [id]);
 });

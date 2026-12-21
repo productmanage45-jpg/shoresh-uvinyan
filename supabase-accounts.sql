@@ -45,6 +45,31 @@ create table if not exists public.shoresh_class_teachers (
   email text not null references public.shoresh_staff(email) on delete cascade on update cascade,
   primary key (class_id, email)
 );
+-- A class's teachers are a list of names; the email is added when it is
+-- known, and only a teacher WITH an email can sign in and see the class.
+-- (The class itself is just its name, e.g. "א-ב".)
+alter table public.shoresh_class_teachers add column if not exists id uuid not null default gen_random_uuid();
+alter table public.shoresh_class_teachers add column if not exists name text;
+do $$ begin
+  if exists (select 1 from information_schema.key_column_usage
+             where table_schema = 'public' and table_name = 'shoresh_class_teachers'
+               and constraint_name = 'shoresh_class_teachers_pkey' and column_name = 'email') then
+    alter table public.shoresh_class_teachers drop constraint shoresh_class_teachers_pkey;
+    alter table public.shoresh_class_teachers add primary key (id);
+  end if;
+end $$;
+alter table public.shoresh_class_teachers alter column email drop not null;
+create unique index if not exists shoresh_class_teachers_one
+  on public.shoresh_class_teachers (class_id, email) where email is not null;
+-- classes first made as "א-ב · Rabbi A, Rabbi B and Rabbi C" become class
+-- "א-ב" with those teachers listed by name
+insert into public.shoresh_class_teachers (class_id, name)
+  select c.id, trim(t)
+  from public.shoresh_classes c,
+       regexp_split_to_table(substring(c.name from position(' · ' in c.name) + 3), ',\s*|\s+and\s+') t
+  where c.name like '% · %' and trim(t) <> '';
+update public.shoresh_classes set name = split_part(name, ' · ', 1) where name like '% · %';
+
 
 create table if not exists public.shoresh_students (
   id text primary key,
@@ -236,13 +261,15 @@ begin
   update shoresh_students set pin_fails = 0, pin_locked_until = null where id = sid;
 end $$;
 
--- the whole school for the sign-in screen: every class that has boys, and
--- the boys' names in it. No code is needed - the school decided the names
+-- the whole school for the sign-in screen: every class that has boys, its
+-- teachers' names, and the boys' names in it. No code is needed - the school decided the names
 -- may show; each boy's work is still behind his own PIN.
 create or replace function public.shoresh_school() returns json
 language sql stable security definer set search_path = public as $$
-  select coalesce(json_agg(json_build_object('id', c.id, 'name', c.name, 'boys',
-    (select json_agg(json_build_object('id', s.id, 'name', s.name) order by s.name)
+  select coalesce(json_agg(json_build_object('id', c.id, 'name', c.name,
+    'teachers', (select coalesce(json_agg(ct.name order by ct.name), '[]'::json)
+       from shoresh_class_teachers ct where ct.class_id = c.id and ct.name is not null),
+    'boys', (select json_agg(json_build_object('id', s.id, 'name', s.name) order by s.name)
        from shoresh_students s where s.class_id = c.id)) order by c.name), '[]'::json)
   from shoresh_classes c where exists (select 1 from shoresh_students s where s.class_id = c.id);
 $$;
@@ -398,6 +425,8 @@ drop policy if exists "admin set class teachers" on public.shoresh_class_teacher
 create policy "admin set class teachers" on public.shoresh_class_teachers for insert to authenticated with check (public.shoresh_is_admin());
 drop policy if exists "admin unset class teachers" on public.shoresh_class_teachers;
 create policy "admin unset class teachers" on public.shoresh_class_teachers for delete to authenticated using (public.shoresh_is_admin());
+drop policy if exists "admin change class teachers" on public.shoresh_class_teachers;
+create policy "admin change class teachers" on public.shoresh_class_teachers for update to authenticated using (public.shoresh_is_admin()) with check (public.shoresh_is_admin());
 
 -- students
 drop policy if exists "see students" on public.shoresh_students;

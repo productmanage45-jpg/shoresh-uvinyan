@@ -121,10 +121,11 @@
     addClass:name=>res(T("shoresh_classes").insert({name:name})),
     renameClass:(id,name)=>res(T("shoresh_classes").update({name:name}).eq("id",id)),
     removeClass:id=>res(T("shoresh_classes").delete().eq("id",id)),
-    classTeachers:()=>res(T("shoresh_class_teachers").select("class_id,email")),
-    setTeacher:(cid,email,on)=>on
-      ?res(T("shoresh_class_teachers").insert({class_id:cid,email:lc(email)}))
-      :res(T("shoresh_class_teachers").delete().eq("class_id",cid).eq("email",lc(email))),
+    /* a class's teachers: a name, and an email once it is known */
+    classTeachers:()=>res(T("shoresh_class_teachers").select("id,class_id,name,email")),
+    addTeacher:(cid,name,email)=>res(T("shoresh_class_teachers").insert({class_id:cid,name:name||null,email:email?lc(email):null})),
+    editTeacher:(id,name,email)=>res(T("shoresh_class_teachers").update({name:name||null,email:email?lc(email):null}).eq("id",id)),
+    removeTeacher:id=>res(T("shoresh_class_teachers").delete().eq("id",id)),
     /* a boy on his own sees only himself */
     students:()=>AUTH.student?Promise.resolve({data:[{id:AUTH.student}],error:null})
       :res(T("shoresh_students").select("id,name,class_id,has_pin,pin_locked_until").order("name")),

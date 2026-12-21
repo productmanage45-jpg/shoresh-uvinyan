@@ -67,10 +67,19 @@ test('an admin sets up two classes, a teacher and a tutor from the class page', 
   // Rabbi Teacher teaches Alef: typed straight into the class
   const classes = p.locator('.welcard', { hasText: 'Classes and teachers' });
   const alef = classes.locator('.trow').filter({ hasText: 'Alef' });
+  // first only his name - the email comes later
   await alef.getByRole('button', { name: '+ Teacher' }).click();
-  await alef.getByPlaceholder('email@school.org').fill('T1@x.org');
-  await alef.getByPlaceholder('Name').fill('Rabbi Teacher');
-  await alef.getByRole('button', { name: 'Add', exact: true }).click();
+  await alef.locator('.tbox').getByPlaceholder('Name').fill('Rabbi Teacher');
+  await alef.locator('.tbox').getByRole('button', { name: 'Save' }).click();
+  await settle(p);
+  assert.deepEqual(await q("select ct.name, ct.email from shoresh_class_teachers ct join shoresh_classes c on c.id = ct.class_id where c.name = 'Alef'"),
+    [{ name: 'Rabbi Teacher', email: null }], 'a teacher with a name and no email yet');
+  await alef.getByText('no email yet').waitFor();
+  assert.equal((await q("select count(*)::int n from shoresh_staff where name = 'Rabbi Teacher'"))[0].n, 0, 'he cannot sign in yet');
+  // then his email, from Edit
+  await alef.getByRole('button', { name: 'Edit Rabbi Teacher' }).click();
+  await alef.locator('.tbox').getByPlaceholder(/Email/).fill('T1@x.org');
+  await alef.locator('.tbox').getByRole('button', { name: 'Save' }).click();
   await settle(p);
   assert.equal((await q("select count(*)::int n from shoresh_class_teachers ct join shoresh_classes c on c.id = ct.class_id where c.name = 'Alef' and ct.email = 't1@x.org'"))[0].n, 1);
   // Reb Tutor, in the Tutors card
@@ -160,11 +169,12 @@ test('an admin fixes names: a boy, a teacher, an admin; a teacher taken off his 
   // a second teacher on Beis, then off again: he is gone from the staff altogether
   const beis = p.locator('.welcard', { hasText: 'Classes and teachers' }).locator('.trow').filter({ hasText: 'Beis' });
   await beis.getByRole('button', { name: '+ Teacher' }).click();
-  await beis.getByPlaceholder('email@school.org').fill('t2@x.org');
-  await beis.getByRole('button', { name: 'Add', exact: true }).click();
+  await beis.locator('.tbox').getByPlaceholder('Name').fill('Rabbi Two');
+  await beis.locator('.tbox').getByPlaceholder(/Email/).fill('t2@x.org');
+  await beis.locator('.tbox').getByRole('button', { name: 'Save' }).click();
   await settle(p);
-  assert.equal((await q("select count(*)::int n from shoresh_staff where email = 't2@x.org'"))[0].n, 1);
-  await beis.getByRole('button', { name: /Remove t2@x.org/ }).click();
+  assert.equal((await q("select count(*)::int n from shoresh_staff where email = 't2@x.org' and name = 'Rabbi Two'"))[0].n, 1);
+  await beis.getByRole('button', { name: 'Remove Rabbi Two' }).click();
   await settle(p);
   assert.equal((await q("select count(*)::int n from shoresh_staff where email = 't2@x.org'"))[0].n, 0);
   await q("update shoresh_students set name = 'Levi' where name = 'Levi Yitzchok'");
