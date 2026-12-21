@@ -18,6 +18,7 @@
    picked uniformly from the ones still empty, then a form uniformly from the
    ones that belong to it - target first, exactly as i18 and i23 do. */
 function sortTargets(){
+  if(gTopic==="trop"&&typeof trSortTargets==="function")return trSortTargets();
   if(gTopic==="binyan"){
     syncBinPick();
     /* i104, third site. The >=2 floor meant a boy with one binyan open was
@@ -36,6 +37,7 @@ function sortTargets(){
 }
 /* every word that honestly belongs to each target */
 function sortSupply(targets){
+  if(gTopic==="trop"&&typeof trSortSupply==="function")return trSortSupply(targets);
   const sup={};targets.forEach(t=>sup[t.k]=[]);
   if(gTopic==="binyan"){
     const seen={};
@@ -232,7 +234,7 @@ function gameSort(){
   }
   function paintBoard(){
     boardEl.innerHTML="";
-    if(gTopic==="binyan"){
+    if(gTopic==="binyan"||gTopic==="trop"){
       const g=el("div","sgrid bin");
       targets.forEach(t=>{if((sup[t.k]||[]).length)g.appendChild(cellBtn(t));});
       boardEl.appendChild(g);
@@ -265,6 +267,7 @@ function gameSort(){
     G.lock=true;
     const ok=(t.k===G.want.k);
     if(gTopic==="binyan")mark(["b_"+t.k.slice(2)],ok);
+    if(gTopic==="trop")mark(["t_"+t.k.slice(2)],ok);
     if(ok){
       G.filled[t.k]=G.word;
       G.run++;if(G.run>G.best)G.best=G.run;
