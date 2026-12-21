@@ -188,25 +188,6 @@ function tourEnd(){
   });
   try{window.scrollTo({top:0});}catch(e){}
 }
-/* press and hold the name to open or close the חומש for this device */
-(function(){
-  const t=document.querySelector(".brand b");
-  if(!t)return;
-  let tm=null;
-  /* holding the name used to flip the switch outright, so any boy who found
-     the gesture let himself in. Leaving is still free; coming back goes
-     through the code in settings, the same door as everyone else. */
-  const go=()=>{
-    if(melamed){ melamed=false;lsSet("melamed",false);
-      mlFlash(tr().mlmdOff); buildTabs();render(); return; }
-    setMode="mcode";mcErr="";openSettings();
-  };
-  const down=()=>{clearTimeout(tm);tm=setTimeout(go,1400);};
-  const up=()=>{clearTimeout(tm);tm=null;};
-  t.style.cursor="default";t.style.userSelect="none";
-  t.addEventListener("pointerdown",down);
-  ["pointerup","pointerleave","pointercancel"].forEach(e=>t.addEventListener(e,up));
-})();
 (function(){
   const g=$("#guidebtn");
   g.appendChild(svg(P_HELP));

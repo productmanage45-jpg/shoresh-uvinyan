@@ -529,33 +529,21 @@ const tabsEl=$("#tabs");
    to play and to see where he holds, so those two come first. The numbers are
    still the view indexes, so nothing else has to move. */
 const TABORDER=[5,6,0,1,2,8,3,4,7];
-/* The חומש is still being built - the teitchen are only part done - so it is
-   kept off the strip for everyone but the melamed working on it. The switch
-   lives on this device: press and hold the name at the top. */
-let melamed=lsGet("melamed")===true;
+/* "melamed": a teacher, tutor or admin is signed in on this computer (not a
+   boy on his own PIN). It used to be a switch in settings behind a code, for a
+   חומש section that is gone; the staff sign-in answers the question now. Only
+   the proposed "teacher" change (changes.js) reads it. */
+let melamed=false;
+if(window.SHORESH_AUTH&&SHORESH_AUTH.ready)SHORESH_AUTH.ready.then(()=>{melamed=!!SHORESH_AUTH.session;
+  if(FX.teacher&&melamed){try{buildTabs();render();}catch(e){}}});
+try{localStorage.removeItem("sb_melamed");localStorage.removeItem("sb_mcode");}catch(e){}
 /* a boy signed in on his own (class code + PIN): no teacher screens, and
    "switch student" signs him out instead of showing the class list */
 function stuSession(){return !!(window.SHORESH_AUTH&&SHORESH_AUTH.student);}
-/* Melamed mode used to be reachable only by holding the name in the corner for
-   a second and a half - undiscoverable, and open to any boy who found it. It
-   is a row in settings now, behind a code kept in the shared store so that one
-   code answers for every device. Until accounts exist this is a latch, not a
-   lock: it keeps boys out, not someone determined. */
-let mCode=lsGet("mcode")||null, mcErr="";
 function mlFlash(txt){
   const n=el("div","mlflash",txt);
   document.body.appendChild(n);
   setTimeout(()=>{try{n.remove();}catch(e){}},2200);
-}
-async function loadMCode(){
-  if(!store.db)return;
-  try{ const d=await store.db.doc("cfg/melamed").get();
-       const v=d&&d.exists&&d.data();
-       if(v&&v.code){mCode=String(v.code);lsSet("mcode",mCode);} }catch(e){}
-}
-async function saveMCode(c){
-  mCode=String(c); lsSet("mcode",mCode);
-  if(store.db){try{await store.db.doc("cfg/melamed").set({code:mCode});}catch(e){}}
 }
 /* the חומש section is gone; "figure out the posuk" stands in its place
    and it is open to every boy. */

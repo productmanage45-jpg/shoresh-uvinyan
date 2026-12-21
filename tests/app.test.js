@@ -297,7 +297,7 @@ test('"Switch student" in settings closes settings and shows the student page', 
   const page = await computer({ lang: 'en' });
   await openStudent(page);
   await page.locator('#setbtn').click();
-  await page.locator('#setscrim #learnersel').selectOption('__out');
+  await page.locator('#setscrim #setswitch').click();
   await page.waitForTimeout(500);
   assert.equal(await page.locator('#setscrim').count(), 0, 'settings is closed');
   assert.equal(await page.evaluate(() => welcomed), false, 'on the student page');

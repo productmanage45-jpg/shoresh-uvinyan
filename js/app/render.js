@@ -450,7 +450,7 @@ function render_(){
        The first render runs synchronously, before the record exists, with the
        module default view=0 - which is now דער פסוק - so a boy reloading was
        shown a posuk he never asked for, with the loading line printed inside
-       it, until store.init(), loadMCode() and store.list() had all
+       it, until store.init() and store.list() had all
        come back. Measured at 2,405ms in Yiddish and 2,459ms in English.
        The shell and the loading card below are what he sees instead.
        Invisible on a local copy, because claude.use returns null at once -
@@ -684,7 +684,6 @@ render();
 setTimeout(()=>{ if(booting){ booting=false; render(); } },10000);
 (async function(){
   try{ await store.init(); }catch(e){}
-  try{ await loadMCode(); }catch(e){}
   let list=[];
   try{ list=await store.list(); }catch(e){ list=[]; }
   /* newest first, so the record he used last is the one that survives */

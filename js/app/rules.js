@@ -761,8 +761,12 @@ function viewTeacher(){
   }
   const w=el("div","wel wide");
   w.appendChild(wHero(hubName(),
-    yi?"צולייגן תלמידים, און אויף וועלכן לעוועל יעדער האַלט."
-      :"Add students and choose the level each one is on."));
+    SHORESH_AUTH.isAdmin&&acctOn()
+      ?(yi?"די כיתות, די מלמדים, די טוטאָרן און די אַדמינס — און אויף וועלכן לעוועל יעדער תלמיד האַלט."
+          :"The classes, teachers, tutors and admins - and the level each boy is on.")
+      :(yi?"צולייגן תלמידים, און אויף וועלכן לעוועל יעדער האַלט."
+          :"Add students and choose the level each one is on.")));
+  let pwLater=null;
   if(AUTH.configured){
     const pc=el("div","card welcard");
     const has=AUTH.pwSet&&AUTH.pwSet();
@@ -780,7 +784,8 @@ function viewTeacher(){
       if(res&&res.error){m2.style.color="var(--bad)";m2.textContent=res.error.message||"error";}
       else{p1.value=p2.value="";m2.style.color="var(--good)";m2.textContent=yi?"געהיט! פון יעצט אַריין מיט פאַסוואָרט.":"Saved! From now on, sign in with your password.";classOK=true;}};
     r1.appendChild(p1);r1.appendChild(p2);r1.appendChild(sb2);pc.appendChild(r1);pc.appendChild(m2);
-    w.appendChild(pc);
+    /* setting a password comes first; changing one is rare, so it waits at the bottom */
+    if(has)pwLater=pc;else w.appendChild(pc);
   }
   const acct=acctOn(), mine=acct?myClasses():[];
   let addCid=acct&&mine.length?(mine.find(c=>c.id===lsGet("addcls"))||mine[0]).id:null;
@@ -984,6 +989,7 @@ function viewTeacher(){
     }
     w.appendChild(tc);
   }
+  if(pwLater)w.appendChild(pwLater);
   const out=el("button","btn",yi?"צוריק צו דער רשימה":"Back to the class list");out.type="button";
   out.onclick=()=>{subView=null;tDel=null;classOK=false;ACCT=null;acctErr="";render();};
   w.appendChild(out);

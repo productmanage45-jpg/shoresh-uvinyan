@@ -78,96 +78,35 @@ function openSettings(){
   /* Full screen is not a setting - it is a thing a boy flips on and off in
      the middle of a drill, so it lives as its own button beside the gear. */
 
-  /* a boy signed in on his own never gets the teacher-mode row */
-  if(!stuSession()){
-    const rm=el("div","setrow");
-    rm.appendChild(el("span","slab",tr().mlmd));
-    if(melamed){
-      const sg=el("div","sseg");
-      [[true,tr().sOn],[false,tr().sOff]].forEach(o=>{
-        const b=el("button",null,o[1]);b.type="button";
-        b.setAttribute("aria-pressed",melamed===o[0]?"true":"false");
-        b.onclick=()=>{melamed=o[0];lsSet("melamed",melamed);
-          /* view 0 is open to everyone now */
-          buildTabs();render();openSettings();};
-        sg.appendChild(b);});
-      rm.appendChild(sg);
-    }else{
-      const op=el("button","btn ghost",tr().mcOpen);op.type="button";
-      op.style.cssText="padding:6px 16px;font-size:.9rem";
-      op.onclick=()=>{setMode="mcode";mcErr="";openSettings();};
-      rm.appendChild(op);
-    }
-    box.appendChild(rm);
-  }
-  if(!melamed&&setMode==="mcode"){
-    const lab=el("div","ssub",mCode?tr().mcAsk:tr().mcNew);
-    lab.style.cssText="font-size:.85rem;color:var(--muted);margin:-4px 0 8px";
-    box.appendChild(lab);
-    if(mcErr){const e2=el("div","ssub",mcErr);
-      e2.style.cssText="font-size:.85rem;color:var(--bad);font-weight:600;margin:-4px 0 8px";
-      box.appendChild(e2);}
-    const row=el("div","sacts");
-    const inp=document.createElement("input");
-    inp.type="password";inp.className="sinp";inp.inputMode="numeric";
-    inp.autocomplete="off";inp.setAttribute("aria-label",tr().mcAsk);
-    const go=async()=>{
-      const v=(inp.value||"").trim();
-      if(!v)return;
-      if(!mCode){ await saveMCode(v); }
-      else if(v!==mCode){ mcErr=tr().mcBad; openSettings(); return; }
-      mcErr="";setMode="";melamed=true;lsSet("melamed",true);
-      buildTabs();render();openSettings();
-      mlFlash(tr().mlmdOn);
-    };
-    inp.onkeydown=(e)=>{if(e.key==="Enter")go();
-      if(e.key==="Escape"){setMode="";mcErr="";openSettings();}};
-    const ok=el("button","btn",mCode?tr().mcOpen:tr().mcSet);ok.type="button";ok.onclick=go;
-    const no=el("button","btn ghost",tr().delNo);no.type="button";
-    no.onclick=()=>{setMode="";mcErr="";openSettings();};
-    row.appendChild(inp);row.appendChild(ok);row.appendChild(no);
-    box.appendChild(row);
-    setTimeout(()=>{try{inp.focus();}catch(e){}},30);
-  }
-  if(melamed){
-
-    /* The "בנין־פראַגע אין שורש־דריל" row stood here until 2026-12-14, the
-       last survivor of the old שווערער / Advanced switch. He ruled that the
-       שורש section should not ask binyan questions at all, so the thing it
-       switched is gone and the switch went with it. */
-
-    const nt=el("div","ssub",tr().mlmdNote);
-    nt.style.cssText="font-size:.82rem;color:var(--muted);margin:-4px 0 10px;line-height:1.5";
-    box.appendChild(nt);
-  }
-
   /* the talmid: who is sitting here, a new name, taking him off.
      The picker lived on the home screen and in the section bars only, so
      settings - the one place anybody looks for it - could not switch boys. */
   const r4=el("div","setrow last");
   r4.appendChild(el("span","slab",tr().sTalmid));
-  if(learners.length>1||(rec&&rec.guest)){
-    const sel=learnerSelect();
-    const was=sel.onchange;
-    /* "switch student" leaves for the first screen - the sheet closes first,
-       or it was drawn again right on top of the page he went to */
-    sel.onchange=async(e)=>{ if(sel.value==="__out"){closeSettings();await was.call(sel,e);return;}
-      await was.call(sel,e); if(setOpen)openSettings(); };
-    sel.style.cssText="font:inherit;font-size:.92rem;padding:6px 10px;border-radius:8px;"+
-      "border:1px solid var(--line);background:var(--panel2);color:var(--ink);"+
-      "max-width:100%;min-width:0;margin-inline-start:auto";
-    r4.appendChild(sel);
-  } else r4.appendChild(el("span","sname",rec?rec.name:"—"));
+  r4.appendChild(el("span","sname",rec?rec.name:"—"));
+  /* a boy signed in on his own gets "Sign out" below instead - switching to
+     another boy would skip that boy's PIN */
+  if(rec&&!stuSession()){
+    const sw=el("button","btn ghost",lang==="yi"?"⇄ אַנדער תלמיד":"⇄ Switch student");sw.type="button";
+    sw.id="setswitch";sw.style.cssText="padding:6px 14px;font-size:.9rem;margin-inline-start:10px";
+    sw.onclick=()=>{closeSettings();signOut();};
+    r4.appendChild(sw);
+  }
   box.appendChild(r4);
 
   if(rec&&!rec.guest&&teacherOK){
     if(setMode==="ren"){
       const row=el("div","sacts");
       const inp=document.createElement("input");inp.type="text";inp.className="sinp";inp.value=rec.name;
-      const go=()=>{const nm=(inp.value||"").trim();
+      const go=async()=>{const nm=(inp.value||"").trim();
         if(nm&&nm!==rec.name){
           if(learners.some(l=>l!==rec&&(l.name||"").trim().toLowerCase()===nm.toLowerCase())){
             inp.value=rec.name;inp.focus();mlFlash(lang==="yi"?"דער נאָמען איז שוין דאָ":"That name is already taken");return;}
+          if(typeof acctOn==="function"&&acctOn()&&SHORESH_AUTH.acct){
+            /* the sign-in list keeps its own copy of the name */
+            const r=await SHORESH_AUTH.acct.renameStudent(rec.id,nm);
+            if(r&&r.error){mlFlash(lang==="yi"?"עס האָט נישט געאַרבעט":"That didn't work");return;}
+            ACCT=null;}
           rec.name=nm;queueSave();render();}
         setMode="";openSettings();};
       inp.onkeydown=(e)=>{if(e.key==="Enter")go();if(e.key==="Escape"){setMode="";openSettings();}};
@@ -206,6 +145,23 @@ function openSettings(){
     }
   }
 
+  /* signing out was only on the first screen; it belongs here too */
+  const A=window.SHORESH_AUTH;
+  if(A&&A.configured&&(A.session||stuSession())){
+    const ro=el("div","setrow last");
+    /* staff see which email they are signed in with; a boy's name is right above */
+    const lb=el("span","slab",stuSession()||!A.email?(lang==="yi"?"אַרויס":"Sign out"):A.email);
+    if(!stuSession()&&A.email){lb.style.cssText="font-weight:500;color:var(--muted);overflow-wrap:anywhere;min-width:0";lb.dir="ltr";}
+    ro.appendChild(lb);
+    const so=el("button","btn ghost",lang==="yi"?"אַרויס":"Sign out");so.type="button";so.id="setsignout";
+    so.style.cssText="padding:6px 14px;font-size:.9rem;margin-inline-start:10px;color:var(--bad);border-color:var(--bad)";
+    so.onclick=async()=>{closeSettings();if(stuSession()){signOut();return;}
+      /* a boy's last answers go up before the page reloads */
+      if(G&&typeof gStop==="function")gStop();
+      flushSave();try{await saveChain;}catch(e){}
+      A.signOut();};
+    ro.appendChild(so);box.appendChild(ro);
+  }
   const done=el("button","btn",tr().sDone);done.type="button";
   done.style.marginTop="14px";done.style.width="100%";
   done.onclick=closeSettings;

@@ -278,8 +278,8 @@ test('he stays signed in, gets no teacher switch, and signing out takes him back
   assert.match(await boy.locator('.hname').innerText(), /Moshe/, 'still signed in after a reload');
   await boy.evaluate(() => openSettings());
   await boy.waitForTimeout(300);
-  assert.doesNotMatch(await boy.locator('body').innerText(), new RegExp(await boy.evaluate(() => tr().mlmd)),
-    'no teacher-mode row in his settings');
+  assert.equal(await boy.locator('#setscrim #setswitch').count(), 0, 'no switching to another boy - that would skip his PIN');
+  assert.equal(await boy.locator('#setscrim #setsignout').count(), 1, 'but he can sign out from settings');
   await boy.keyboard.press('Escape');
   const reloaded = boy.waitForEvent('load', { timeout: 15000 });
   await boy.locator('#learnersel').selectOption('__out');
@@ -373,5 +373,19 @@ test('a big school: "who is learning now?" asks for the class first', { skip }, 
   assert.equal(await p.locator('.welkid', { hasText: 'Moshe' }).count(), 0, 'only that class');
   await p.locator('.tfind').pressSequentially('Boy 12');
   assert.deepEqual(await p.locator('.welkid').allTextContents(), ['Boy 12'], 'or find him by name');
+  assert.deepEqual(p.errors, []);
+});
+
+test('a teacher signs out from settings, from inside the app', { skip }, async () => {
+  const p = await as('t1@x.org');
+  await p.locator('.welkid').first().click();
+  await p.locator('.tab').first().waitFor();
+  await p.locator('#setbtn').click();
+  assert.match(await p.locator('#setscrim').innerText(), /t1@x\.org/, 'settings says who is signed in');
+  await p.evaluate(() => { const o = SHORESH_AUTH.signOut; SHORESH_AUTH.signOut = () => { sessionStorage.setItem('out', '1'); return o(); }; });
+  const reloaded = p.waitForEvent('load', { timeout: 15000 });
+  await p.locator('#setscrim #setsignout').click();
+  await reloaded;
+  assert.equal(await p.evaluate(() => sessionStorage.getItem('out')), '1', 'signed out');
   assert.deepEqual(p.errors, []);
 });
