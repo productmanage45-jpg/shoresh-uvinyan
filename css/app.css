@@ -2472,3 +2472,20 @@ button.trw:hover{border-color:var(--accent)}
 .tbox .welin{flex:1 1 180px;font-size:.95rem;padding:8px 10px}
 .tbox .btn{flex:0 0 auto;white-space:nowrap}
 .tbox .welerr{flex:1 1 100%}
+.trjoin{display:inline-flex;align-items:center;gap:0}
+.trmaq{font-family:"Noto Serif Hebrew",var(--f-heb);color:var(--ink);padding:0 1px}
+.trtable{display:grid;gap:6px;margin-top:10px}
+.trrow{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:baseline;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.trrow b{white-space:nowrap}
+.trcls{font-weight:700;white-space:nowrap}
+.trnames{font-family:var(--f-heb);direction:rtl;font-size:1.05rem}
+.trrules{margin:6px 0;padding-inline-start:1.6em;line-height:1.7}
+.trrules li{margin:6px 0}
+.trrules[dir="ltr"]{direction:ltr;text-align:left;font-family:var(--f-en)}
+.trrules[dir="rtl"]{direction:rtl;text-align:right;font-family:var(--f-heb)}
+.trtable[dir="ltr"] .trrow{direction:ltr}
+@media (max-width:600px){.trrow{grid-template-columns:1fr}}
+.rgbox{display:flex;flex-direction:column;gap:8px;padding:4px 0}
+.rgbox>details.fold.subfold{margin:0}
+.trjoin>.trw:not(.lit):not(.ok):not(.bad){padding-left:0;padding-right:0;border-color:transparent}
+.trjoin .trmaq{margin:0 -1px}
