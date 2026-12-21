@@ -134,17 +134,15 @@ function trShow(tok,pi,vi,wi,hide){
   /* the last word carries the sof posuk, printed after it as in a chumash */
   const sof=(wi===row.length-1)?"\u05C3":"";
   const ms=trMarks(row[wi]);if(!ms.length)return t+sof;
-  const L=splitLetters(t);let tail="",head="";
+  const L=splitLetters(t);let tail="";
   ms.forEach(m=>{const c=String.fromCharCode(m[0]);
     if(m[0]===TR_PASEQ){tail=" \u05C0";return;}
-    /* yesiv is written BEFORE the word, not under its first letter - the way
-       a chumash prints it (his screenshot, 2026-12-21). It rides on a
-       no-break space in front of the word. */
-    /* the right-to-left mark keeps the yesiv on the word's right even
-       inside a left-to-right button, where it slid to the far side */
-    if(m[0]===TR_YESIV){head="\u200F\u00A0\u059A";return;}
+    /* yesiv rides on the word's first letter; the Ezra SIL font sets it
+       just before the word, as a chumash prints it. (On a space of its own
+       it hung loose behind the word.) */
+    if(m[0]===TR_YESIV){L[0]+=c;return;}
     const i=Math.max(0,Math.min(L.length-1,m[1]));L[i]+=c;});
-  return head+L.join("")+tail+sof;
+  return L.join("")+tail+sof;
 }
 function trLetters(t){return splitLetters(String(t)).filter(x=>/[\u05D0-\u05EA]/.test(x)).length;}
 /* every posuk the site holds that the codex has marks for */
