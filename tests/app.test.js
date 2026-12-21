@@ -312,7 +312,7 @@ test('classes are sorted into grades by the letter their name starts with', asyn
   const r = await page.evaluate(() => byGrade([
     { name: 'ב-א · Rabbi A' }, { name: 'א-ב · Rabbi B' }, { name: 'Testers (admin)' }, { name: 'א-א · Rabbi C' },
   ]).map(x => [x.label, x.cls.map(c => clsParts(c.name)[0])]));
-  assert.deepEqual(r, [['Grade 1', ['א-ב', 'א-א']], ['Grade 2', ['ב-א']], ['Other', ['Testers (admin)']]]);
+  assert.deepEqual(r, [['Grade 1', ['א-ב', 'א-א']], ['Grade 2', ['ב-א']], ['Admin', ['Testers (admin)']]]);
 });
 
 test('no two site files declare the same top-level name', () => {

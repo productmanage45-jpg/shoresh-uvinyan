@@ -124,7 +124,8 @@ function wordsLearned(l){let wm=0;Object.keys(l.skills||{}).forEach(k=>{
 const GRADE_ABC="אבגדהוזחטי";
 function gradeOf(name){const m=/^\s*([א-ת])\s*[-–]/.exec(String(name||""));return m?m[1]:"";}
 function gradeLabel(g){const yi=lang==="yi";
-  if(!g)return yi?"אַנדערע":"Other";
+  /* the only classes without a grade are the testers' - an admin's own */
+  if(!g)return yi?"אַדמין":"Admin";
   const n=GRADE_ABC.indexOf(g)+1;return yi?"כיתה "+g+"׳":"Grade "+(n||g);}
 /* classes [{id,name,...}] -> [{g,label,cls:[...]}], in grade order, "other" last */
 function byGrade(classes){
@@ -137,7 +138,7 @@ function clsParts(name){const i=String(name).indexOf(" · ");
   return i<0?[String(name),""]:[String(name).slice(0,i),String(name).slice(i+3)];}
 /* the tapping way to a boy. st {g,c} is where he is (kept by the caller);
    groups [{id,name,boys:[{id,name}]}]; kid(b) makes the button for one boy */
-function drillPick(st,groups,kid,save){
+function drillPick(st,groups,kid,save,extra){
   const yi=lang==="yi",box=el("div","drill");
   const grades=byGrade(groups);
   let cls=st.c!=null?groups.find(x=>x.id===st.c):null;
@@ -164,6 +165,10 @@ function drillPick(st,groups,kid,save){
       const b=el("button","drbtn");b.type="button";
       b.appendChild(el("span","drbig",a));if(b2)b.appendChild(el("span","drsmall",b2));
       b.onclick=()=>go(gr.g,c.id);grid.appendChild(b);});
+    /* only one grade, so its classes are the first thing shown: the extra
+       button goes with them */
+    if(extra&&grades.length===1){const b=el("button","drbtn drextra");b.type="button";
+      b.appendChild(el("span","drbig",extra.label));b.onclick=extra.go;grid.appendChild(b);}
     box.appendChild(grid);
   }else{
     box.appendChild(el("div","note",yi?"דריק אויף דיין כיתה.":"Tap your grade."));
@@ -171,6 +176,9 @@ function drillPick(st,groups,kid,save){
     grades.forEach(x=>{const b=el("button","drbtn");b.type="button";
       b.appendChild(el("span","drbig",x.label));
       b.onclick=()=>go(x.g,null);grid.appendChild(b);});
+    /* one more button that is not a grade at all (the boys' screen: "Admin") */
+    if(extra){const b=el("button","drbtn drextra");b.type="button";
+      b.appendChild(el("span","drbig",extra.label));b.onclick=extra.go;grid.appendChild(b);}
     box.appendChild(grid);
   }
   return {el:box,cls:cls};
@@ -222,7 +230,11 @@ function studentCard(){
     /* 1-3. his grade, his class, his name */
     const d=drillPick(stuSt,stuSchool,n=>{const b=el("button","welkid",n.name);b.type="button";
       b.onclick=()=>{stuPick=n;stuMsg="";render();};return b;},
-      ()=>lsSet("stucls",stuSt.c||""));
+      ()=>lsSet("stucls",stuSt.c||""),
+      /* the testers' class is not on this list at all; "Admin" goes straight
+         to the email and password sign-in */
+      {label:yi?"אַדמין":"Admin",go:()=>{telOpen=true;render();
+        setTimeout(()=>{const x=document.querySelector('.welcard input[type=email]');if(x)x.focus();},60);}});
     c.appendChild(d.el);
     return c;
   }
@@ -288,7 +300,7 @@ function viewWelcome(){
     w.appendChild(tb);ncOff=true;
   }else if(AUTH.configured&&!AUTH.session){
     if(AUTH.accounts)w.appendChild(studentCard());
-    nc.appendChild(el("div","welh",AUTH.accounts?(yi?"מלמדים און טוטאָרן":"Teachers and tutors"):(yi?"דער מלמד לייגט זיך אַריין":"Tutor sign-in")));
+    nc.appendChild(el("div","welh",AUTH.accounts?(yi?"מלמדים, טוטאָרן און אַדמינס":"Teachers, tutors and admins"):(yi?"דער מלמד לייגט זיך אַריין":"Tutor sign-in")));
     nc.appendChild(el("div","note",yi?"דער מלמד לייגט זיך אַריין, און דערנאָך קלייבט ער דעם תלמיד."
                                     :"The tutor signs in, then picks the student."));
     const em=document.createElement("input");em.type="email";em.className="welin";em.style.width="100%";

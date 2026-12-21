@@ -272,7 +272,10 @@ language sql stable security definer set search_path = public as $$
        from shoresh_class_teachers ct where ct.class_id = c.id and ct.name is not null),
     'boys', (select json_agg(json_build_object('id', s.id, 'name', s.name) order by s.name)
        from shoresh_students s where s.class_id = c.id)) order by c.name), '[]'::json)
-  from shoresh_classes c where exists (select 1 from shoresh_students s where s.class_id = c.id);
+  from shoresh_classes c where exists (select 1 from shoresh_students s where s.class_id = c.id)
+    -- only real classes, whose name starts with a grade (א-ב); the testers'
+    -- class and its names never reach a boy's computer
+    and c.name ~ '^\s*[א-ת]\s*[-–]';
 $$;
 
 -- the names in a class by its code (the old way in; kept so an open page

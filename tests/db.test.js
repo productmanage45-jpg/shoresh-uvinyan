@@ -166,7 +166,11 @@ const call = (fn, ...a) => boy(async ({ q }) =>
   (await q('select ' + fn + '(' + a.map((_, i) => '$' + (i + 1)).join(', ') + ') r', a))[0].r, true);
 
 test('the sign-in screen gets the whole school without a code, and a boy signs in without one', { skip }, async () => {
+  // only a class whose name starts with a grade is on the list (Class 2 -> ב-א for this test)
+  await db.query("update shoresh_classes set name = 'ב-א' where id = $1", [C2]);
   const school = await boy(async ({ q }) => (await q('select shoresh_school() r'))[0].r);
+  await db.query("update shoresh_classes set name = 'Class 2' where id = $1", [C2]);
+  assert.ok(!school.some(c => c.name === 'Class 1'), 'a class with no grade (the testers\') is never sent');
   const beis = school.find(c => c.boys.some(b => b.id === 's3'));
   assert.ok(beis, 'his class is on the list');
   assert.deepEqual(Object.keys(beis).sort(), ['boys', 'id', 'name', 'teachers'], 'no class code is given out');
