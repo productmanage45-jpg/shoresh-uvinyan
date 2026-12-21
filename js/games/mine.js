@@ -188,7 +188,8 @@ function viewGames(){
   const tp=el("div","chiprow");
   /* same names, same order as the strip across the top */
   const TOPICS=[["words",tr().tpWords],["shoresh",tr().tpShoresh],["affix",tr().tpAffix],
-                ["verb",tr().tpVerb],["binyan",tr().tpBin]];
+                ["verb",tr().tpVerb],["binyan",tr().tpBin],["trop",T[lang].tabs[V_TROP]]];
+  if(gTopic==="trop"){loadChumash();loadTrop();}
   TOPICS.forEach(o=>{
     const b=el("button","pbtn",o[1]);b.type="button";
     b.setAttribute("aria-pressed",gTopic===o[0]?"true":"false");
@@ -274,7 +275,8 @@ const GFITS={
   shoresh:["mine","catch","clock","match","family"],
   verb:   ["mine","catch","clock","match","sort"],
   affix:  ["mine","catch","clock","match","build"],
-  binyan: ["mine","catch","clock","match","sort"]
+  binyan: ["mine","catch","clock","match","sort"],
+  trop:   ["mine","catch","clock","match"]
 };
 /* Which section is shakiest, and a game that actually drills it. The games
    door used to drop him on the shelf, where he picked the same tile every
@@ -299,7 +301,7 @@ function gameName(g){
 }
 function topicName(t){
   return ({words:tr().tpWords,shoresh:tr().tpShoresh,affix:tr().tpAffix,
-           verb:tr().tpVerb,binyan:tr().tpBin})[t]||"";
+           verb:tr().tpVerb,binyan:tr().tpBin,trop:T[lang].tabs[V_TROP]})[t]||"";
 }
 /* what the chosen topic plays with */
 function gameScope(){
@@ -343,6 +345,8 @@ function gameScope(){
     host.appendChild(pickRow(lang==="yi"?"וועלכע טיילן?":"Which parts?",
       AGROUPS.map(g=>g.id),AGROUPS.map(g=>lang==="yi"?g.he:g.en),afxPick,
       v=>lsSet("afxpick",v)));return;}
+  if(gTopic==="trop"){
+    levelPicker(TSETS,tpLvl,tIdsOf,()=>{lsSet("tsel2",tpLvl);});return;}
   if(gTopic!=="words")return;
 
   const nHard=hardPool().length;

@@ -45,8 +45,8 @@ const RULES=[
   b:'אַ מאָל זעסטו נאָר צוויי אותיות פונעם שורש. איינע פון זיי איז אַוועקגעפלויגן.  די פיר אותיות וואָס פליען אַוועק זיינען י׳ ו׳ נ׳ ה׳ — זיי שרייבן זיך יונה. אַ יונה פליט, און אַזוי פליען זיי אויך אַוועק.\n— אַ י׳ פאָרנט פליט אַוועק: פון י-ש-ב ווערט וַיֵּשֶׁב, פון י-צ-א ווערט וַיֵּצֵא, פון י-ר-ד ווערט וַיֵּרֶד.\n— אַ ו׳ אין מיטן באַהאַלט זיך, און אַזוי אויך אַ י׳ אין מיטן: פון ק-ו-ם ווערט קָם, פון ב-ו-א ווערט בָּא, פון ש-י-ם ווערט שָׂם.\n— אַ נ׳ פאָרנט פליט אַוועק, און לאָזט איבער אַ דגש אין דער אות נאָך איר: פון נ-פ-ל ווערט יִפֹּל, פון נ-ג-ש ווערט וַיִּגַּשׁ, פון נ-ת-ן ווערט יִתֵּן.\n— אַ ה׳ צום סוף פליט אַוועק: פון ע-ש-ה ווערט עָשׂוּ, פון ב-נ-ה ווערט וַיִּבֶן, פון ר-א-ה ווערט וַיַּרְא.\nאַן א׳ איז נישט פון יונה. זי פליט נישט אַוועק — זי בלייבט געשריבן, נאָר מען הערט זי נישט: וַיֹּאמֶר, תֹּאכַל.\nצוויי פרשיות הייסן מיט אַזאַ וואָרט: וַיֵּצֵא — די י׳ פון י-צ-א איז אַוועק, און וַיִּגַּשׁ — די נ׳ פון נ-ג-ש זיצט אין דעם דגש.',
   eb:"Sometimes you see only two letters of the shoresh. One of them has flown away. The four letters that fly are י ו נ ה — they spell יונה, a dove. A dove flies, and so do they.\n— a י at the front flies away: י-ש-ב becomes וַיֵּשֶׁב, י-צ-א becomes וַיֵּצֵא, י-ר-ד becomes וַיֵּרֶד.\n— a ו in the middle hides, and so does a י in the middle: ק-ו-ם becomes קָם, ב-ו-א becomes בָּא, ש-י-ם becomes שָׂם.\n— a נ at the front flies away and leaves a דגש in the letter after it: נ-פ-ל becomes יִפֹּל, נ-ג-ש becomes וַיִּגַּשׁ, נ-ת-ן becomes יִתֵּן.\n— a ה at the end flies away: ע-ש-ה becomes עָשׂוּ, ב-נ-ה becomes וַיִּבֶן, ר-א-ה becomes וַיַּרְא.\nAn א is not one of the יונה letters. It does not fly away — it stays written, you just do not hear it: וַיֹּאמֶר, תֹּאכַל.\nTwo parshios are named with such a word: וַיֵּצֵא — the י of י-צ-א is gone, and וַיִּגַּשׁ — the נ of נ-ג-ש is sitting inside the דגש."},
  {h:'אוֹתִיּוֹת אית"ן',yh:'די אותיות אית"ן — נישט פונעם שורש',eh:"The אית\"ן letters — not part of the shoresh",
-  b:'פיר אותיות — א׳ י׳ ת׳ נ׳ — קומען פאָרנט ביי אַ פּועל אין עתיד.\nזיי זיינען נישט פונעם שורש. ווען דו זוכסט דעם שורש, נעם זיי אַראָפּ.\nווער עס וועט עס טאָן — דאָס ווייזן דיר די קאַרטלעך פון גוף און זמן.',
-  eb:"Four letters — א י ת נ — come at the front of a verb in the future.\nThey are not part of the shoresh. When you are looking for the shoresh, take them off.\nWho will be doing it is what the guf and zman cards show you."},
+  b:'פיר אותיות — א׳ י׳ ת׳ נ׳ — קומען פאָרנט ביי אַ פּועל אין עתיד.\nזיי זיינען נישט פונעם שורש. ווען דו זוכסט דעם שורש, נעם זיי אַראָפּ.',
+  eb:"Four letters — א י ת נ — come at the front of a verb in the future.\nThey are not part of the shoresh. When you are looking for the shoresh, take them off."},
  /* His klal, handed over ready on 2026-12-10. The heading is the word
     itself, loshon kodesh on both sides - his call, and there is nothing
     to translate: אֶת IS the name of the thing. yh is set rather than left
@@ -1476,6 +1476,31 @@ function viewRules(){
 
   smichusCard();
   if(typeof trRulesFold==="function")trRulesFold();
+  rulesGroup();
+}
+/* Coworker's note, 2026-12-21: sixteen rules in one long list, and a boy
+   could not tell which belong together. The rules themselves are untouched;
+   they are only put into folders - every prefix and suffix rule behind one
+   button, the verb rules behind another, the binyan pages behind a third.
+   סמיכות and the stop signs stand on their own and stay as they were. */
+function rulesGroup(){
+  const yi=(lang==="yi");
+  const G=[
+   {k:"rg_affix",y:"אותיות השימוש — פאָרנט און הינטן",e:"Prefixes and suffixes",
+    m:["rl_0","rl_1","rl_2","rl_3","rl_4","rl_10"]},
+   {k:"rg_verb",y:"דער פּועל און דער שורש",e:"The verb and its shoresh",
+    m:["rl_5","rl_6","rl_7","rl_8","rl_9","rl_groups"]},
+   {k:"rg_bin",y:"די בנינים",e:"The binyanim",
+    m:["rl_bin7","rl_binhow","rl_dagesh","rl_five"]}];
+  let after=null;
+  G.forEach((g,gi)=>{
+    const kids=g.m.map(k=>host.querySelector(':scope > details.fold[data-k="'+k+'"]')).filter(Boolean);
+    if(!kids.length)return;
+    const f=fold(g.k,yi?g.y:g.e,"",box=>{kids.forEach(d=>box.appendChild(d));},gi===0,7);
+    f.classList.add("rgroup");
+    if(after)after.after(f); else host.insertBefore(f,host.querySelector(':scope > details.fold')||null);
+    after=f;
+  });
 }
 /* ---------- סמיכות, the part that has no exceptions ---------- */
 const SMICHUS=[

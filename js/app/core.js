@@ -597,7 +597,7 @@ function buildTabs(){
        loop alive to meet the next game's state, which is the crash itself. */
     b.onclick=()=>{if(G&&typeof gStop==="function"){gStop();gSel=null;}
       else if(view!==i){gSel=null;}
-      subView=null;view=i;atHome=false;fromHome=false;render();try{window.scrollTo({top:0});}catch(e){}};tabsEl.appendChild(b);});
+      subView=null;view=i;atHome=false;fromHome=false;if(typeof fpRoom!=="undefined")fpRoom=null;render();try{window.scrollTo({top:0});}catch(e){}};tabsEl.appendChild(b);});
   $("#subtitle").textContent=tr().sub;
   const d=tr().dir;
   $("#topin").setAttribute("dir",d); wrap.setAttribute("dir",d);
@@ -1035,3 +1035,18 @@ function prompt2(){
   f.appendChild(row);host.insertBefore(f,host.children[1]||null);inp.focus();
 }
 
+/* Hebrew answers read right to left, in English mode too. A set of answer
+   buttons that is all Hebrew (no Latin letters) is marked .heb, and the CSS
+   turns the row and each button right to left - the first answer sits on the
+   right and the text starts on the right. Watched, not called, so every drill
+   in every section gets it without each one having to remember. */
+(function(){
+  const HEB=/[\u05D0-\u05EA]/,LAT=/[A-Za-z]/;
+  const mark=o=>{const t=o.textContent||"";o.classList.toggle("heb",HEB.test(t)&&!LAT.test(t));};
+  const look=n=>{if(!n||n.nodeType!==1)return;
+    const up=n.closest&&n.closest(".opts");if(up)mark(up);
+    if(n.querySelectorAll)n.querySelectorAll(".opts").forEach(mark);};
+  try{new MutationObserver(ms=>ms.forEach(m=>{m.addedNodes.forEach(look);
+      if(m.type==="characterData")look(m.target.parentElement);}))
+    .observe(document.body,{childList:true,subtree:true});}catch(e){}
+})();

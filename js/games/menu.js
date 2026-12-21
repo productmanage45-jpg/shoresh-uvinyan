@@ -86,6 +86,7 @@ const ALLSH=(function(){const o={};SHKEYS.forEach(k=>o[W[k].sh]=1);return Object
 /* one round, whatever the subject: a question, the right answer, and wrong ones */
 function makeRound(n){
   n=Math.max(3,n||3);
+  if(gTopic==="trop"){const r=trGameRound(n);if(r)return r;}
   if(gTopic==="shoresh"){
     const live={};shSel.forEach(i=>SHSETS[i].roots.forEach(r=>live[r]=1));
     /* The drill has always left these out and the games never did: where the

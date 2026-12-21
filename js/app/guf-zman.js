@@ -161,7 +161,9 @@ function viewVerb(){
     const HINTS=[[()=>vHint,v=>{vHint=v;lsSet("vhint",v);}],
                  [()=>vTime,v=>{vTime=v;lsSet("vtime",v);}],
                  [()=>vFaces,v=>{vFaces=v;lsSet("vfaces",v);}]];
-    row.appendChild(dropPick("d",tr().diff,[tr().hRed,tr().hTime,tr().hFaces],
+    /* Coworker's note, 2026-12-21: this was labelled "How hard", and 3 / 3
+       looked like the hardest when it is the easiest - all three are HELPS. */
+    row.appendChild(dropPick("d",tr().hints||tr().diff,[tr().hRed,tr().hTime,tr().hFaces],
       i=>HINTS[i][0](),i=>{HINTS[i][1](!HINTS[i][0]());render();},
       ()=>{HINTS.forEach(h=>h[1](true));render();}));
     host.appendChild(row);

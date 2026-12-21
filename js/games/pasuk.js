@@ -338,12 +338,16 @@ function gamePasuk(){
     return out;
   }
   function roundMean(p){
+    /* the foils are found BEFORE anything is drawn: when there are too few
+       this turn becomes the missing-word question, and it used to inherit this
+       one's heading and the whole posuk - the missing word printed right above
+       its own blank (seen by the teachers, 2026-12-21) */
+    const wrong=pMeanOpts(p);
+    if(wrong.length<3)return roundMissing(p);
     wrap.appendChild(el("div","pask",tr().pMean));
     const line=el("div","pline");
     p.toks.forEach(tk=>line.appendChild(el("span",null,tk.w.t)));
     wrap.appendChild(line);
-    const wrong=pMeanOpts(p);
-    if(wrong.length<3)return roundMissing(p);
     const opts=[p.y].concat(wrong.slice(0,3));
     const box=el("div","popts");wrap.appendChild(box);
     const made=[];

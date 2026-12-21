@@ -526,6 +526,9 @@ function lessonInfo(){
   if(view===V_AFFIX&&aMode==="afd")return at(aIdx,aq?aq.length:0,!!aq);
   if(view===3&&vMode==="drill")return at(vIdx,vq?vq.length:0,!!vq);
   if(view===4&&bMode==="drill")return at(bIdx,bq?bq.length:0,!!bq);
+  /* the stop signs drill opens on its own page like every other one
+     (coworker's note, 2026-12-21) - it used to sit under the level picker */
+  if(typeof V_TROP!=="undefined"&&view===V_TROP&&tpMode==="drill")return at(tpIdx,tpQ?tpQ.length:0,!!tpQ);
   return {on:false};
 }
 function lessonChrome(){
@@ -612,6 +615,7 @@ function fbBandify(){
     if(!nx||nx.textContent.trim()!==tr().next)continue;
     const vd=card.querySelector(".verdict");
     const ok=!(card.querySelector(".optbtn.bad")||card.querySelector(".lt.bad2")||
+               card.querySelector(".trw.bad")||
                card.querySelector(".optbtn.miss")||card.querySelector(".lt.miss")||
                (vd&&vd.classList.contains("bad")));
     const band=el("div","fbband "+(ok?"good":"bad"));
@@ -658,6 +662,9 @@ function fbBandify(){
       /* MY COPY: right = move on by itself after 2 s; wrong = no timer at
          all, he reads the answer and taps Next himself. */
       if(!ok)return;
+      /* the stop signs explain every answer, and half a second was too fast
+         to read it - there he moves on himself (coworker's note) */
+      if(typeof V_TROP!=="undefined"&&view===V_TROP)return;
       const wait=500;
       let live=true,t=0;
       const stop=()=>{if(!live)return;live=false;clearTimeout(t);

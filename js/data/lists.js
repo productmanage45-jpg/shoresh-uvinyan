@@ -645,22 +645,53 @@ const BPOOL=[
  {t:"מֻשְׁלָךְ",b:"הופעל",sh:"שׁ-ל-ך",yi:"אַוועקגעוואָרפן",en:"thrown down"},{t:"וְהוּבָא",b:"הופעל",sh:"ב-ו-א",yi:"און מען וועט אים ברענגען",en:"and he shall be brought"},
  {t:"וַיִּתְהַלֵּךְ",b:"התפעל",sh:"ה-ל-ך",yi:"און ער איז זיך געגאַנגען",en:"and he walked about"},{t:"מִתְהַלֵּךְ",b:"התפעל",sh:"ה-ל-ך",yi:"ער גייט זיך",en:"he walks about"},{t:"הִתְפַּלֵּל",b:"התפעל",sh:"פ-ל-ל",yi:"ער האָט זיך געדאַוונט",en:"he prayed"},
  {t:"יִשְׁתַּמֵּר",b:"התפעל",sh:"שׁ-מ-ר",yi:"ער וועט זיך היטן",en:"he will keep himself"},{t:"מִסְתַּתֵּר",b:"התפעל",sh:"ס-ת-ר",yi:"ער באַהאַלט זיך",en:"he hides himself"},
- {t:"וַיִּתְחַבֵּא",b:"התפעל",sh:"ח-ב-א",yi:"און ער האָט זיך באַהאַלטן",en:"and he hid himself"}
+ {t:"וַיִּתְחַבֵּא",b:"התפעל",sh:"ח-ב-א",yi:"און ער האָט זיך באַהאַלטן",en:"and he hid himself"},
+ /* 2026-12-21: more for the binyonim that had the fewest words, so the same
+    few did not keep coming back. Every one is a word from Chumash. */
+ {t:"וַיִּשָּׁאֶר",b:"נפעל",sh:"שׁ-א-ר",yi:"און ער איז געבליבן",en:"and he remained"},
+ {t:"וַיִּמָּצֵא",b:"נפעל",sh:"מ-צ-א",yi:"און עס איז געפונען געוואָרן",en:"and it was found"},
+ {t:"נִשְׁבַּעְתִּי",b:"נפעל",sh:"שׁ-ב-ע",yi:"איך האָב געשוואָרן",en:"I swore"},
+ {t:"וַיִּלָּחֶם",b:"נפעל",sh:"ל-ח-ם",yi:"און ער האָט מלחמה געהאַלטן",en:"and he fought"},
+ {t:"וַיִּוָּתֵר",b:"נפעל",sh:"י-ת-ר",yi:"און ער איז איבערגעבליבן",en:"and he was left"},
+ {t:"וַיִּגָּמַל",b:"נפעל",sh:"ג-מ-ל",yi:"און ער איז אָפּגעוואוינט געוואָרן",en:"and he was weaned"},
+ {t:"גֻּנַּבְתִּי",b:"פועל",sh:"ג-נ-ב",yi:"מען האָט מיך געגנבעט",en:"I was stolen"},
+ {t:"כֻּפַּר",b:"פועל",sh:"כ-פ-ר",yi:"עס איז מכפּר געוואָרן",en:"it was atoned"},
+ {t:"שֻׁלְּחוּ",b:"פועל",sh:"שׁ-ל-ח",yi:"מען האָט זיי געשיקט",en:"they were sent"},
+ {t:"מֻכִּים",b:"הופעל",sh:"נ-כ-ה",yi:"מען שלאָגט זיי",en:"they are beaten"},
+ {t:"הוּשַׁב",b:"הופעל",sh:"שׁ-ו-ב",yi:"עס איז צוריקגעגעבן געוואָרן",en:"it was given back"},
+ {t:"הוּקַם",b:"הופעל",sh:"ק-ו-ם",yi:"עס איז אויפגעשטעלט געוואָרן",en:"it was set up"},
+ {t:"יוּמָת",b:"הופעל",sh:"מ-ו-ת",yi:"מען זאָל אים טייטן",en:"he shall be put to death"},
+ {t:"וַיִּתְאַבֵּל",b:"התפעל",sh:"א-ב-ל",yi:"און ער האָט זיך געטרויערט",en:"and he mourned"},
+ {t:"וַיִּתְנַכְּלוּ",b:"התפעל",sh:"נ-כ-ל",yi:"און זיי האָבן זיך געקלערט שלעכטס",en:"and they plotted"},
+ {t:"וַתֵּתַצַּב",b:"התפעל",sh:"י-צ-ב",yi:"און זי האָט זיך אַוועקגעשטעלט",en:"and she stood herself"},
+ {t:"וַיִּתְאַפַּק",b:"התפעל",sh:"א-פ-ק",yi:"און ער האָט זיך איינגעהאַלטן",en:"and he held himself back"},
+ {t:"וַיִּתְעַצֵּב",b:"התפעל",sh:"ע-צ-ב",yi:"און עס האָט אים וויי געטאָן",en:"and he was grieved"}
 ];
+/* the whole bank the binyan drill draws from: the list above, and every verb
+   in the word list that carries its binyan and shoresh (some 170 more) */
+let BBANK=null;
+function binBank(){
+  if(BBANK)return BBANK;
+  const seen={},out=[];
+  const add=x=>{if(!x||!x.t||!x.b||!x.sh||seen[x.t]||!binUsable(x.t))return;seen[x.t]=1;out.push(x);};
+  BPOOL.forEach(add);
+  Object.keys(W).forEach(k=>{const w=W[k];if(w&&w.k==="verb")add({t:w.t,b:w.b,sh:w.sh,yi:w.tt,en:w.te});});
+  return BBANK=out;
+}
 
 /* ---------------- תחיליות וסופיות (from the cheder chart) ---------------- */
 const AFFIX=[
- {g:"pre",k:"pre_mem",c:"s",t:"מ",yi:"פון",en:"from",ex:["מִתַּחַת","מֵאֵת"]},
+ {g:"pre",k:"pre_mem",c:"s",t:"מ",yi:"פון",en:"from",ex:["מִתַּחַת","מֵאֵת","מִשָּׁם","מִכָּל","מֵעַל"]},
  {g:"pre",k:"pre_shin",c:"s",t:"שֶׁ",yi:"אַז",en:"that",rare:1,
   ex:["שֶׁאָהֲבָה","שֶׁלֹּא","שֶׁחֻבְּרָה","בְּשַׁגַּם","שַׁקַּמְתִּי"]},
- {g:"pre",k:"pre_hey",c:"s",t:"ה",yi:"די / דער / דעם",en:"the",ex:["הָאָרֶץ","הַיּוֹם"]},
- {g:"pre",k:"pre_vav",c:"s",t:"ו",yi:"און",en:"and",ex:["וְאֵת","וְהָאָרֶץ"]},
+ {g:"pre",k:"pre_hey",c:"s",t:"ה",yi:"די / דער / דעם",en:"the",ex:["הָאָרֶץ","הַיּוֹם","הַשָּׁמַיִם","הָאוֹר","הַמַּיִם"]},
+ {g:"pre",k:"pre_vav",c:"s",t:"ו",yi:"און",en:"and",ex:["וְאֵת","וְהָאָרֶץ","וּבֵין","וְעַתָּה","וְלַחֹשֶׁךְ"]},
  {g:"pre",k:"pre_kaf",c:"s",t:"כ",yi:"אַזוי ווי",en:"like",ex:["כָּמֹהוּ","כַּאֲשֶׁר","כִּדְבַר","כַּדָּבָר","כַּמִּשְׁפָּט","כִּימֵי","כְּבוֹא"]},
- {g:"pre",k:"pre_lamed",c:"s",t:"ל",yi:"צו / פאַר",en:"to / for",ex:["לָאוֹר","לֵאמֹר"]},
+ {g:"pre",k:"pre_lamed",c:"s",t:"ל",yi:"צו / פאַר",en:"to / for",ex:["לָאוֹר","לֵאמֹר","לְמִינוֹ","לְעֹלָם","לַיַּבָּשָׁה"]},
  /* same fault as sy_hu, found by looking rather than by being told: the gloss
    says אין / מיט and both examples were אין. בַּמַּטֶּה is the clear מיט - מַכֶּה
    בַּמַּטֶּה, striking WITH the staff (וארא 6:17, and again at 6:20). */
- {g:"pre",k:"pre_bet",c:"s",t:"ב",yi:"אין / מיט",en:"in / with",ex:["בְּרֵאשִׁית","בְּתוֹךְ","בַּמַּטֶּה"]},
+ {g:"pre",k:"pre_bet",c:"s",t:"ב",yi:"אין / מיט",en:"in / with",ex:["בְּרֵאשִׁית","בְּתוֹךְ","בַּמַּטֶּה","בַּשָּׁמַיִם","בְּיַד"]},
 /* The four אית"ן letters were four rows, each claiming one גוף: ת "she / you",
    י "he", נ "we", א "I". Two of those were wrong - י is also "they", and ת is
    the whole of גוף שני AND גוף שלישי נקבה, six of the ten forms. The one place
@@ -727,8 +758,8 @@ const AFFIX=[
       "וַיִּסְעוּ","וַיִּבְכּוּ"]},
  {g:"sr",k:"sr_mem",c:"x",t:"ם",yi:"זיי / זייער",en:"them / their",ex:["אֹתָם","וּנְתָנָם","בְּתוֹכָם","מִיָּדָם","אַדְמָתָם"]},
  {g:"sr",k:"sr_nun",c:"x",t:"נוּ",yi:"מיר / אונז / אונזער",en:"us / our",ex:["אָבִינוּ","אָחִינוּ","כַּסְפֵּנוּ","רָאִינוּ","בָּאנוּ","מָצָאנוּ","עִמָּנוּ","כֻּלָּנוּ","עָלֵינוּ","אִתָּנוּ","אֵלֵינוּ"]},
- {g:"sr",k:"sr_kaf",c:"x",t:"כֶם / כֶן",yi:"אייך / אייער",en:"you / your (plural)",ex:["עִמָּכֶם","אֲלֵיכֶם","לִפְנֵיכֶם","לַאֲבֹתֵיכֶם","לְדֹרֹתֵיכֶם","אֱלֹקֵיכֶם"]},
- {g:"sr",k:"sr_hey",c:"x",t:"הֶם / הֶן",yi:"זיי / זייער",en:"them / their",ex:["שְׁנֵיהֶם","וְאַדְנֵיהֶם","עֲלֵיהֶם","וַחֲשֻׁקֵיהֶם","עַמֻּדֵיהֶם"]},
+ {g:"sr",k:"sr_kaf",c:"x",t:"כֶם / כֶן",forms:["כֶם","כֶן"],yi:"אייך / אייער",en:"you / your (plural)",ex:["עִמָּכֶם","אֲלֵיכֶם","לִפְנֵיכֶם","בְּיַלֶּדְכֶן","אֲבִיכֶן","לַאֲבֹתֵיכֶם","לְדֹרֹתֵיכֶם","אֱלֹקֵיכֶם"]},
+ {g:"sr",k:"sr_hey",c:"x",t:"הֶם / הֶן",forms:["הֶם","הֶן"],yi:"זיי / זייער",en:"them / their",ex:["שְׁנֵיהֶם","וְאַדְנֵיהֶם","עֲלֵיהֶם","אֲבִיהֶן","אַחֲרֵיהֶן","וַחֲשֻׁקֵיהֶם","עַמֻּדֵיהֶם"]},
  /* the plural of the tav ending: one boy did it, or they all did. It is the
     only ending in the plural group that names who DID something rather than
     whose a thing is - exactly as its singular sits last in the singular group,
@@ -741,8 +772,8 @@ const AFFIX=[
     The feminine form is in the chart and not in the examples on purpose: the
     whole chumash has three words that end in it. The kaf and hey rows above
     are written the same way for the same reason. */
- {g:"sr",k:"sr_tav",c:"x",t:"תֶּם / תֶּן",yi:"איר (רַבִּים)",en:"you (plural)",
-  ex:["וּשְׁמַרְתֶּם","וַעֲשִׂיתֶם","וַאֲכַלְתֶּם","וְהִקְרַבְתֶּם","וִידַעְתֶּם","וִישַׁבְתֶּם","יְדַעְתֶּם","רְאִיתֶם"]}
+ {g:"sr",k:"sr_tav",c:"x",t:"תֶּם / תֶּן",forms:["תֶּם","תֶּן"],yi:"איר (רַבִּים)",en:"you (plural)",
+  ex:["וּשְׁמַרְתֶּם","וַעֲשִׂיתֶם","וַאֲכַלְתֶּם","יְדַעְתֶּן","מִהַרְתֶּן","וְהִקְרַבְתֶּם","וִידַעְתֶּם","וִישַׁבְתֶּם","יְדַעְתֶּם","רְאִיתֶם"]}
 ];
 /* the id is the affix's own key, not its place in the array, so dropping one
    does not renumber every boy's record */

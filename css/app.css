@@ -2472,3 +2472,25 @@ button.trw:hover{border-color:var(--accent)}
 .tbox .welin{flex:1 1 180px;font-size:.95rem;padding:8px 10px}
 .tbox .btn{flex:0 0 auto;white-space:nowrap}
 .tbox .welerr{flex:1 1 100%}
+
+/* an all-Hebrew set of answers reads right to left in both languages (core.js) */
+.opts.heb{direction:rtl}
+[dir] .opts.heb .optbtn{direction:rtl;font-family:var(--f-heb)}
+[dir] .opts.heb.col .optbtn{font-size:1.3rem}
+/* the posuk section's two squares, side by side */
+.fptwo{max-width:720px;gap:14px;flex-wrap:wrap}
+.fptwo>.gtile{flex:1 1 260px}
+/* the rules page's folders: the rules inside sit a little in */
+.fold.rgroup>.foldb{padding-inline-start:10px}
+.fold.rgroup>.foldb>.fold{margin-top:8px}
+/* stop signs: a word joined to the next by a maqaf sits right up against it */
+.trline .trw.mq{margin-inline-end:-8px}
+/* the four levels of stop signs, one row each */
+.trchart{display:grid;gap:8px;margin:10px 0}
+.trcrow{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel2)}
+.trch2{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.trch2 b{color:#C2410C}
+.trcname{font-family:var(--f-heb);font-size:1.2rem;font-weight:700}
+.trcsub{color:var(--muted);font-size:.9rem}
+.trcsigns{font-family:var(--f-heb);font-size:1.15rem;direction:rtl;text-align:start;margin-top:4px}
+[dir=ltr] .trcsigns{text-align:right}
