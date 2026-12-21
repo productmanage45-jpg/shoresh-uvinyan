@@ -64,20 +64,24 @@ test('an admin sets up two classes, a teacher and a tutor from the class page', 
     await settle(p);
   }
   assert.deepEqual((await q('select name from shoresh_classes order by name')).map(r => r.name), ['Alef', 'Beis', 'Class 1']);
-  // two staff
-  for (const [e, n] of [['t1@x.org', 'Rabbi Teacher'], ['tu@x.org', 'Reb Tutor']]) {
-    await p.getByPlaceholder('email@school.org').fill(e);
-    await p.locator('.welrow').filter({ has: p.getByPlaceholder('email@school.org') }).getByPlaceholder('Name').fill(n);
-    await p.locator('.welrow').filter({ has: p.getByPlaceholder('email@school.org') }).getByRole('button', { name: 'Add' }).click();
-    await settle(p);
-  }
-  assert.deepEqual((await q('select email, is_admin from shoresh_staff order by email')).map(r => r.email + ':' + r.is_admin),
-    ['admin@x.org:true', 't1@x.org:false', 'tu@x.org:false']);
-  // Rabbi Teacher teaches Alef
-  const alef = p.locator('.trow').filter({ hasText: 'Alef' });
-  await alef.locator('select').selectOption('t1@x.org');
+  // Rabbi Teacher teaches Alef: typed straight into the class
+  const classes = p.locator('.welcard', { hasText: 'Classes and teachers' });
+  const alef = classes.locator('.trow').filter({ hasText: 'Alef' });
+  await alef.getByRole('button', { name: '+ Teacher' }).click();
+  await alef.getByPlaceholder('email@school.org').fill('T1@x.org');
+  await alef.getByPlaceholder('Name').fill('Rabbi Teacher');
+  await alef.getByRole('button', { name: 'Add', exact: true }).click();
   await settle(p);
   assert.equal((await q("select count(*)::int n from shoresh_class_teachers ct join shoresh_classes c on c.id = ct.class_id where c.name = 'Alef' and ct.email = 't1@x.org'"))[0].n, 1);
+  // Reb Tutor, in the Tutors card
+  const tutors = p.locator('.welcard').filter({ has: p.locator('.tgrp', { hasText: 'Tutors' }) });
+  await tutors.locator('.tgrp', { hasText: 'Tutors' }).click();
+  await tutors.getByPlaceholder('email@school.org').fill('tu@x.org');
+  await tutors.getByPlaceholder('Name').fill('Reb Tutor');
+  await tutors.getByRole('button', { name: '+ Tutor' }).click();
+  await settle(p);
+  assert.deepEqual((await q('select email, name, is_admin, is_tutor from shoresh_staff order by email')).map(r => [r.email, r.name, r.is_admin, r.is_tutor].join()),
+    ['admin@x.org,Rabbi Admin,true,false', 't1@x.org,Rabbi Teacher,false,false', 'tu@x.org,Reb Tutor,false,true']);
   // Moshe into Alef, Levi into Beis
   for (const [n, c] of [['Moshe', 'Alef'], ['Levi', 'Beis']]) {
     const add = p.locator('.welcard').filter({ hasText: 'Add a student' });
@@ -89,10 +93,12 @@ test('an admin sets up two classes, a teacher and a tutor from the class page', 
   const st = await q('select s.name, c.name cls from shoresh_students s join shoresh_classes c on c.id = s.class_id order by s.name');
   assert.deepEqual(st, [{ name: 'Levi', cls: 'Beis' }, { name: 'Moshe', cls: 'Alef' }]);
   assert.equal((await q("select count(*)::int n from shoresh_docs where coll = 'progress'"))[0].n, 2, 'and their records were saved');
-  // Reb Tutor tutors Levi
-  const levi = p.locator('.trow').filter({ hasText: 'Levi' });
-  await levi.locator('.tchips select').selectOption('tu@x.org');
+  // Reb Tutor tutors Levi: his class, then his name, under Reb Tutor
+  await tutors.locator('.tgrp', { hasText: 'Reb Tutor' }).click();
+  await tutors.locator('.tuadd select').first().selectOption({ label: 'Beis' });
+  await tutors.locator('.tuadd select').nth(1).selectOption({ label: 'Levi' });
   await settle(p);
+  await tutors.locator('.tchip', { hasText: 'Levi' }).waitFor();
   assert.equal((await q("select count(*)::int n from shoresh_student_tutors where email = 'tu@x.org'"))[0].n, 1);
   assert.deepEqual(p.errors, []);
 });
@@ -115,7 +121,8 @@ test('the teacher sees only his class, and his boy\'s work is saved', { skip }, 
   assert.match(txt, /Alef/);
   assert.doesNotMatch(txt, /Levi/);
   assert.doesNotMatch(txt, /Teachers, tutors and admins/);
-  assert.equal(await p.locator('.tchips select').count(), 0, 'only an admin assigns tutors and teachers');
+  assert.equal(await p.getByRole('button', { name: '+ Teacher' }).count(), 0, 'only an admin assigns teachers');
+  assert.doesNotMatch(txt, /Admins|Tutors/, 'and sees no Tutors or Admins card');
   assert.deepEqual(p.errors, []);
 });
 
@@ -126,6 +133,42 @@ test('the tutor sees only the boy assigned to him, and cannot remove him', { ski
   const txt = await p.locator('body').innerText();
   assert.match(txt, /no class yet/i, 'he has no class to add boys to');
   assert.equal(await p.locator('.trow', { hasText: 'Levi' }).getByRole('button', { name: 'Remove' }).count(), 0);
+  assert.deepEqual(p.errors, []);
+});
+
+test('an admin fixes names: a boy, a teacher, an admin; a teacher taken off his last class is gone', { skip }, async () => {
+  const p = await as('admin@x.org');
+  await classPage(p);
+  // the boy: pencil, new spelling, Save
+  const row = p.locator('.tstu').filter({ hasText: 'Levi' });
+  await row.getByRole('button', { name: /Edit the name/ }).click();
+  await p.locator('.edbox input').fill('Levi Yitzchok');
+  await p.locator('.edbox').getByRole('button', { name: 'Save' }).click();
+  await settle(p);
+  assert.equal((await q("select name from shoresh_students where id = (select student_id from shoresh_student_tutors where email = 'tu@x.org')"))[0].name, 'Levi Yitzchok');
+  assert.equal((await q("select data->>'name' n from shoresh_docs where path = 'progress/' || (select student_id from shoresh_student_tutors where email = 'tu@x.org')"))[0].n,
+    'Levi Yitzchok', 'his saved record too');
+  // an admin's name
+  const admins = p.locator('.welcard').filter({ has: p.locator('.tgrp', { hasText: 'Admins' }) });
+  await admins.locator('.tgrp', { hasText: 'Admins' }).click();
+  await admins.getByRole('button', { name: /Edit the name/ }).first().click();
+  await p.locator('.edbox input').fill('Rabbi Admin Senior');
+  await p.locator('.edbox').getByRole('button', { name: 'Save' }).click();
+  await settle(p);
+  assert.equal((await q("select name from shoresh_staff where email = 'admin@x.org'"))[0].name, 'Rabbi Admin Senior');
+  await q("update shoresh_staff set name = 'Rabbi Admin' where email = 'admin@x.org'");
+  // a second teacher on Beis, then off again: he is gone from the staff altogether
+  const beis = p.locator('.welcard', { hasText: 'Classes and teachers' }).locator('.trow').filter({ hasText: 'Beis' });
+  await beis.getByRole('button', { name: '+ Teacher' }).click();
+  await beis.getByPlaceholder('email@school.org').fill('t2@x.org');
+  await beis.getByRole('button', { name: 'Add', exact: true }).click();
+  await settle(p);
+  assert.equal((await q("select count(*)::int n from shoresh_staff where email = 't2@x.org'"))[0].n, 1);
+  await beis.getByRole('button', { name: /Remove t2@x.org/ }).click();
+  await settle(p);
+  assert.equal((await q("select count(*)::int n from shoresh_staff where email = 't2@x.org'"))[0].n, 0);
+  await q("update shoresh_students set name = 'Levi' where name = 'Levi Yitzchok'");
+  await q("update shoresh_docs set data = jsonb_set(data, '{name}', '\"Levi\"') where data->>'name' = 'Levi Yitzchok'");
   assert.deepEqual(p.errors, []);
 });
 
@@ -297,14 +340,14 @@ test('a big school: the class page is grouped by class, and a boy can be found b
   const groups = p.locator('.tgrp');
   await groups.first().waitFor();
   assert.ok(await groups.count() >= 2, 'one heading per class');
-  assert.equal(await p.locator('.tstu .welnm', { hasText: 'Boy 7' }).count(), 0, 'closed until it is opened');
+  assert.equal(await p.locator('.tstu .ednmt', { hasText: 'Boy 7' }).count(), 0, 'closed until it is opened');
   await groups.filter({ hasText: 'Beis' }).click();
-  await p.locator('.tstu .welnm', { hasText: /^Boy 7$/ }).waitFor();
+  await p.locator('.tstu .ednmt', { hasText: /^Boy 7$/ }).waitFor();
   await groups.filter({ hasText: 'Beis' }).click();
-  assert.equal(await p.locator('.tstu .welnm', { hasText: 'Boy 7' }).count(), 0, 'and closes again');
+  assert.equal(await p.locator('.tstu .ednmt', { hasText: 'Boy 7' }).count(), 0, 'and closes again');
   await p.locator('.tfind').pressSequentially('Boy 12');
   assert.equal(await p.locator('.tfind').inputValue(), 'Boy 12', 'nothing typed is lost');
-  assert.deepEqual(await p.locator('.tstu .welnm').allTextContents(), ['Boy 12']);
+  assert.deepEqual(await p.locator('.tstu .ednmt').allTextContents(), ['Boy 12']);
   assert.deepEqual(p.errors, []);
 });
 

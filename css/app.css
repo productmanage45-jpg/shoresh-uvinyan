@@ -2435,3 +2435,25 @@ button.trw:hover{border-color:var(--accent)}
 .addcls{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
 .addcls .tlabt{font-size:.85rem;font-weight:700;color:var(--muted)}
 .addclssel{width:100%;font-size:1.05rem;padding:10px 12px}
+/* a name with its pencil, and the box it turns into */
+.ednm{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.ednmt{overflow-wrap:anywhere}
+.edpen{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1rem;line-height:1;padding:4px 6px;border-radius:8px}
+.edpen:hover{color:var(--accent);background:var(--accent-soft)}
+.edbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 1 260px;min-width:0}
+.edbox .welin{flex:1 1 160px;font-size:1rem;padding:8px 10px}
+.edbox .btn{flex:0 0 auto;white-space:nowrap}
+/* adding a teacher, tutor or admin: email, name, button */
+.addppl{flex-wrap:wrap;margin-top:8px}
+.addppl .welin{flex:1 1 180px;font-size:.95rem;padding:8px 10px}
+.addppl .btn{flex:0 0 auto;white-space:nowrap}
+.trctl.tcol{flex-direction:column;align-items:stretch}
+.tuadd{flex-wrap:wrap;margin-top:8px}
+.tuadd .tsel{flex:1 1 200px;max-width:100%}
+.tlabt{font-size:.8rem;font-weight:700;color:var(--muted);margin-inline-end:4px}
+.tadd{padding:4px 12px;font-size:.85rem;min-height:0}
+/* a long class or boy's name wraps onto a second line instead of being cut */
+.trtop{flex-wrap:wrap}
+.ednm.welnm,.trtop>.ednm{white-space:normal;overflow:visible;flex:1 1 auto;min-width:0}
+.tchip .ednm{gap:2px}
+.tchip .edpen{padding:2px 4px;font-size:.85rem}

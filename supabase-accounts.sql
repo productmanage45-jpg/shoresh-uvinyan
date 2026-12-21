@@ -30,6 +30,9 @@ create table if not exists public.shoresh_staff (
   added_at timestamptz not null default now()
 );
 
+-- a tutor is marked as one, so he is on the Tutors list before he has boys
+alter table public.shoresh_staff add column if not exists is_tutor boolean not null default false;
+
 create table if not exists public.shoresh_classes (
   id uuid primary key default gen_random_uuid(),
   name text not null,
@@ -63,6 +66,9 @@ create table if not exists public.shoresh_student_tutors (
   primary key (student_id, email)
 );
 create index if not exists shoresh_student_tutors_email_idx on public.shoresh_student_tutors (email);
+-- anyone already tutoring a boy is a tutor
+update public.shoresh_staff st set is_tutor = true
+  where not st.is_tutor and exists (select 1 from public.shoresh_student_tutors t where t.email = st.email);
 
 -- step 2: a boy's own sign-in. Signing in with his class code, name and PIN
 -- gives his device a long secret key, and that key opens his own work and

@@ -109,9 +109,13 @@
   const res=async p=>{try{const r=await p;return {data:r.data,error:r.error||null};}
     catch(e){return {data:null,error:e};}};
   AUTH.acct={
-    staff:()=>res(T("shoresh_staff").select("email,name,is_admin").order("email")),
-    addStaff:(email,name,admin)=>res(T("shoresh_staff").insert({email:lc(email),name:name||null,is_admin:!!admin})),
+    staff:()=>res(T("shoresh_staff").select("email,name,is_admin,is_tutor").order("email")),
+    /* role: {admin:true} or {tutor:true} for who he is being added as */
+    addStaff:(email,name,role)=>res(T("shoresh_staff").insert({email:lc(email),name:name||null,
+      is_admin:!!(role===true||(role&&role.admin)),is_tutor:!!(role&&role.tutor)})),
     setAdmin:(email,on)=>res(T("shoresh_staff").update({is_admin:!!on}).eq("email",lc(email))),
+    setTutorRole:(email,on)=>res(T("shoresh_staff").update({is_tutor:!!on}).eq("email",lc(email))),
+    renameStaff:(email,name)=>res(T("shoresh_staff").update({name:name||null}).eq("email",lc(email))),
     removeStaff:email=>res(T("shoresh_staff").delete().eq("email",lc(email))),
     classes:()=>res(T("shoresh_classes").select("id,name,code").order("name")),
     addClass:name=>res(T("shoresh_classes").insert({name:name})),
@@ -126,6 +130,7 @@
       :res(T("shoresh_students").select("id,name,class_id,has_pin,pin_locked_until").order("name")),
     addStudent:(id,name,cid)=>res(T("shoresh_students").insert({id:id,name:name,class_id:cid})),
     moveStudent:(id,cid)=>res(T("shoresh_students").update({class_id:cid}).eq("id",id)),
+    renameStudent:(id,name)=>res(T("shoresh_students").update({name:name}).eq("id",id)),
     removeStudent:id=>res(T("shoresh_students").delete().eq("id",id)),
     tutors:()=>res(T("shoresh_student_tutors").select("student_id,email")),
     setTutor:(sid,email,on)=>on

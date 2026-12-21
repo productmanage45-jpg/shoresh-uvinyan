@@ -492,82 +492,210 @@ function selectOf(opts,val,onch,blank){
   opts.forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.appendChild(o);});
   sel.value=val==null?"":val;if(onch)sel.onchange=()=>onch(sel.value);return sel;
 }
-/* the classes and their teachers, and for admins the staff list - all folded */
+/* ---------- editing a name in place ----------
+   A small pencil beside a name; tapped, the name becomes a box with Save.
+   key says which name is open, so only one is open at a time. */
+let edKey=null;
+function nameEdit(key,cur,save,cls){
+  const yi=lang==="yi";
+  if(edKey!==key){
+    const w=el("span","ednm"+(cls?" "+cls:""));w.appendChild(el("span","ednmt",cur||"—"));
+    const b=el("button","edpen","\u270E");b.type="button";
+    b.title=yi?"טוישן דעם נאָמען":"Edit the name";b.setAttribute("aria-label",b.title+(cur?" "+cur:""));
+    b.onclick=e=>{e.stopPropagation();edKey=key;render();
+      setTimeout(()=>{const x=document.querySelector(".edbox input");if(x){x.focus();x.select();}},40);};
+    w.appendChild(b);return w;
+  }
+  const f=el("span","edbox");
+  const inp=document.createElement("input");inp.type="text";inp.className="welin";inp.value=cur||"";inp.maxLength=60;
+  inp.setAttribute("aria-label",yi?"נאָמען":"Name");
+  const ok=el("button","btn",yi?"היטן":"Save");ok.type="button";
+  const no=el("button","btn ghost",yi?"ניין":"Cancel");no.type="button";
+  const go=async()=>{const v=(inp.value||"").trim();if(!v){inp.focus();return;}
+    edKey=null;if(v!==cur)await save(v);else render();};
+  ok.onclick=go;no.onclick=()=>{edKey=null;render();};
+  inp.onkeydown=e=>{if(e.key==="Enter")go();if(e.key==="Escape"){edKey=null;render();}};
+  f.appendChild(inp);f.appendChild(ok);f.appendChild(no);return f;
+}
+/* someone who is no longer a teacher, tutor or admin cannot sign in either:
+   his row goes, so nobody is left on the list with nothing to do */
+async function dropIfIdle(email){
+  try{await loadAcct();}catch(e){}
+  const s=ACCT&&ACCT.staff.find(x=>x.email===email);
+  if(!s||s.is_admin||s.is_tutor||ACCT.ct.some(x=>x.email===email)||email===acctMe())return;
+  await SHORESH_AUTH.acct.removeStaff(email);
+}
+/* add a person by email: a new one is made, one already there is kept */
+async function staffBy(email,name,role){
+  const A=SHORESH_AUTH.acct,e=String(email||"").trim().toLowerCase();
+  const s=ACCT.staff.find(x=>x.email===e);
+  if(!s){const r=await A.addStaff(e,name,role);if(r&&r.error)return r;return null;}
+  if(name&&!s.name){const r=await A.renameStaff(e,name);if(r&&r.error)return r;}
+  if(role&&role.admin&&!s.is_admin){const r=await A.setAdmin(e,true);if(r&&r.error)return r;}
+  if(role&&role.tutor&&!s.is_tutor){const r=await A.setTutorRole(e,true);if(r&&r.error)return r;}
+  return null;
+}
+const okMail=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v||"").trim());
+/* an email box (with the people already known offered as you type), a name
+   box, and a button */
+function addPerson(yi,label,go){
+  const r=el("div","welrow addppl");
+  const em=document.createElement("input");em.type="email";em.className="welin";em.placeholder="email@school.org";
+  em.setAttribute("aria-label",(yi?"אימעיל":"Email")+" - "+label);
+  const dl=document.getElementById("staffmails")||(()=>{const d=document.createElement("datalist");d.id="staffmails";return d;})();
+  dl.innerHTML="";(ACCT.staff||[]).forEach(s=>{const o=document.createElement("option");o.value=s.email;if(s.name)o.label=s.name;dl.appendChild(o);});
+  em.setAttribute("list","staffmails");
+  const nm=document.createElement("input");nm.type="text";nm.className="welin";nm.placeholder=yi?"נאָמען":"Name";
+  nm.setAttribute("aria-label",(yi?"נאָמען":"Name")+" - "+label);
+  const b=el("button","btn",label);b.type="button";
+  b.onclick=()=>{const e2=(em.value||"").trim().toLowerCase();if(!okMail(e2)){em.focus();return;}
+    go(e2,(nm.value||"").trim());};
+  em.onkeydown=nm.onkeydown=e=>{if(e.key==="Enter")b.onclick();};
+  r.appendChild(em);r.appendChild(nm);r.appendChild(b);r.appendChild(dl);
+  return r;
+}
+/* the classes (each with its teachers), the tutors (each with his boys) and
+   the admins - each in its own card, folded */
 function acctCards(w){
   const yi=lang==="yi",adm=SHORESH_AUTH.isAdmin,me=acctMe(),A=SHORESH_AUTH.acct;
   const vis=adm?ACCT.classes:ACCT.classes.filter(c=>myClasses().some(m=>m.id===c.id));
+  const nOf=(n,one,many)=>n+" "+(n===1?one:many);
+  /* ----- classes ----- */
   const cc=el("div","card welcard");
-  cc.appendChild(el("div","welh",adm?(yi?"כיתות":"Classes"):(yi?"מיינע כיתות":"My classes")));
+  cc.appendChild(el("div","welh",adm?(yi?"כיתות און מלמדים":"Classes and teachers"):(yi?"מיינע כיתות":"My classes")));
   if(!vis.length)cc.appendChild(el("div","note",yi?"נאָך קיין כיתות נישט.":"No classes yet."));
   const clsRow=c=>{
     const r=el("div","trow");const top=el("div","trtop");
-    top.appendChild(el("span","welnm",c.name));
+    if(adm)top.appendChild(nameEdit("cls:"+c.id,c.name,v=>acctDo(A.renameClass(c.id,v)),"welnm"));
+    else top.appendChild(el("span","welnm",c.name));
     const n=ACCT.students.filter(s=>s.class_id===c.id).length;
-    top.appendChild(el("span","welwd",n+" "+(yi?(n===1?"תלמיד":"תלמידים"):(n===1?"student":"students"))));
+    top.appendChild(el("span","welwd",nBoys(n)));
     r.appendChild(top);
-    const ctl=el("div","trctl");
-    const tw=el("span","tlab");tw.appendChild(el("span",null,yi?"מלמדים":"Teachers"));
-    const chips=el("span","tchips");
+    const ctl=el("div","trctl tcol");
     const tch=ACCT.ct.filter(x=>x.class_id===c.id);
-    if(!tch.length&&!adm)chips.appendChild(el("span","welwd","—"));
-    tch.forEach(t=>{const ch=el("span","tchip",staffName(t.email));
+    const chips=el("div","tchips");
+    chips.appendChild(el("span","tlabt",yi?"מלמדים:":"Teachers:"));
+    if(!tch.length)chips.appendChild(el("span","welwd",yi?"נאָך קיינער נישט":"none yet"));
+    tch.forEach(t=>{const ch=el("span","tchip");
+      if(adm)ch.appendChild(nameEdit("tn:"+c.id+":"+t.email,staffName(t.email),v=>acctDo(A.renameStaff(t.email,v))));
+      else ch.appendChild(document.createTextNode(staffName(t.email)));
+      ch.title=t.email;
       if(adm){const x=el("button","tx","\u2715");x.type="button";
         x.setAttribute("aria-label",(yi?"אַראָפּנעמען ":"Remove ")+staffName(t.email));
-        x.onclick=()=>acctDo(A.setTeacher(c.id,t.email,false));ch.appendChild(x);}
+        x.onclick=()=>acctDo((async()=>{const r2=await A.setTeacher(c.id,t.email,false);if(r2&&r2.error)return r2;
+          await dropIfIdle(t.email);})());ch.appendChild(x);}
       chips.appendChild(ch);});
-    if(adm){const free=ACCT.staff.filter(s=>!tch.some(t=>t.email===s.email));
-      if(free.length)chips.appendChild(selectOf(free.map(s=>[s.email,s.name||s.email]),"",
-        v=>{if(v)acctDo(A.setTeacher(c.id,v,true));},yi?"+ מלמד":"+ Teacher"));}
-    tw.appendChild(chips);ctl.appendChild(tw);
-    if(adm&&!n){const d=el("button","welguest tdel",yi?"אַראָפּנעמען":"Remove");d.type="button";
-      d.onclick=()=>acctDo(A.removeClass(c.id));ctl.appendChild(d);}
+    ctl.appendChild(chips);
+    if(adm&&addTch!==c.id){
+      /* the box to add a teacher opens from a small button, one class at a time */
+      const ob=el("button","btn ghost tadd",yi?"+ מלמד":"+ Teacher");ob.type="button";
+      ob.onclick=()=>{addTch=c.id;render();setTimeout(()=>{const x=document.querySelector(".addppl input[type=email]");if(x)x.focus();},40);};
+      chips.appendChild(ob);
+    }
+    if(adm&&addTch===c.id){
+      ctl.appendChild(addPerson(yi,yi?"צולייגן":"Add",(e2,nm)=>{addTch=null;acctDo((async()=>{
+        const r1=await staffBy(e2,nm,null);if(r1)return r1;
+        if(ACCT.ct.some(x=>x.class_id===c.id&&x.email===e2))return null;
+        return A.setTeacher(c.id,e2,true);})());}));
+    }
+    if(adm){
+      if(!n){const d=el("button","welguest tdel",yi?"אַראָפּנעמען די כיתה":"Remove this class");d.type="button";
+        d.onclick=()=>acctDo(A.removeClass(c.id));ctl.appendChild(d);}
+    }
     r.appendChild(ctl);return r;
   };
-  /* by grade, folded when there are many; a small list stays open */
   const few=vis.length<=6,gs=byGrade(vis);
   if(few||gs.length===1)vis.forEach(c=>cc.appendChild(clsRow(c)));
-  else gs.forEach(x=>cc.appendChild(tFold("cg:"+x.g,x.label,x.cls.length+(yi?(x.cls.length===1?" כיתה":" כיתות"):(x.cls.length===1?" class":" classes")),
+  else gs.forEach(x=>cc.appendChild(tFold("cg:"+x.g,x.label,nOf(x.cls.length,yi?"כיתה":"class",yi?"כיתות":"classes"),
     false,b=>x.cls.forEach(c=>b.appendChild(clsRow(c))),"fgrade")));
   if(adm){
     const r2=el("div","welrow");r2.style.marginTop="10px";
     const nm=document.createElement("input");nm.type="text";nm.className="welin";nm.maxLength=60;
-    nm.placeholder=yi?"נאָמען פון דער נייער כיתה":"New class name";
+    nm.placeholder=yi?"נאָמען פון דער נייער כיתה, למשל א-ב · Rabbi …":"New class name, e.g. א-ב · Rabbi …";
     const b=el("button","btn",yi?"מאַכן":"Make");b.type="button";
     b.onclick=()=>{const v=(nm.value||"").trim();if(!v){nm.focus();return;}acctDo(A.addClass(v));};
     nm.onkeydown=e=>{if(e.key==="Enter")b.onclick();};
     r2.appendChild(nm);r2.appendChild(b);cc.appendChild(r2);
+    cc.appendChild(el("div","note",yi?"אַ מלמד לייגט זיך אַריין מיט זיין אימעיל: „ערשטע מאָל? שיק מיר אַ לינק“. ער זעט נאָר די תלמידים פון זיינע כיתות."
+      :"A teacher signs in with his email: \u201cFirst time? Email me a link\u201d. He sees only the boys in his classes."));
   }
   w.appendChild(cc);
   if(!adm)return;
-  const sc=el("div","card welcard");
-  sc.appendChild(tFold("staff",yi?"מלמדים, טוטאָרן און אַדמינס":"Teachers, tutors and admins",ACCT.staff.length,ACCT.staff.length<=6,body=>{
-  body.appendChild(el("div","note",yi?"ווער עס שטייט דאָ קען זיך אַריינלייגן. וועמען ער זעט, באַשטימט די כיתה און די טוטאָרן אויבן. אַן אַדמין זעט אַלעמען און באַשטימט ווער איז ווער."
-    :"Everyone here can sign in. Which boys he sees is set by the classes and tutors above. An admin sees everyone and decides who is who."));
-  ACCT.staff.forEach(s=>{
-    const r=el("div","welrank");
-    r.appendChild(el("span","welnm",(s.name?s.name+" · ":"")+s.email));
-    const lb=el("label","tadm");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!s.is_admin;
-    cb.onchange=()=>acctDo(A.setAdmin(s.email,cb.checked));
-    lb.appendChild(cb);lb.appendChild(document.createTextNode(" "+(yi?"אַדמין":"Admin")));r.appendChild(lb);
-    if(s.email!==me){const x=el("button","welguest tdel",yi?"אַראָפּנעמען":"Remove");x.type="button";
-      x.onclick=()=>acctDo(A.removeStaff(s.email));r.appendChild(x);}
-    body.appendChild(r);
-  });
-  const r3=el("div","welrow");r3.style.marginTop="10px";
-  const em=document.createElement("input");em.type="email";em.className="welin";em.placeholder="email@school.org";
-  const tn=document.createElement("input");tn.type="text";tn.className="welin";tn.placeholder=yi?"נאָמען":"Name";
-  const al=el("label","tadm");const ac=document.createElement("input");ac.type="checkbox";
-  al.appendChild(ac);al.appendChild(document.createTextNode(" "+(yi?"אַדמין":"Admin")));
-  const b3=el("button","btn",yi?"צולייגן":"Add");b3.type="button";
-  b3.onclick=()=>{const e2=(em.value||"").trim().toLowerCase();
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e2)){em.focus();return;}
-    acctDo(A.addStaff(e2,(tn.value||"").trim(),ac.checked));};
-  r3.appendChild(em);r3.appendChild(tn);r3.appendChild(al);r3.appendChild(b3);body.appendChild(r3);
-  body.appendChild(el("div","note",yi?"ער לייגט זיך אַריין מיט דעם אימעיל: „ערשטע מאָל? שיק מיר אַ לינק“."
-    :"He signs in with that email: \u201cFirst time? Email me a link\u201d."));
+  /* ----- tutors: each one with the boys he works with ----- */
+  const tutors=ACCT.staff.filter(s=>s.is_tutor||ACCT.tutors.some(t=>t.email===s.email));
+  const tc=el("div","card welcard");
+  tc.appendChild(tFold("tutors",yi?"טוטאָרן":"Tutors",tutors.length,false,body=>{
+    if(!tutors.length)body.appendChild(el("div","note",yi?"נאָך קיין טוטאָרן נישט.":"No tutors yet."));
+    tutors.forEach(s=>{
+      const boys=ACCT.tutors.filter(t=>t.email===s.email).map(t=>stuMeta(t.student_id)).filter(Boolean);
+      body.appendChild(tFold("tu:"+s.email,[s.name||s.email,s.name?s.email:""],nBoys(boys.length),false,b=>{
+        const r=el("div","trow");
+        const top=el("div","trtop");
+        top.appendChild(el("span","tlabt",yi?"נאָמען:":"Name:"));
+        top.appendChild(nameEdit("tu:"+s.email,s.name||"",v=>acctDo(A.renameStaff(s.email,v)),"welnm"));
+        r.appendChild(top);
+        const chips=el("div","tchips");
+        if(!boys.length)chips.appendChild(el("span","welwd",yi?"נאָך קיין תלמידים נישט":"No boys yet"));
+        boys.forEach(m=>{const c=ACCT.classes.find(x=>x.id===m.class_id);
+          const ch=el("span","tchip",m.name+(c?"  ·  "+clsParts(c.name)[0]:""));
+          const x=el("button","tx","\u2715");x.type="button";
+          x.setAttribute("aria-label",(yi?"אַראָפּנעמען ":"Remove ")+m.name);
+          x.onclick=()=>acctDo(A.setTutor(m.id,s.email,false));ch.appendChild(x);chips.appendChild(ch);});
+        r.appendChild(chips);
+        /* add a boy: his class, then his name */
+        const ar=el("div","welrow tuadd");
+        const st=tuPick.get(s.email)||"";
+        const cs=selectOf(ACCT.classes.map(c=>[c.id,c.name]),st,v=>{tuPick.set(s.email,v);render();},yi?"+ תלמיד: קלייב אַ כיתה…":"+ Boy: pick a class…");
+        ar.appendChild(cs);
+        if(st){const free=ACCT.students.filter(m=>m.class_id===st&&!boys.some(x=>x.id===m.id));
+          ar.appendChild(selectOf(free.map(m=>[m.id,m.name]),"",v=>{if(v)acctDo(A.setTutor(v,s.email,true));},yi?"…און דער תלמיד":"…then the boy"));}
+        r.appendChild(ar);
+        const rm=el("button","welguest tdel",yi?"ער איז מער נישט קיין טוטאָר":"No longer a tutor");rm.type="button";
+        rm.onclick=()=>acctDo((async()=>{for(const m of boys){const r2=await A.setTutor(m.id,s.email,false);if(r2&&r2.error)return r2;}
+          const r3=await A.setTutorRole(s.email,false);if(r3&&r3.error)return r3;await dropIfIdle(s.email);})());
+        r.appendChild(rm);
+        b.appendChild(r);
+      },"fcls"));
+    });
+    body.appendChild(addPerson(yi,yi?"+ טוטאָר":"+ Tutor",(e2,nm)=>acctDo(staffBy(e2,nm,{tutor:true}))));
+    body.appendChild(el("div","note",yi?"אַ טוטאָר זעט נאָר די תלמידים וואָס מען האָט אים געגעבן.":"A tutor sees only the boys given to him."));
   }));
-  w.appendChild(sc);
+  w.appendChild(tc);
+  /* ----- admins ----- */
+  const admins=ACCT.staff.filter(s=>s.is_admin);
+  const ac=el("div","card welcard");
+  ac.appendChild(tFold("admins",yi?"אַדמינס":"Admins",admins.length,false,body=>{
+    admins.forEach(s=>{
+      const r=el("div","welrank");
+      const nm=el("span","welnm");nm.appendChild(nameEdit("ad:"+s.email,s.name||"",v=>acctDo(A.renameStaff(s.email,v))));
+      r.appendChild(nm);
+      r.appendChild(el("span","welwd",s.email));
+      if(s.email!==me){const x=el("button","welguest tdel",yi?"מער נישט קיין אַדמין":"No longer an admin");x.type="button";
+        x.onclick=()=>acctDo((async()=>{const r2=await A.setAdmin(s.email,false);if(r2&&r2.error)return r2;await dropIfIdle(s.email);})());
+        r.appendChild(x);}
+      body.appendChild(r);
+    });
+    body.appendChild(addPerson(yi,yi?"+ אַדמין":"+ Admin",(e2,nm)=>acctDo(staffBy(e2,nm,{admin:true}))));
+    body.appendChild(el("div","note",yi?"אַן אַדמין זעט אַלע תלמידים, און שטעלט אַוועק די כיתות, מלמדים און טוטאָרן."
+      :"An admin sees every boy, and sets up the classes, teachers and tutors."));
+  }));
+  w.appendChild(ac);
+  /* anyone left over from before, who is none of these */
+  const idle=ACCT.staff.filter(s=>!s.is_admin&&!tutors.includes(s)&&!ACCT.ct.some(x=>x.email===s.email));
+  if(idle.length){
+    const oc=el("div","card welcard");
+    oc.appendChild(tFold("idle",yi?"אַנדערע וואָס קענען זיך אַריינלייגן":"Others who can sign in",idle.length,false,body=>{
+      body.appendChild(el("div","note",yi?"זיי זעען נישט קיין תלמידים. גיב זיי אַ כיתה, אָדער נעם זיי אַראָפּ.":"They see no boys. Give them a class, or remove them."));
+      idle.forEach(s=>{const r=el("div","welrank");
+        const nm=el("span","welnm");nm.appendChild(nameEdit("id:"+s.email,s.name||"",v=>acctDo(A.renameStaff(s.email,v))));
+        r.appendChild(nm);r.appendChild(el("span","welwd",s.email));
+        const x=el("button","welguest tdel",yi?"אַראָפּנעמען":"Remove");x.type="button";
+        x.onclick=()=>acctDo(A.removeStaff(s.email));r.appendChild(x);body.appendChild(r);});
+    }));
+    w.appendChild(oc);
+  }
 }
+let tuPick=new Map(),addTch=null;
 function viewTeacher(){
   const yi=lang==="yi";
   if(acctOn()&&!ACCT){
@@ -645,7 +773,9 @@ function viewTeacher(){
   const lvSel=(l,sets,key)=>{
     const sel=document.createElement("select");sel.className="tsel";
     sets.forEach((st,i)=>{const o=document.createElement("option");o.value=i;
-      o.textContent=tr().lvl+" "+st.n;sel.appendChild(o);});
+      const nm=yi?st.he:st.en;
+      /* a level with a real name (the stop signs) shows it; "Level 3" alone stays alone */
+      o.textContent=tr().lvl+" "+st.n+(nm&&!String(nm).includes(String(st.n))?" · "+nm:"");sel.appendChild(o);});
     const src=CLASSLV[l.id]||l.tlv||{};
     const t=(typeof src[key]==="number")?src[key]:0;sel.value=String(t);
     /* only the class's level sheet is written - never the student's whole record,
@@ -656,7 +786,16 @@ function viewTeacher(){
   const rowOf=l=>{
     const r=el("div","trow tstu");
     const top=el("div","trtop");
-    top.appendChild(el("span","welnm",l.name));
+    /* his name, with a pencil to fix the spelling */
+    if(!acct||canManage(l.id))top.appendChild(nameEdit("st:"+l.id,l.name,async v=>{
+      const r0=ensure(l);r0.name=v;
+      if(acct){const res=await SHORESH_AUTH.acct.renameStudent(l.id,v);if(res&&res.error){acctErr=acctMsg(res.error);render();return;}}
+      /* his saved record carries the name too; the merge keeps every other
+         thing in it exactly as his own computer last saved it */
+      saveChain=saveChain.then(()=>store.save(r0)).catch(()=>{});
+      try{await saveChain;}catch(e){}
+      if(acct)await loadAcct();render();},"welnm"));
+    else top.appendChild(el("span","welnm",l.name));
     top.appendChild(el("span","welwd",wordsLearned(l)+" "+(yi?"ווערטער":"words")+" · "+medCount(l)+" "+(yi?"מעדאַלן":"medals")));
     r.appendChild(top);
     const ctl=el("div","trctl");
@@ -664,6 +803,9 @@ function viewTeacher(){
     lab(yi?"ווערטער":"Words",lvSel(l,VSETS,unlKey(VSETS)));
     lab(yi?"שרשים":"Shoroshim",lvSel(l,SHSETS,unlKey(SHSETS)));
     lab(yi?"תחיליות און סופיות":"Prefixes & endings",lvSel(l,ASETS,unlKey(ASETS)));
+    lab(yi?"גוף און זמן":"Person & tense",lvSel(l,GSETS,unlKey(GSETS)));
+    lab(yi?"בנינים":"Binyanim",lvSel(l,BSETS,unlKey(BSETS)));
+    if(typeof TSETS!=="undefined")lab(yi?"טעמים מפסיקים":"Stop signs",lvSel(l,TSETS,unlKey(TSETS)));
     if(acct){
       const m=stuMeta(l.id),adm=SHORESH_AUTH.isAdmin;
       const cls=ACCT.classes.find(c=>m&&c.id===m.class_id);
@@ -672,19 +814,9 @@ function viewTeacher(){
         lab(yi?"כיתה":"Class",selectOf(movable.map(c=>[c.id,c.name]),m.class_id,
           v=>acctDo(SHORESH_AUTH.acct.moveStudent(l.id,v))));
       else top.appendChild(el("span","welwd",(yi?"כיתה: ":"Class: ")+(cls?cls.name:"—")));
+      /* his tutors are shown here; they are set in the Tutors card below */
       const tus=ACCT.tutors.filter(t=>t.student_id===l.id);
-      const tw=el("span","tlab");tw.appendChild(el("span",null,yi?"טוטאָרן":"Tutors"));
-      const chips=el("span","tchips");
-      if(!tus.length&&!adm)chips.appendChild(el("span","welwd","—"));
-      tus.forEach(t=>{const c=el("span","tchip",staffName(t.email));
-        if(adm){const x=el("button","tx","\u2715");x.type="button";x.title=yi?"אַראָפּנעמען":"Remove";
-          x.setAttribute("aria-label",(yi?"אַראָפּנעמען ":"Remove ")+staffName(t.email));
-          x.onclick=()=>acctDo(SHORESH_AUTH.acct.setTutor(l.id,t.email,false));c.appendChild(x);}
-        chips.appendChild(c);});
-      if(adm){const free=ACCT.staff.filter(s=>!tus.some(t=>t.email===s.email));
-        if(free.length)chips.appendChild(selectOf(free.map(s=>[s.email,s.name||s.email]),"",
-          v=>{if(v)acctDo(SHORESH_AUTH.acct.setTutor(l.id,v,true));},yi?"+ טוטאָר":"+ Tutor"));}
-      tw.appendChild(chips);ctl.appendChild(tw);
+      if(tus.length)top.appendChild(el("span","welwd",(yi?"טוטאָר: ":"Tutor: ")+tus.map(t=>staffName(t.email)).join(", ")));
       /* his PIN, for signing in on his own: set it, or change it */
       if(m){
         const pw=el("span","tlab");
