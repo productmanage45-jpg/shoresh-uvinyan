@@ -173,7 +173,9 @@ async function fresh() {     // a computer nobody has signed in on
   await p.goto(srv.url);
   return p;
 }
-const alefCode = async () => (await q("select code from shoresh_classes where name = 'Alef'"))[0].code;
+// no code to type: he taps his class (these test classes have no grade, so
+// there is one grade and the classes show straight away), then his name
+const tapClass = async (p, name) => { await p.locator('.stucard .drbtn', { hasText: name }).click(); };
 let boy;   // the boy's computer, kept across the next tests
 
 test("the teacher sets his boy's PIN on the class page", { skip }, async () => {
@@ -188,11 +190,12 @@ test("the teacher sets his boy's PIN on the class page", { skip }, async () => {
   assert.deepEqual(p.errors, []);
 });
 
-test('a boy signs in with the class code, his name and his PIN', { skip }, async () => {
+test('a boy signs in by tapping his class, his name, and his PIN - no code', { skip }, async () => {
   boy = await fresh();
   await boy.getByText("I'm a student").waitFor();
-  await boy.getByLabel('Class code').fill((await alefCode()).toLowerCase());
-  await boy.getByRole('button', { name: 'Next' }).click();
+  assert.equal(await boy.getByLabel('Class code').count(), 0, 'no code to remember');
+  assert.equal(await boy.locator('.welcard input[type=email]').count(), 0, 'the staff sign-in waits behind its button');
+  await tapClass(boy, 'Alef');
   await boy.locator('.stucard .welkid').first().waitFor();
   assert.deepEqual(await boy.locator('.stucard .welkid').allTextContents(), ['Moshe'], 'only the boys of that class');
   await boy.locator('.stucard .welkid', { hasText: 'Moshe' }).click();
@@ -229,15 +232,14 @@ test('he stays signed in, gets no teacher switch, and signing out takes him back
   assert.equal(await boy.evaluate(() => localStorage.getItem('shoresh_stu_key')), null, 'this computer forgets his key');
   await boy.locator('.stucard .welkid').first().waitFor();
   assert.deepEqual(await boy.locator('.stucard .welkid').allTextContents(), ['Moshe'],
-    'the computer remembers his class code, but he needs his PIN again');
+    'the computer remembers his class, but he needs his PIN again');
   assert.equal(await boy.locator('.tab').count() > 0 && await boy.locator('.hname').count(), 0);
   assert.deepEqual(boy.errors, []);
 });
 
 test('5 wrong PINs lock him out until his teacher unlocks him', { skip }, async () => {
   const p = await fresh();
-  await p.getByLabel('Class code').fill(await alefCode());
-  await p.getByRole('button', { name: 'Next' }).click();
+  await tapClass(p, 'Alef');
   await p.locator('.stucard .welkid', { hasText: 'Moshe' }).click();
   for (const want of ['Not right - try again.', 'Not right - try again.', 'Not right. 2 tries left.', 'Not right. 1 try left.']) {
     await p.getByLabel('PIN').fill('0000');
@@ -266,18 +268,22 @@ test('5 wrong PINs lock him out until his teacher unlocks him', { skip }, async 
 
 test('a boy with no PIN yet is told to ask his teacher', { skip }, async () => {
   const p = await fresh();
-  const code = (await q("select code from shoresh_classes where name = 'Beis'"))[0].code;
-  await p.getByLabel('Class code').fill(code);
-  await p.getByRole('button', { name: 'Next' }).click();
+  await tapClass(p, 'Beis');
   await p.locator('.stucard .welkid', { hasText: 'Levi' }).click();
   await p.getByLabel('PIN').fill('0000');
   await p.getByText("Your teacher hasn't made a PIN for you yet.").waitFor();
-  await p.getByLabel('Class code').count().then(n => assert.equal(n, 0));
-  // and a made-up code finds nothing
-  const p2 = await fresh();
-  await p2.getByLabel('Class code').fill('ZZZZZZ');
-  await p2.getByRole('button', { name: 'Next' }).click();
-  await p2.getByText('That code is not right.').waitFor();
+  // "That's not me" goes back to the names, and "‹" to the classes
+  await p.getByRole('button', { name: "That's not me" }).click();
+  await p.locator('.stucard .welkid', { hasText: 'Levi' }).waitFor();
+  assert.deepEqual(p.errors, []);
+});
+
+test('the staff sign-in opens from its button on the first screen', { skip }, async () => {
+  const p = await fresh();
+  await p.getByRole('button', { name: "I'm a teacher or tutor" }).click();
+  await p.getByPlaceholder('Email').waitFor();
+  await p.getByPlaceholder('Password').waitFor();
+  assert.deepEqual(p.errors, []);
 });
 
 test('a big school: the class page is grouped by class, and a boy can be found by name', { skip }, async () => {
@@ -304,11 +310,9 @@ test('a big school: the class page is grouped by class, and a boy can be found b
 
 test('a big school: "who is learning now?" asks for the class first', { skip }, async () => {
   const p = await as('admin@x.org');
-  const sel = p.locator('.welclssel');
-  await sel.waitFor();
+  await p.locator('.drbtn').first().waitFor();
   assert.equal(await p.locator('.welkid').count(), 0, 'no wall of names before a class is picked');
-  const beis = await sel.locator('option').evaluateAll(o => o.find(x => x.textContent.startsWith('Beis')).value);
-  await sel.selectOption(beis);
+  await p.locator('.drbtn', { hasText: 'Beis' }).click();
   await p.locator('.welkid', { hasText: /^Boy 7$/ }).waitFor();
   assert.equal(await p.locator('.welkid', { hasText: 'Moshe' }).count(), 0, 'only that class');
   await p.locator('.tfind').pressSequentially('Boy 12');

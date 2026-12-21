@@ -56,6 +56,13 @@
   AUTH.accounts=false;AUTH.isAdmin=false;AUTH.student=null;
 
   /* ---------- a boy's own sign-in ---------- */
+  /* the whole school - classes and the boys in each - for him to find his
+     grade, his class and his name. No code needed. */
+  AUTH.school=async function(){
+    if(!sb)return {data:[],error:null};
+    try{const r=await sb.rpc("shoresh_school");
+      return {data:r.data||[],error:r.error||null};}catch(e){return {data:[],error:e};}
+  };
   /* the names in a class, for him to tap his own; [] if the code is wrong */
   AUTH.classNames=async function(code){
     if(!sb)return {data:[],error:null};
@@ -67,7 +74,7 @@
   AUTH.studentLogin=async function(code,sid,pin){
     if(!sb)return {ok:false,why:"error"};
     try{
-      const r=await sb.rpc("shoresh_student_login",{class_code:String(code||""),sid:sid,pin:String(pin||"")});
+      const r=await sb.rpc("shoresh_student_login",{class_code:code?String(code):null,sid:sid,pin:String(pin||"")});
       if(r.error||!r.data)return {ok:false,why:"error"};
       if(!r.data.ok||!r.data.key)return r.data.ok?{ok:false,why:"error"}:r.data;
       /* a teacher left signed in on this computer is signed out here */

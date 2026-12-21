@@ -8,8 +8,8 @@
 --             classes, and assigns teachers and tutors.
 --   teacher - sees the boys in the classes he is assigned to.
 --   tutor   - sees the boys assigned to him, whatever class they are in.
---   boy     - (step 2) signs in with his class code and a 4-digit PIN and
---             sees only his own work.
+--   boy     - (step 2) taps his grade, his class and his name, types his
+--             4-digit PIN, and sees only his own work.
 -- A person can be a teacher and a tutor at once: it is the assignments that
 -- decide what he sees. "admin" is a tick on top of that.
 --
@@ -230,7 +230,19 @@ begin
   update shoresh_students set pin_fails = 0, pin_locked_until = null where id = sid;
 end $$;
 
--- the names in a class, for the boy to tap his own (needs the class code)
+-- the whole school for the sign-in screen: every class that has boys, and
+-- the boys' names in it. No code is needed - the school decided the names
+-- may show; each boy's work is still behind his own PIN.
+create or replace function public.shoresh_school() returns json
+language sql stable security definer set search_path = public as $$
+  select coalesce(json_agg(json_build_object('id', c.id, 'name', c.name, 'boys',
+    (select json_agg(json_build_object('id', s.id, 'name', s.name) order by s.name)
+       from shoresh_students s where s.class_id = c.id)) order by c.name), '[]'::json)
+  from shoresh_classes c where exists (select 1 from shoresh_students s where s.class_id = c.id);
+$$;
+
+-- the names in a class by its code (the old way in; kept so an open page
+-- from before still works)
 create or replace function public.shoresh_class_names(class_code text)
 returns table (id text, name text)
 language sql stable security definer set search_path = public as $$
@@ -245,7 +257,8 @@ language sql stable security definer set search_path = public as $$
   where length(coalesce(k, '')) >= 32 and key_hash = encode(extensions.digest(k, 'sha256'), 'hex');
 $$;
 
--- a boy signs in on this device. On the right PIN the device gets its key:
+-- a boy signs in on this device (class_code may be null: he picked his name
+-- from the school list). On the right PIN the device gets its key:
 -- {ok:true, key, student}. A wrong one answers {why:'wrong', left} - tries
 -- left before the lock - and the fifth in a row {why:'locked', minutes}.
 drop function if exists public.shoresh_student_logout();
@@ -254,7 +267,7 @@ language plpgsql security definer set search_path = public as $$
 declare s shoresh_students; k text;
 begin
   select st.* into s from shoresh_students st join shoresh_classes c on c.id = st.class_id
-    where st.id = sid and c.code = upper(trim(class_code))
+    where st.id = sid and (class_code is null or c.code = upper(trim(class_code)))
     for update of st;   -- one try at a time, so tries sent together still count
   if not found then return json_build_object('ok', false, 'why', 'nostudent'); end if;
   if s.pin_hash is null then return json_build_object('ok', false, 'why', 'nopin'); end if;
@@ -327,6 +340,8 @@ begin
     on conflict (path) do update set data = excluded.data, updated_at = now();
 end $$;
 
+revoke execute on function public.shoresh_school() from public;
+grant execute on function public.shoresh_school() to anon, authenticated;
 revoke execute on function public.shoresh_set_pin(text, text), public.shoresh_unlock_pin(text), public.shoresh_class_names(text),
   public.shoresh_student_login(text, text, text), public.shoresh_student_logout(text),
   public.shoresh_key_student(text), public.shoresh_stu_whoami(text), public.shoresh_stu_path_ok(text, text),

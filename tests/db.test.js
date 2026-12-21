@@ -165,6 +165,22 @@ const login = (pin, code) => boy(async ({ q }) =>
 const call = (fn, ...a) => boy(async ({ q }) =>
   (await q('select ' + fn + '(' + a.map((_, i) => '$' + (i + 1)).join(', ') + ') r', a))[0].r, true);
 
+test('the sign-in screen gets the whole school without a code, and a boy signs in without one', { skip }, async () => {
+  const school = await boy(async ({ q }) => (await q('select shoresh_school() r'))[0].r);
+  const beis = school.find(c => c.boys.some(b => b.id === 's3'));
+  assert.ok(beis, 'his class is on the list');
+  assert.deepEqual(Object.keys(beis).sort(), ['boys', 'id', 'name'], 'no class code is given out');
+  assert.deepEqual(Object.keys(beis.boys[0]).sort(), ['id', 'name'], 'only names - nothing about PINs');
+  assert.ok(school.every(c => c.boys.length), 'empty classes are left off');
+  const r = await boy(async ({ q }) =>
+    (await q('select shoresh_student_login(null, $1, $2) r', ['s3', '1234']))[0].r, true);
+  assert.equal(r.ok, true, 'his name and PIN are enough');
+  assert.deepEqual(await boy(async ({ q }) =>
+    (await q('select shoresh_student_login(null, $1, $2) r', ['s3', '9999']))[0].r, true),
+    { ok: false, why: 'wrong', left: 4 }, 'and the wrong PIN still counts toward the lock');
+  await boy(async ({ q }) => q('select shoresh_student_login(null, $1, $2) r', ['s3', '1234']), true);
+});
+
 test('a boy signs in with his class code and PIN, and then sees only himself', { skip }, async () => {
   const names = await boy(({ q }) => q('select * from shoresh_class_names($1)', [CODE2.toLowerCase()]));
   assert.deepEqual(names, [{ id: 's3', name: 'Levi' }]);

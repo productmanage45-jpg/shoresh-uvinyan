@@ -2387,8 +2387,26 @@ body.welcoming #guidebtn{display:none}
 .tfindrow{margin-bottom:12px}
 .tfind{width:100%}
 .tgrpof{color:var(--muted);font-size:.85rem;font-weight:600;margin:6px 2px 4px}
-/* "who is learning now?" with a whole school: pick the class, then the boy */
-.welclssel{width:100%;margin-bottom:14px;font-size:1.05rem;padding:10px 12px}
+/* grade -> class -> boy: big buttons to tap, and a way back at the top */
+.drill{display:flex;flex-direction:column;gap:10px}
+.drcrumb{display:flex;flex-wrap:wrap;gap:6px}
+.drback{font:inherit;font-size:.92rem;font-weight:600;color:var(--accent);background:var(--accent-soft);
+  border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+.drback:hover{text-decoration:underline}
+.drh{font-weight:800;font-size:1.15rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.drsub{font-weight:500;font-size:.85rem;color:var(--muted)}
+.drgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.drgrid.drgrades{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.drbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;
+  padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);
+  font:inherit;cursor:pointer;text-align:center}
+.drbtn:hover{border-color:var(--accent)}
+.drbig{font-weight:800;font-size:1.1rem}
+.drsmall{font-size:.8rem;color:var(--muted);line-height:1.3}
+/* folds inside folds: a class sits a step in from its grade */
+.tfold .tgname{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.tfold.fcls>.tgrp{background:var(--panel)}
+.weltch{margin-top:4px}
 
 /* ---- טעמים מפסיקים ---- the trop needs a face that carries cantillation */
 .trline{display:flex;flex-wrap:wrap;gap:6px 10px;direction:rtl;justify-content:center;margin:12px 0 4px;

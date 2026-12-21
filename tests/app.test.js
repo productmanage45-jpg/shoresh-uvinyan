@@ -305,3 +305,29 @@ test('"Switch student" in settings closes settings and shows the student page', 
   await page.locator('.tab').first().waitFor();
   assert.deepEqual(page.errors, []);
 });
+
+test('classes are sorted into grades by the letter their name starts with', async () => {
+  const page = await computer({ lang: 'en' });
+  await page.goto(srv.url);
+  const r = await page.evaluate(() => byGrade([
+    { name: 'ב-א · Rabbi A' }, { name: 'א-ב · Rabbi B' }, { name: 'Testers (admin)' }, { name: 'א-א · Rabbi C' },
+  ]).map(x => [x.label, x.cls.map(c => clsParts(c.name)[0])]));
+  assert.deepEqual(r, [['Grade 1', ['א-ב', 'א-א']], ['Grade 2', ['ב-א']], ['Other', ['Testers (admin)']]]);
+});
+
+test('no two site files declare the same top-level name', () => {
+  // the site's scripts share one global space, so a second "function fold"
+  // in another file silently replaces the first - the rules tab broke that way
+  const R = path.join(__dirname, '..');
+  const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
+  const files = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(f => !/^http/.test(f));
+  const seen = new Map(), dups = [];
+  for (const f of files) {
+    const t = fs.readFileSync(path.join(R, f), 'utf8');
+    for (const m of t.matchAll(/^(?:function\s+([A-Za-z_$][\w$]*)|(?:let|const|var)\s+([A-Za-z_$][\w$]*))/gm)) {
+      const n = m[1] || m[2];
+      if (seen.has(n) && seen.get(n) !== f) dups.push(n + ': ' + seen.get(n) + ' and ' + f); else seen.set(n, f);
+    }
+  }
+  assert.deepEqual(dups, []);
+});
