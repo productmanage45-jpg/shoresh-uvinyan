@@ -22,9 +22,11 @@ def flat(osis):
     for el in v:
         tag=el.tag.replace(NS,'')
         if tag=='w':
-            for part in el.text.split('\u05BE'):
-                if cons(part):out.append(part)
+            ps=el.text.split('\u05BE')
+            for k,part in enumerate(ps):
+                if cons(part):out.append(part+('\u05BE' if k<len(ps)-1 else ''))
         elif tag=='seg' and el.text and '\u05C0' in el.text and out: out[-1]+='\u05C0'
+        elif tag=='seg' and el.get('type')=='x-maqqef' and out: out[-1]+='\u05BE'
         elif tag=='note':
             for w in el.iter(NS+'w'):
                 for part in (w.text or '').split('\u05BE'):
@@ -54,7 +56,9 @@ for ci,ch in enumerate(d['p']):
                 if '\u05D0'<=c<='\u05EA': li+=1
                 elif ACC(c): m.append(f"{ord(c):X}:{li}")
                 if c=='\u0598': u598.append(osis)
-            row.append(','.join(m) if (m or re.search('[\u05B0-\u05BC]',x)) else 'K')
+            v=','.join(m) if (m or re.search('[\u05B0-\u05BC]',x)) else 'K'
+            if x.endswith('\u05BE'): v+='~'
+            row.append(v)
         cv.append([osis,row])
     res.append(cv)
 print(stats, 'U+0598 at', u598)
