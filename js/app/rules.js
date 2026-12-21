@@ -1148,8 +1148,8 @@ function viewHome(){
      anything at all, and then it is gone. */
   if(rec&&!rec.guest&&!hasStarted()&&!rec.placed&&!(FX.teacher&&!melamed))
     door("dpl",P_STAR,"linear-gradient(140deg,#7C5CFF,#B14BE0)",tr().place,
-      lang==="yi"?"אַ קורצע פּרובע — זי זאָגט בלויז וואו אָנצוהויבן"
-                 :"A short check - it only says where to begin",
+      lang==="yi"?"אַ קורצע אַרבעט — זי זאָגט בלויז וואו אָנצוהויבן"
+                 :"A short test - it only says where to begin",
       ()=>{atHome=false;fromHome=true;plQ=null;subView="place";render();});
   door("d3",P_BASKET,"linear-gradient(140deg,#0EA5E9,#2563EB)",tr().homePlay,
     lang==="yi"?"קלייב אַ שפיל":"Pick a game",

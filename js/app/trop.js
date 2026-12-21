@@ -364,7 +364,7 @@ function tpBuild(){
 const TW={
  yi:{band:"וואו שטעלט מען זיך אָפ אין אַ פסוק",
      why:"די טעמים זאָגן דיר וואו דער פסוק שטעלט זיך אָפ. מיר לערנען נישט קיין ניגונים — נאָר וואו מען שטעלט זיך אָפ, אַזוי ווי אַ סטאָפ־צייכן אויפן וועג.",
-     learn:"די סטאָפ־צייכנס",drill:"פרובע",hide:"באַהאַלט די טעמים",show:"ווייז די טעמים",
+     learn:"די סטאָפ־צייכנס",drill:"הויב אָן די אַרבעט",hide:"באַהאַלט די טעמים",show:"ווייז די טעמים",
      qGo:"דאָס וואָרט — שטעלט מען זיך דאָ אָפ, אָדער גייט מען ווייטער?",stop:"שטעל זיך אָפ",go:"גיי ווייטער",
      qName:"וועלכער סטאָפ־צייכן שטייט אויף דעם וואָרט?",qWhere:"דריק אויפן וואָרט מיט",
      qWhereH:"וואו וואָלסטו זיך אָפגעשטעלט? דריק אויפן וואָרט מיט",
@@ -384,7 +384,7 @@ const TW={
      noData:"די טעמים לאָדן זיך…",ex:"ביישפיל"},
  en:{band:"Where to stop in a posuk",
      why:"The trop marks tell you where a posuk stops. We do not learn the tunes here - only where to stop, like a stop sign on the road.",
-     learn:"The stop signs",drill:"Practice",hide:"Hide the trop",show:"Show the trop",
+     learn:"The stop signs",drill:"Test",hide:"Hide the trop",show:"Show the trop",
      qGo:"This word - do you stop here, or keep going?",stop:"Stop",go:"Keep going",
      qName:"Which stop sign is on this word?",qWhere:"Tap the word with",
      qWhereH:"Where would you stop? Tap the word with",
