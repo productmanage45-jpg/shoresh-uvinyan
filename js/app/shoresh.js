@@ -137,7 +137,7 @@ function buildQueue(){
   const weak=[],done=[];
   pairs.forEach(pr=>{const ids=skillTags(pr[0],pr[1]);
     (rec&&ids.length&&ids.every(i=>rec.skills[i]&&rec.skills[i].m))?done.push(pr):weak.push(pr);});
-  dq=spread(shuffle(weak).concat(shuffle(done)));
+  dq=qFit(spread(shuffle(weak).concat(shuffle(done))),shSel.length);
   dIdx=0;dSel=[];dOpts=null;dAns=null;dShown=false;dRight=0;dTotal=0;
 }
 /* keep the same word from coming up twice in a row */
@@ -354,8 +354,7 @@ function buildAq(){
       per.forEach(qs=>{if(r<qs.length){out.push(qs[r]);more=true;}}); }
     return out;
   };
-  aq=deal(weak).concat(deal(done));
-  if(aq.length>20)aq=aq.slice(0,20);
+  aq=qFit(deal(weak).concat(deal(done)),aLvl.length);
   aIdx=0;aSel=null;aTap=[];aShown=false;aRight=0;aTotal=0;
 }
 /* An ending on its own means nothing to a boy - he has never seen "הוּ"
@@ -599,8 +598,9 @@ function affixLearn(){
           e.textContent=(lang==="yi"?"קומט כמעט נישט פאָר אין חומש — מערסטנס אין תנ"+String.fromCharCode(0x05F4)+"ך":
             "hardly ever comes up in Chumash - mostly in the rest of Tanach");
           c.appendChild(e);}
-        if(a.ex.length){const e=el("div","afex");
-          a.ex.forEach((x,xi)=>{if(xi)e.appendChild(document.createTextNode("  \u00b7  "));
+        const cx=a.cx||a.ex;
+        if(cx.length){const e=el("div","afex");
+          cx.forEach((x,xi)=>{if(xi)e.appendChild(document.createTextNode("  \u00b7  "));
             e.appendChild(affixSpans(x,a));});
           c.appendChild(e);}
         g.appendChild(c);});
@@ -714,8 +714,16 @@ function affixDrill(){
        the rung he is on, which read better together. The rung is preferred,
        but wide is KEPT: when near cannot fill the row without repeating a
        meaning, widening is the way out, not repeating. */
+    /* and no foil may LOOK like one of the answer's own letters: under "a
+       verb in the future" the row of the yud ending (מיר / מיין) printed a
+       bare י - and י IS a future letter, so two buttons were right. His
+       board, 2026-12-21. Compared both ways, on bare letters. */
+    const bareF=t=>String(t).normalize("NFD").replace(/[\u0591-\u05c7]/g,"").replace(/[^\u05d0-\u05ea]/g,"");
+    const formsOf=x=>(x.forms&&x.forms.length?x.forms:[String(x.t).split(" / ")[0]]).map(bareF);
+    const myF=formsOf(a);
+    const looksMine=i=>formsOf(AFFIX[i]).some(f=>myF.indexOf(f)>=0);
     const wide=AFFIX.map((x,i)=>i)
-      .filter(i=>i!==idx&&!AFFIX[i].nd
+      .filter(i=>i!==idx&&!AFFIX[i].nd&&!looksMine(i)
         &&!sayKeys(sayOf(i)).some(x=>mineP.indexOf(x)>=0));
     const near=wide.filter(i=>afxIn(AFFIX[i]));
     const pool=(near.length>=3?near:wide).slice();
@@ -737,7 +745,7 @@ function affixDrill(){
        shortest both measure exactly 25.0% in both languages. */
     const oneLetter=t=>(String(t).normalize("NFD")
         .replace(/[\u0591-\u05c7]/g,"").match(/[\u05d0-\u05ea]/g)||[]).length===1;
-    if(flip&&a.forms&&a.forms.length){
+    if(flip&&a.forms&&a.forms.length&&a.forms.every(oneLetter)){
       const same=pool.filter(i=>oneLetter(AFFIX[i].t));
       const rest=pool.filter(i=>!oneLetter(AFFIX[i].t));
       pool.length=0; same.forEach(i=>pool.push(i)); rest.forEach(i=>pool.push(i));

@@ -329,7 +329,7 @@ function buildVq(){
     }
   }
   out.forEach((x,i)=>{x.flip=(i%2)===1;});
-  vq=out;vIdx=0;vStep=0;vPick=[null,null,null];vTmp=[null,null,null];vShown=false;vRight=0;vTotal=0;
+  vq=qFit(out,gLvl.length);vIdx=0;vStep=0;vPick=[null,null,null];vTmp=[null,null,null];vShown=false;vRight=0;vTotal=0;
 }
 /* The flipped turn: the chart cell on top in words, and four forms of the
    same verb underneath. He reads the answer and finds the word, which is the

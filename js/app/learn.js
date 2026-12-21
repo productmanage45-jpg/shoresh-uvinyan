@@ -1095,7 +1095,7 @@ function buildTq(){
     if(used[id])continue;used[id]=1;
     out.push(q);
   }
-  tq=shuffle(out);
+  tq=qFit(shuffle(out));
   tIdx=0;tSel=null;tTap=[];tShown=false;tRight=0;tTotal=0;
 }
 function tOpts(q,items){

@@ -496,8 +496,21 @@ function render_(){
     host.insertBefore(f,host.children[1]||null);
   }
   fbBandify();
+  optsDir();
   lessonChrome();
   doJump();
+}
+/* Hebrew answer buttons run right to left in BOTH languages - in the English
+   site a row of כ ל א י used to read left to right. His board, 2026-12-21.
+   A row is Hebrew when every button has Hebrew letters and none has Latin. */
+function optsDir(){
+  const HE=/[\u05D0-\u05EA]/,LA=/[A-Za-z]/;
+  Array.prototype.slice.call(document.querySelectorAll(".opts,.gopts,.mopts,.copts")).forEach(o=>{
+    const bs=Array.prototype.slice.call(o.querySelectorAll("button"));
+    if(!bs.length)return;
+    const heb=bs.every(b=>{const t=b.textContent||"";return HE.test(t)&&!LA.test(t);});
+    if(heb)o.setAttribute("dir","rtl");
+  });
 }
 /* ---------- the lesson shell ----------
    A boy sitting down to a drill does not need the tabs, the learner picker,
@@ -526,6 +539,7 @@ function lessonInfo(){
   if(view===V_AFFIX&&aMode==="afd")return at(aIdx,aq?aq.length:0,!!aq);
   if(view===3&&vMode==="drill")return at(vIdx,vq?vq.length:0,!!vq);
   if(view===4&&bMode==="drill")return at(bIdx,bq?bq.length:0,!!bq);
+  if(typeof V_TROP!=="undefined"&&view===V_TROP&&tpMode==="drill")return at(tpIdx,tpQ?tpQ.length:0,!!tpQ);
   return {on:false};
 }
 function lessonChrome(){
@@ -658,6 +672,9 @@ function fbBandify(){
       /* MY COPY: right = move on by itself after 2 s; wrong = no timer at
          all, he reads the answer and taps Next himself. */
       if(!ok)return;
+      /* the stop signs explain every answer, so nothing moves on by itself
+         there - his call, 2026-12-21 */
+      if(typeof V_TROP!=="undefined"&&view===V_TROP)return;
       const wait=500;
       let live=true,t=0;
       const stop=()=>{if(!live)return;live=false;clearTimeout(t);

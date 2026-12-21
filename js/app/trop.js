@@ -26,39 +26,54 @@ function loadTrop(){
   fetchJ("trop.json").then(j=>{TROPD=j;loadTrop.busy=false;render();},
                            ()=>{TROPfail=true;loadTrop.busy=false;render();});
 }
-/* the eleven stop signs, in his five groups. rk is how big a stop it is:
-   1 the middle of the posuk, 2 a big stop, 3 a middle stop, 4 a small one.
-   Sof posuk (rk 0) ends every posuk and is not one of the eleven. */
+/* THE FOUR LEVELS - his call, 2026-12-21, from his own chart: the stop signs
+   fall into four levels, strongest to weakest, and those are the levels of
+   this section.
+     1 קיסרים  - אֶתְנַחְתָּא, סוֹף פָּסוּק (סִלּוּק)
+     2 מלכים   - סֶגּוֹל, שַׁלְשֶׁלֶת, זָקֵף קָטֹן, זָקֵף גָּדוֹל, טִפְּחָא
+     3 משנים   - רְבִיעִי, זַרְקָא, פַּשְׁטָא, יְתִיב, תְּבִיר
+     4 שלישים  - גֵּרֵשׁ, גֵּרְשַׁיִם, פָּזֵר, קַרְנֵי פָרָה, תְּלִישָׁא גְדוֹלָה, מֻנַּח לְגַרְמֵיהּ
+   then 5 - the whole posuk divided, and 6 - stop or go (it was level 0; his
+   call to put it last). rk is the level a sign belongs to: 1 strongest. Sof
+   posuk is rk 0 - it ends the posuk - and is never asked as a "find it"
+   question, because the last word would answer itself. */
 const TSIGN=[
+ {id:"sl",cp:[],he:"סוֹף פָּסוּק",en:"Sof posuk",lv:1,rk:0,noAsk:true},
  {id:"et",cp:[0x591],he:"אֶתְנַחְתָּא",en:"Esnachta",lv:1,rk:1},
- {id:"zr",cp:[0x5AE,0x598],he:"זַרְקָא",en:"Zarka",lv:2,rk:3},
  {id:"sg",cp:[0x592],he:"סֶגּוֹל",en:"Segol",lv:2,rk:2},
+ {id:"sh",cp:[0x593],he:"שַׁלְשֶׁלֶת",en:"Shalsheles",lv:2,rk:2,noAsk:true,ex:"בְּרֵאשִׁית יט:טז — וַיִּתְמַהְמָהּ"},
+ {id:"zk",cp:[0x594],he:"זָקֵף קָטֹן",en:"Zakef katan",lv:2,rk:2},
+ {id:"zg",cp:[0x595],he:"זָקֵף גָּדוֹל",en:"Zakef gadol",lv:2,rk:2},
+ {id:"tp",cp:[0x596],he:"טִפְּחָא",en:"Tipcha",lv:2,rk:2},
+ {id:"rv",cp:[0x597],he:"רְבִיעִי",en:"Revi'i",lv:3,rk:3},
+ {id:"zr",cp:[0x5AE,0x598],he:"זַרְקָא",en:"Zarka",lv:3,rk:3},
  {id:"pa",cp:[0x599],he:"פַּשְׁטָא",en:"Pashta",lv:3,rk:3},
  {id:"ys",cp:[0x59A],he:"יְתִיב",en:"Yesiv",lv:3,rk:3},
- {id:"zk",cp:[0x594],he:"זָקֵף קָטֹן",en:"Zakef katan",lv:3,rk:2},
- {id:"rv",cp:[0x597],he:"רְבִיעִי",en:"Revi'i",lv:4,rk:3},
- {id:"tv",cp:[0x59B],he:"תְּבִיר",en:"Tevir",lv:4,rk:3},
- {id:"tp",cp:[0x596],he:"טִפְּחָא",en:"Tipcha",lv:4,rk:2},
- {id:"zg",cp:[0x595],he:"זָקֵף גָּדוֹל",en:"Zakef gadol",lv:5,rk:2},
- {id:"gs",cp:[0x59E],he:"גֵּרְשַׁיִם",en:"Gershayim",lv:5,rk:4}];
+ {id:"tv",cp:[0x59B],he:"תְּבִיר",en:"Tevir",lv:3,rk:3},
+ {id:"gr",cp:[0x59C,0x59D],he:"גֵּרֵשׁ",en:"Geresh",lv:4,rk:4},
+ {id:"gs",cp:[0x59E],he:"גֵּרְשַׁיִם",en:"Gershayim",lv:4,rk:4},
+ {id:"pz",cp:[0x5A1],he:"פָּזֵר",en:"Pazer",lv:4,rk:4},
+ {id:"kp",cp:[0x59F],he:"קַרְנֵי פָרָה",en:"Karnei para",lv:4,rk:4,noAsk:true,ex:"בְּמִדְבַּר לה:ה"},
+ {id:"tg",cp:[0x5A0],he:"תְּלִישָׁא גְדוֹלָה",en:"Telisha gedola",lv:4,rk:4},
+ {id:"lg",cp:[],he:"מֻנַּח לְגַרְמֵיהּ",en:"Munach legarmeh",lv:4,rk:4}];
 const TSBY={};TSIGN.forEach(s=>{TSBY[s.id]=s;});
 const TR_CP={};TSIGN.forEach(s=>s.cp.forEach(c=>{TR_CP[c]=s.id;}));
-/* Real dividers that are NOT among his eleven: shalsheles, geresh, geresh
-   muqdam, karnei para, telisha gedola, pazer, and munach legarmeh (a munach
-   with a paseq). Calling them "go" would be false, so a word carrying one is
-   simply never asked about. */
-const TR_OUT=[0x593,0x59C,0x59D,0x59F,0x5A0,0x5A1];
+/* the four levels' own names, from his chart */
+const TCLASS=[null,
+ {he:"קֵיסָרִים",yi:"די שטאַרקסטע",en:"Emperors - the strongest"},
+ {he:"מְלָכִים",yi:"שטאַרק",en:"Kings - strong"},
+ {he:"מִשְׁנִים",yi:"שוואַכער",en:"Dukes - weaker"},
+ {he:"שְׁלִישִׁים",yi:"די שוואַכסטע",en:"Counts - the weakest"}];
+const TR_OUT=[];
 const TR_KADMA=0x5A8,TR_MAHPACH=0x5A4,TR_MUNACH=0x5A3,TR_PASEQ=0x5C0,TR_PASHTA=0x599,TR_YESIV=0x59A;
 
-/* the levels: 0 stop-or-go, 1-5 his five groups, 6 put it together */
-const TSETS=[
- {id:"T0",n:0,he:"שטעל אָפ אָדער גיי",en:"Stop or go",ids:["t_go"],sg:[]},
- {id:"T1",n:1,he:"אֶתְנַחְתָּא",en:"Esnachta",ids:["t_et"],sg:["et"]},
- {id:"T2",n:2,he:"זַרְקָא, סֶגּוֹל",en:"Zarka, Segol",ids:["t_zr","t_sg"],sg:["zr","sg"]},
- {id:"T3",n:3,he:"פַּשְׁטָא, יְתִיב, זָקֵף קָטֹן",en:"Pashta, Yesiv, Zakef katan",ids:["t_pa","t_ys","t_zk","t_imp"],sg:["pa","ys","zk"]},
- {id:"T4",n:4,he:"רְבִיעִי, תְּבִיר, טִפְּחָא",en:"Revi'i, Tevir, Tipcha",ids:["t_rv","t_tv","t_tp"],sg:["rv","tv","tp"]},
- {id:"T5",n:5,he:"זָקֵף גָּדוֹל, גֵּרְשַׁיִם",en:"Zakef gadol, Gershayim",ids:["t_zg","t_gs"],sg:["zg","gs"]},
- {id:"T6",n:6,he:"דעם גאַנצן פסוק",en:"The whole posuk",ids:["t_split"],sg:[]}];
+const TSETS=[1,2,3,4].map(lv=>({id:"T"+lv,n:lv,he:TCLASS[lv].he,en:TCLASS[lv].en.split(" - ")[0],
+   /* a sign that is never asked (sof posuk; shalsheles and karnei para, which
+      none of the site's pesukim carry) is taught but cannot hold a level shut */
+   ids:TSIGN.filter(s=>s.lv===lv&&!s.noAsk).map(s=>"t_"+s.id).concat(lv===3?["t_imp"]:[]),
+   sg:TSIGN.filter(s=>s.lv===lv).map(s=>s.id)}))
+ .concat([{id:"T5",n:5,he:"דעם גאַנצן פסוק",en:"The whole posuk",ids:["t_split"],sg:[]},
+          {id:"T6",n:6,he:"שטעל אָפ אָדער גיי",en:"Stop or go",ids:["t_go"],sg:[]}]);
 TSETS.key="trop";TSETS.simple=true;
 function tIdsOf(st){return st.ids.slice();}
 /* the skills, registered before any record is loaded so every boy gets them */
@@ -73,19 +88,23 @@ let tpLvl=(function(){
   const l=Array.isArray(v)?v.filter(x=>typeof x==="number"&&x>=0&&x<TSETS.length):[];
   return l.length?l:[0];
 })();
-let tpHide=lsGet("thide")===true;   /* his worksheet: nekudos, no trop */
+/* the hide-the-trop button is gone - his call, 2026-12-21 */
+const tpHide=false;
 let tpMode="learn";                 /* learn | drill */
 
 /* ---------------- reading the marks ---------------- */
 function trRow(pi,vi){const c=TROPD&&TROPD[pi];const v=c&&c[vi];return v?v[1]:null;}
+/* a "~" at the end of an entry: the word is joined to the next by a maqaf */
+function trMaq(pi,vi,wi){const row=trRow(pi,vi);return !!(row&&row[wi]&&/~$/.test(row[wi]));}
 function trMarks(s){
+  s=String(s||"").replace(/~$/,"");
   if(!s||s==="K")return [];
   return s.split(",").map(x=>{const p=x.split(":");return [parseInt(p[0],16),+p[1]];});
 }
 /* everything the section needs to know about one word */
 function trWord(pi,vi,wi){
   const row=trRow(pi,vi);if(!row||wi>=row.length)return null;
-  const raw=row[wi];
+  const raw=String(row[wi]).replace(/~$/,"");
   if(raw==="K")return {skip:true,ids:[],last:false,stop:false};
   const ms=trMarks(raw),ids=[];
   let skip=false,kad=false,mah=false,mun=false,paseq=false,npa=0;
@@ -99,8 +118,10 @@ function trWord(pi,vi,wi){
     if(c===TR_PASEQ)paseq=true;
     if(c===TR_PASHTA){npa++;paAt=m[1];}
     if(c===TR_YESIV)ysAt=m[1];});
-  if(mun&&paseq&&!ids.length)skip=true;          /* munach legarmeh */
+  /* a munach with a paseq after it is munach legarmeh - a stop of level 4 */
+  if(mun&&paseq&&!ids.length)ids.push("lg");
   const last=wi===row.length-1;
+  if(last&&ids.indexOf("sl")<0)ids.push("sl");
   const rk=last?0:(ids.length?Math.min.apply(null,ids.map(i=>TSBY[i].rk)):9);
   return {ids:ids,last:last,skip:skip,stop:last||ids.length>0,rk:rk,
           kad:kad,mah:mah,kadAt:kadAt,mahAt:mahAt,npa:npa,paAt:paAt,ysAt:ysAt};
@@ -110,12 +131,18 @@ function trShow(tok,pi,vi,wi,hide){
   const t=String(tok);
   if(hide)return t;
   const row=trRow(pi,vi);if(!row)return t;
-  const ms=trMarks(row[wi]);if(!ms.length)return t;
-  const L=splitLetters(t);let tail="";
+  /* the last word carries the sof posuk, printed after it as in a chumash */
+  const sof=(wi===row.length-1)?"\u05C3":"";
+  const ms=trMarks(row[wi]);if(!ms.length)return t+sof;
+  const L=splitLetters(t);let tail="",head="";
   ms.forEach(m=>{const c=String.fromCharCode(m[0]);
     if(m[0]===TR_PASEQ){tail=" \u05C0";return;}
+    /* yesiv is written BEFORE the word, not under its first letter - the way
+       a chumash prints it (his screenshot, 2026-12-21). It rides on a
+       no-break space in front of the word. */
+    if(m[0]===TR_YESIV){head="\u00A0\u059A";return;}
     const i=Math.max(0,Math.min(L.length-1,m[1]));L[i]+=c;});
-  return L.join("")+tail;
+  return head+L.join("")+tail+sof;
 }
 function trLetters(t){return splitLetters(String(t)).filter(x=>/[\u05D0-\u05EA]/.test(x)).length;}
 /* every posuk the site holds that the codex has marks for */
@@ -137,10 +164,9 @@ function trRef(p){const pk=CH[p.pi],vv=pk.v[p.vi];return pk.p+" "+vCh(pk,vv)+":"
 function trOpen(){
   const cap=unlockedUpTo(TSETS,tIdsOf);
   const hi=Math.min(cap,Math.max.apply(null,tpLvl));
-  const o=[];for(let i=0;i<=hi;i++)TSETS[i].sg.forEach(s=>o.push(s));
+  const o=[];for(let i=0;i<=Math.min(hi,3);i++)TSETS[i].sg.forEach(s=>{if(!TSBY[s].noAsk)o.push(s);});
   return {signs:o,hi:hi};
 }
-
 /* ---------------- building the questions ----------------
    THE RULE, same as the binyonim: the sign he is ASKED about is always one
    he has opened; wrong answers may come from anywhere; the button row
@@ -302,32 +328,35 @@ function trSplitQ(){const S=trSplitIdx();if(!S.length)return null;
 
 let trGoBag=[];   /* kept across sittings, so the balance holds over all of them */
 let tpQ=null,tpIdx=0,tpSel=null,tpShown=false,tpRight=0,tpTotal=0;
+/* how many questions a sitting asks: the same in every section (his call,
+   2026-12-21) - TP_N, see QN in core.js */
 function tpBuild(){
   if(!trPool().length){tpQ=null;return;}
   const o=trOpen(),open=o.signs,hi=o.hi,out=[];
-  const newest=TSETS[hi].sg;
-  const askSign=()=>(newest.length&&Math.random()<.5)?newest:open;
+  const newest=(TSETS[Math.min(hi,3)].sg||[]).filter(x=>!TSBY[x].noAsk);
+  const askSign=()=>(hi<=3&&newest.length&&Math.random()<.5)?newest:open;
   /* the stop-or-go lane is BALANCED by construction - an equal number of
      each, shuffled (taking turns would be a pattern he could ride), so
      "always say go" is worth exactly half */
   const goQ=()=>{if(!trGoBag.length)trGoBag=shuffle([true,true,true,true,false,false,false,false]);return trGoQ(trGoBag.pop());};
-  for(let i=0;i<14;i++){
-    let q=null;const r=i%7;
-    if(hi===0)q=goQ();
-    else if(hi>=6&&r===0)q=trSplitQ();
-    else if(hi>=3&&r===1)q=trImpQ();
-    else if(r===2)q=goQ();
+  const N=(typeof qLen==="function")?qLen(tpLvl.length):24;
+  /* the shapes, by level: 1 emperors - find it; 2 kings - find it, name it,
+     which is bigger; 3 dukes - and the impostors; 4 counts; 5 the whole
+     posuk divided; 6 stop or go */
+  for(let i=0;i<N;i++){
+    let q=null;const r=i%8;
+    if(hi>=5&&(r===2||r===6))q=goQ();
+    else if(hi>=4&&r===0)q=trSplitQ();
+    else if(hi>=2&&r===1)q=trImpQ();
     else if(r===3)q=trMoreQ(open);
-    else if(r===4||r===6)q=trNameQ(open);
-    /* r 0 below level 6, r 1 below level 3, and r 5 fall through to
-       "where does it stop?", the flagship */
+    else if(r===4||r===7)q=trNameQ(open);
     if(!q)q=trWhereQ(askSign());
-    if(!q)q=goQ();
+    if(!q&&hi>=5)q=goQ();
     if(q)out.push(q);
   }
   /* one "can a posuk have two esnachtas?" now and then - a teaching moment,
      not a question to repeat */
-  if(hi>=1&&Math.random()<.25)out.splice(1+((Math.random()*(out.length-1))|0),0,{kind:"two",sk:"t_et"});
+  if(Math.random()<.25&&out.length>2)out[1+((Math.random()*(out.length-1))|0)]={kind:"two",sk:"t_et"};
   tpQ=out;tpIdx=0;tpSel=null;tpShown=false;tpRight=0;tpTotal=0;
 }
 
@@ -337,7 +366,7 @@ const TW={
      why:"די טעמים זאָגן דיר וואו דער פסוק שטעלט זיך אָפ. מיר לערנען נישט קיין ניגונים — נאָר וואו מען שטעלט זיך אָפ, אַזוי ווי אַ סטאָפ־צייכן אויפן וועג.",
      learn:"די סטאָפ־צייכנס",drill:"פרובע",hide:"באַהאַלט די טעמים",show:"ווייז די טעמים",
      qGo:"דאָס וואָרט — שטעלט מען זיך דאָ אָפ, אָדער גייט מען ווייטער?",stop:"שטעל זיך אָפ",go:"גיי ווייטער",
-     qName:"וועלכער סטאָפ־צייכן שטייט אויף דעם וואָרט?",qWhere:"וואו שטעלט זיך דער פסוק אָפ? דריק אויפן וואָרט מיט",
+     qName:"וועלכער סטאָפ־צייכן שטייט אויף דעם וואָרט?",qWhere:"דריק אויפן וואָרט מיט",
      qWhereH:"וואו וואָלסטו זיך אָפגעשטעלט? דריק אויפן וואָרט מיט",
      qImp:"ביידע צייכנס זעען אויס די זעלבע. וועלכעס איז דער סטאָפ?",qMore:"וועלכער איז אַ גרעסערער סטאָפ?",
      qTwo:"קען אַ פסוק האָבן צוויי אֶתְנַחְתָּאס?",yes:"יאָ",no:"ניין",
@@ -357,7 +386,7 @@ const TW={
      why:"The trop marks tell you where a posuk stops. We do not learn the tunes here - only where to stop, like a stop sign on the road.",
      learn:"The stop signs",drill:"Practice",hide:"Hide the trop",show:"Show the trop",
      qGo:"This word - do you stop here, or keep going?",stop:"Stop",go:"Keep going",
-     qName:"Which stop sign is on this word?",qWhere:"Where does the posuk stop? Tap the word with",
+     qName:"Which stop sign is on this word?",qWhere:"Tap the word with",
      qWhereH:"Where would you stop? Tap the word with",
      qImp:"Both marks look the same. Which one is the stop?",qMore:"Which is the bigger stop?",
      qTwo:"Can a posuk have two esnachtas?",yes:"Yes",no:"No",
@@ -388,9 +417,17 @@ function trLine(p,opts){
     if(opts.lit===wi)s.classList.add("lit");
     if(opts.cls&&opts.cls[wi])s.classList.add(opts.cls[wi]);
     if(opts.dim&&(wi<opts.dim[0]||wi>opts.dim[1]))s.classList.add("dim");
-    line.appendChild(s);
+    /* a word joined to the next by a maqaf (it carries no trop of its own)
+       is shown joined to it, the way the chumash prints it */
+    if(trMaq(p.pi,p.vi,wi)&&wi<toks.length-1){
+      const pair=el("span","trjoin");pair.appendChild(s);pair.appendChild(el("span","trmaq","\u05BE"));
+      line.appendChild(pair);
+    }else line.appendChild(s);
     if(opts.cut&&opts.cut.indexOf(wi)>=0)line.appendChild(el("span","trcut","|"));
   });
+  /* a maqaf pair and the word after it stay on one line */
+  Array.prototype.slice.call(line.querySelectorAll(".trjoin")).forEach(j=>{
+    const nx=j.nextSibling;if(nx&&nx.classList&&nx.classList.contains("trw"))j.appendChild(nx);});
   return line;
 }
 function trBig(p,wi,hide){
@@ -411,9 +448,6 @@ function viewTrop(){
     const b=el("button","pbtn",m[1]);b.type="button";
     b.setAttribute("aria-pressed",tpMode===m[0]?"true":"false");
     b.onclick=()=>{tpMode=m[0];if(m[0]==="drill")tpBuild();render();};mb.appendChild(b);});
-  const hb=el("button","pbtn",tpHide?tpw().show:tpw().hide);hb.type="button";
-  hb.setAttribute("aria-pressed",tpHide?"true":"false");
-  hb.onclick=()=>{tpHide=!tpHide;lsSet("thide",tpHide);render();};mb.appendChild(hb);
   host.appendChild(mb);
   if(tpMode==="drill"){
     levelPicker(TSETS,tpLvl,tIdsOf,()=>{lsSet("tsel",tpLvl);tpBuild();});
@@ -431,42 +465,46 @@ function trExample(sid){
   return look(pref)||look(P);
 }
 function trLearn(){
-  const cap=unlockedUpTo(TSETS,tIdsOf);
-  const top=el("div","card");top.style.marginTop="12px";
-  top.appendChild(el("div","help "+lang,tpw().onlyStops));
+  const cap=unlockedUpTo(TSETS,tIdsOf),yi=lang==="yi";
+  /* the four levels at a glance - his chart, strongest to weakest */
+  const top=el("div","card trintro");top.style.marginTop="12px";
+  top.appendChild(el("div","help "+lang,yi
+    ?"די טעמים וואָס שטעלן זיך אָפ גייען אין פיר לעוועלס, פון דעם שטאַרקסטן סטאָפ ביז דעם שוואַכסטן. אַלע אַנדערע טעמים גייען ווייטער."
+    :"The trop marks that stop fall into four levels, from the strongest stop to the weakest. Every other trop mark keeps going."));
+  const tb=el("div","trtable");
+  [1,2,3,4].forEach(lv=>{
+    const r=el("div","trrow");
+    r.appendChild(el("b",null,(yi?"לעוועל ":"Level ")+lv));
+    r.appendChild(el("span","trcls",TCLASS[lv].he+" · "+(yi?TCLASS[lv].yi:TCLASS[lv].en)));
+    r.appendChild(el("span","trnames",TSIGN.filter(x=>x.lv===lv).map(x=>x.he).join(", ")));
+    tb.appendChild(r);});
+  top.appendChild(tb);
+  top.appendChild(el("div","note",yi
+    ?"לעוועל 5: צעטייל אַ גאַנצן פסוק. לעוועל 6: ביי יעדן וואָרט — שטעלט מען זיך אָפ אָדער גייט מען ווייטער?"
+    :"Level 5: divide a whole posuk. Level 6: at every word - stop, or keep going?"));
   host.appendChild(top);
-  /* level 0 has no sign to learn - it is the one question he will ask at
-     every word: does this stop, or keep going? One posuk with its stops lit. */
-  host.appendChild(fold("tl_T0",(lang==="yi"?"לעוועל 0 · ":"Level 0 · ")+(lang==="yi"?TSETS[0].he:TSETS[0].en),"",box=>{
-    const P=trPool(),p=P.filter(x=>TROPD[x.pi][x.vi][0]==="Gen.1.1")[0]||P[0];
-    if(!p)return;
-    const toks=trToks(p),cls={},cut=[];
-    toks.forEach((t,wi)=>{const w=trWord(p.pi,p.vi,wi);if(w&&w.stop){cls[wi]="lit";cut.push(wi);}});
-    box.appendChild(el("div","help "+lang,lang==="yi"
-      ?"ביי יעדן וואָרט פרעג זיך: שטעלט מען זיך דאָ אָפ, אָדער גייט מען ווייטער? די ווערטער מיט אַ סטאָפ־צייכן זיינען אָנגעצונדן."
-      :"At every word ask: do I stop here, or keep going? The words with a stop sign are lit up."));
-    box.appendChild(trLine(p,{cls:cls,cut:cut}));
-    const r=el("div","note",trRef(p));r.style.textAlign="center";box.appendChild(r);
-  },cap===0,V_TROP));
-  TSETS.forEach((st,li)=>{
-    if(!st.sg.length)return;
-    const lk=li>cap;
-    host.appendChild(fold("tl_"+st.id,(lang==="yi"?"לעוועל ":"Level ")+st.n+" · "+(lang==="yi"?st.he:st.en),"",box=>{
-      if(lk){box.appendChild(el("div","note",lang==="yi"?"נאָך נישט אָפן — ענדיג דעם פריערדיגן לעוועל":"Not open yet - finish the level before it"));return;}
+  [0,1,2,3].forEach(li=>{
+    const st=TSETS[li],lk=li>cap,lv=li+1;
+    host.appendChild(fold("tl_"+st.id,(yi?"לעוועל ":"Level ")+lv+" · "+TCLASS[lv].he+" — "+(yi?TCLASS[lv].yi:TCLASS[lv].en),"",box=>{
+      if(lk){box.appendChild(el("div","note",yi?"נאָך נישט אָפן — ענדיג דעם פריערדיגן לעוועל":"Not open yet - finish the level before it"));return;}
       st.sg.forEach(sid=>{
         const s=TSBY[sid],c=el("div","trcard");
-        const h=el("div","trch");h.appendChild(el("b",null,trName(sid)));
-        h.appendChild(el("span","chip",trRank(s.rk)));c.appendChild(h);
-        const ex=trExample(sid);
+        const h=el("div","trch");h.appendChild(el("b",null,trName(sid)));c.appendChild(h);
+        const ex=(sid==="sl")?trSofExample():trExample(sid);
         if(ex){c.appendChild(trBig(ex.p,ex.wi,false));
           const r=el("div","note",trRef(ex.p));r.style.textAlign="center";c.appendChild(r);
           c.appendChild(trLine(ex.p,{lit:ex.wi,cut:[ex.wi]}));}
-        if(sid==="pa")c.appendChild(el("div","help "+lang,(lang==="yi"?"פַּשְׁטָא ":"Pashta ")+tpw().pashtaWhere+". "+tpw().kadma));
-        if(sid==="ys")c.appendChild(el("div","help "+lang,(lang==="yi"?"יְתִיב ":"Yesiv ")+tpw().yesivWhere+". "+tpw().mahpach));
+        else if(s.ex)c.appendChild(el("div","note",(yi?"נישטאָ אין די פסוקים דאָ. למשל: ":"Not in the pesukim here. For example: ")+s.ex));
+        if(sid==="sl")c.appendChild(el("div","help "+lang,yi?"דער לעצטער וואָרט פון יעדן פסוק — דער פסוק ענדיגט זיך.":"The last word of every posuk - the posuk ends."));
+        if(sid==="pa")c.appendChild(el("div","help "+lang,(yi?"פַּשְׁטָא ":"Pashta ")+tpw().pashtaWhere+". "+tpw().kadma));
+        if(sid==="ys")c.appendChild(el("div","help "+lang,(yi?"יְתִיב ":"Yesiv ")+tpw().yesivWhere+". "+tpw().mahpach));
+        if(sid==="lg")c.appendChild(el("div","help "+lang,yi?"אַ מֻנַּח מיט אַ פסיק (׀) נאָכן וואָרט — אַ קליינער סטאָפ.":"A munach with a line (׀) after the word - a small stop."));
         box.appendChild(c);});
     },li===Math.min(cap,Math.max.apply(null,tpLvl)),V_TROP));
   });
 }
+function trSofExample(){const P=trPool(),p=P.filter(x=>TROPD[x.pi][x.vi][0]==="Gen.1.1")[0]||P[0];
+  return p?{p:p,wi:trToks(p).length-1}:null;}
 function trDrill(){
   if(!tpQ)tpBuild();
   if(!tpQ){host.appendChild(el("div","note",tpw().noData));return;}
@@ -501,7 +539,7 @@ function trDrill(){
     c.appendChild(trLine(it.p,{lit:it.wi}));
     c.appendChild(optRow(it.opts,o=>trName(o),o=>o===it.sid,o=>judge(o===it.sid)));
   }else if(it.kind==="where"){
-    c.appendChild(el("div","q",(H?tpw().qWhereH:tpw().qWhere)+" "+trName(it.sid)));
+    c.appendChild(el("div","q",tpw().qWhere+" "+trName(it.sid)));
     const cls={};if(tpShown){cls[it.wi]="ok";if(tpSel!==null&&tpSel!==it.wi)cls[tpSel]="bad";}
     c.appendChild(trLine(it.p,{hide:H&&!tpShown,cls:cls,tap:tpShown?null:(wi)=>{tpSel=wi;judge(wi===it.wi);}}));
     if(tpShown){c.appendChild(el("div","note",trRef(it.p)));
@@ -572,27 +610,36 @@ function trRulesFold(){
   const yi=lang==="yi";
   const L=yi?[
     "עטלעכע טעמים זאָגן: שטעל זיך אָפ! אַלע אַנדערע גייען ווייטער.",
-    "אַ פסוק האָט נאָר איין אֶתְנַחְתָּא — דער גרעסטער סטאָפ אין מיטן. זי צעטיילט דעם פסוק אין צוויי העלפטן. סוף פסוק ענדיגט אים. (אַ קורצער פסוק האָט אַ מאָל בכלל נישט קיין אֶתְנַחְתָּא.)",
+    "די סטאָפס גייען אין פיר לעוועלס, פון דעם שטאַרקסטן ביז דעם שוואַכסטן (זע אונטן).",
+    "אַ פסוק האָט נאָר איין אֶתְנַחְתָּא — דער גרעסטער סטאָפ אין מיטן. זי צעטיילט דעם פסוק אין צוויי העלפטן. סוֹף פָּסוּק ענדיגט אים. (אַ קורצער פסוק האָט אַ מאָל בכלל נישט קיין אֶתְנַחְתָּא.)",
     "אין יעדער העלפט זיינען דאָ קלענערע סטאָפס, און אין זיי נאָך קלענערע. געפין קודם דעם גרויסן סטאָפ.",
     "פַּשְׁטָא שטייט אינעם סוף פון וואָרט. די זעלבע פאָרעם אויף דער אות וואו מען לייגט דעם טראָפ איז אַ קַדְמָא — און קַדְמָא גייט ווייטער.",
     "יְתִיב שטייט פאַרן אָנהייב פון וואָרט. די זעלבע פאָרעם אין מיטן וואָרט איז אַ מַהְפַּךְ — און מַהְפַּךְ גייט ווייטער.",
+    "אַ וואָרט אָן אַ טראָפ איז צוגעבונדן צום קומענדיגן וואָרט מיט אַ מקף (־). זיי ווערן געלייענט ווי איין וואָרט.",
     "פאַרוואָס איז עס וויכטיג? וואו דו שטעלסט זיך אָפ, טוישט וואָס דער פסוק מיינט. טייטש יעדן שטיק ווי אַ שטיק."
   ]:[
     "Some trop marks say STOP. Everything else keeps going.",
+    "The stops fall into four levels, from the strongest to the weakest (see below).",
     "A posuk has only ONE esnachta - the biggest stop inside it, splitting it into two halves. Sof posuk ends it. (A short posuk sometimes has no esnachta at all.)",
     "Inside each half there are smaller stops, and inside those, smaller again. Find the big stop first.",
     "Pashta sits at the END of the word. The same shape on the letter you stress is kadma - and kadma does not stop.",
     "Yesiv sits BEFORE the start of the word. The same shape inside the word is mahpach - and mahpach does not stop.",
+    "A word with no trop of its own is joined to the next word by a maqaf (־). The two are read as one.",
     "Why it matters: where you stop changes what the posuk means. Teitch each piece as a piece."];
   host.appendChild(fold("rl_trop",yi?"וואו שטעלט מען זיך אָפ — טעמים מפסיקים":"Where to stop - the stop signs","",box=>{
-    const ol=document.createElement("ol");ol.className="body rulep";
-    ol.style.cssText="margin:6px 0;padding-inline-start:1.6em;"+(yi?"direction:rtl":"direction:ltr;font-family:var(--f-en)");
-    L.forEach(t=>{const li=document.createElement("li");li.style.margin="6px 0";
+    const ol=document.createElement("ol");ol.className="trrules";
+    ol.setAttribute("dir",yi?"rtl":"ltr");
+    L.forEach(t=>{const li=document.createElement("li");
       if(yi)li.textContent=t;else li.innerHTML=hebIsolate(t);ol.appendChild(li);});
     box.appendChild(ol);
-    const g=el("div","trsigns");
-    TSIGN.forEach(s=>{const ch=el("span","chip");ch.textContent=(yi?s.he:s.en)+" · "+trRank(s.rk);g.appendChild(ch);});
-    box.appendChild(g);
+    const tb=el("div","trtable");tb.setAttribute("dir",yi?"rtl":"ltr");
+    [1,2,3,4].forEach(lv=>{
+      const r=el("div","trrow");
+      r.appendChild(el("b",null,(yi?"לעוועל ":"Level ")+lv));
+      r.appendChild(el("span","trcls",TCLASS[lv].he+" · "+(yi?TCLASS[lv].yi:TCLASS[lv].en)));
+      r.appendChild(el("span","trnames",TSIGN.filter(x=>x.lv===lv).map(x=>x.he).join(", ")));
+      tb.appendChild(r);});
+    box.appendChild(tb);
   },false,7));
 }
 
@@ -618,3 +665,60 @@ T.yi.tabs[V_TROP]="טעמים מפסיקים";
 if(TABORDER.indexOf(V_TROP)<0)TABORDER.splice(TABORDER.indexOf(4)+1,0,V_TROP);
 if(LEARNV.indexOf(V_TROP)<0)LEARNV.push(V_TROP);
 T.en.tabs[V_TROP]="Stop signs";
+
+/* ---------------- the games ----------------
+   The stop signs play in the games the program already has - the Choshen
+   mine, catch, the clock, matching and sorting - with their own pictures.
+   The same rules as the drills: the sign asked about is one he has opened,
+   the buttons are the open signs and no others, and a word shown among
+   other words is matched to them for length. The sorting bins are labelled
+   by NAME only; the mark is on the word and nowhere else (the sorting game
+   that showed the mark on the bin was pulled - 96% without reading). */
+function trGameReady(){return !!(CH&&TROPD&&trPool().length);}
+function trGameRound(n){
+  if(!trGameReady())return null;
+  const open=trOpen().signs;if(!open.length)return null;
+  const sid=trPick(open);
+  const A=trSignWords(sid);if(!A.length)return null;
+  const a=trPick(A),txt=w=>trShow(trToks(w.p)[w.wi][0],w.p.pi,w.p.vi,w.wi,false);
+  if(open.length>=2&&Math.random()<.5){
+    /* the word on top, which sign is it? */
+    let opts=open.slice();
+    if(opts.length>n)opts=[sid].concat(shuffle(opts.filter(x=>x!==sid)).slice(0,n-1));
+    return {q:txt(a),qlabel:lang==="yi"?"וועלכער סטאָפ־צייכן?":"Which stop sign?",
+            right:trName(sid),opts:shuffle(opts).map(trName),sk:["t_"+sid],rtl:true};
+  }
+  /* the sign on top, which word carries it? foils: words of the same length
+     carrying some OTHER mark, so length and "it has a mark" tell nothing */
+  const L=trLetters(trToks(a.p)[a.wi][0]);
+  const foils=[];
+  for(let k=0;k<400&&foils.length<n-1;k++){
+    const s2=trPick(TSIGN.filter(x=>x.id!==sid&&!x.noAsk)).id;
+    const B=trSignWords(s2);if(!B.length)continue;
+    const b=trPick(B);if(trLetters(trToks(b.p)[b.wi][0])!==L)continue;
+    const t=txt(b);if(foils.indexOf(t)<0&&t!==txt(a))foils.push(t);
+  }
+  if(foils.length<1)return null;
+  return {q:trName(sid),qlabel:lang==="yi"?"וועלכעס וואָרט האָט דעם צייכן?":"Which word has this sign?",
+          right:txt(a),opts:shuffle([txt(a)].concat(foils)),sk:["t_"+sid],rtl:true};
+}
+function trPairMaker(){
+  return ()=>{
+    if(!trGameReady())return null;
+    const open=trOpen().signs;if(open.length<2)return null;
+    const sid=trPick(open),A=trSignWords(sid);if(!A.length)return null;
+    const a=trPick(A);
+    return {a:trShow(trToks(a.p)[a.wi][0],a.p.pi,a.p.vi,a.wi,false),b:trName(sid),sk:["t_"+sid]};};
+}
+function trSortTargets(){
+  const open=trGameReady()?trOpen().signs:[];
+  return open.map(s=>({k:"t|"+s,lab:trName(s),row:"b"}));
+}
+function trSortSupply(targets){
+  const sup={};targets.forEach(t=>{const sid=t.k.slice(2);
+    sup[t.k]=trSignWords(sid).slice(0,400).map(w=>trShow(trToks(w.p)[w.wi][0],w.p.pi,w.p.vi,w.wi,false));});
+  /* a word that could go in two bins never comes up */
+  const cnt={};Object.keys(sup).forEach(k=>sup[k].forEach(t=>{cnt[t]=(cnt[t]||0)+1;}));
+  Object.keys(sup).forEach(k=>{sup[k]=sup[k].filter(t=>cnt[t]===1);});
+  return sup;
+}

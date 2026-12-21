@@ -1031,6 +1031,11 @@ function fpBuildPool(){
         if(a[0]+a[1]!==b[0])continue;
         if(FPCUT[fpLastTok(a[2])+"|"+fpFirstTok(b[2])])return;
       }
+      /* 2026-12-21 those cut words were joined back in teitch.json (his board:
+         "האָ ב גערעדט"), so the test above no longer sees them. These pesukim
+         still have no answer key (wordkey.json), so they stay out exactly as
+         before - the pool is unchanged. */
+      if(FP_WASCUT[pk.p+"|"+vCh(pk,vv)+":"+vv[0]])return;
       let letters=0;
       ws.forEach(t=>{letters+=splitLetters(String(t[0])).length;});
       out.push({pi:pi,vi:vi,sc:ws.length*2+letters/ws.length,n:ws.length});
@@ -1044,6 +1049,7 @@ function fpBuildPool(){
   fpPool=out;
   fpPoolL=lang;   /* so a switch of language rebuilds it, not reuses it */
 }
+const FP_WASCUT={};["אחרי מות|טז:יז", "אחרי מות|טז:כו", "אחרי מות|טז:כח", "אחרי מות|יח:ז", "אחרי מות|יח:יא", "במדבר|ב:יב", "במדבר|ג:כח", "במדבר|ד:ו", "בהעלותך|ח:טו", "בהעלותך|ט:ו", "בהעלותך|ט:ז", "בהעלותך|ט:יז", "בהעלותך|י:יט", "בהעלותך|יא:כג", "בהעלותך|יא:כו", "בהר|כה:ד", "בהר|כה:י", "בהר|כה:כג", "בהר|כה:לג", "בהר|כה:לד", "בהר|כה:מח", "בשלח|טו:טז", "בשלח|טז:לה", "בא|יא:א", "בא|יא:ח", "בא|יב:כב", "בא|יב:כט", "אמור|כד:יא", "קדושים|יט:יט", "נשא|ד:כו", "נשא|ד:מד", "נשא|ד:מח", "נשא|ה:יט", "נשא|ה:כ", "נשא|ו:ה", "נשא|ו:כ", "שלח|יג:לב", "שלח|יד:לד", "שלח|טו:לא", "וארא|ז:יז", "ויצא|כט:יב", "ויצא|לא:מו", "יתרו|יט:יג", "יתרו|כ:יט", "מקץ|מא:כח", "מקץ|מא:לא", "מקץ|מב:ב", "מקץ|מב:יד", "מקץ|מג:ח", "מקץ|מד:ד", "מקץ|מד:טז"].forEach(k=>{FP_WASCUT[k]=1;});
 /* the joins the booklet makes mid-word, by the two halves it leaves behind */
 const FPCUT={};
 "גע|רעדט מילי|טער ני|שט הא|ט שטא|רבן ארויסגעגא|נגען פ|יין הא|ב טויז|נט געוו|ען זיינ|ען וו|עסטו הא|בן ווע|רט אויפהי|יבונג נא|כדעם בער|גל"

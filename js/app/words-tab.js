@@ -248,7 +248,7 @@ function buildMq(fit){
   const ws=vwReview?allWords().filter(isHardWord)
     :withDue(curWords(),openWords(),w=>"w_"+w.k,6);
   const weak=[],done=[];ws.forEach(w=>(wordState(w).m?done:weak).push(w));
-  mq=shuffle(weak).concat(shuffle(done));mIdx=0;mSel=null;mShown=false;mRight=0;mTotal=0;
+  mq=qFit(shuffle(weak).concat(shuffle(done)),vwReview?1:vsSel.length);mIdx=0;mSel=null;mShown=false;mRight=0;mTotal=0;
   /* Half the cards run backwards - the teitch on top and the loshon kodesh
      words as the answers. Recognising a word is not the same as producing it,
      and a boy who only ever sees it one way learns the position of the right

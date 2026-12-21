@@ -3,6 +3,36 @@ const $=(s,r)=>(r||document).querySelector(s);
 const el=(t,c,txt)=>{const n=document.createElement(t); if(c)n.className=c; if(txt!=null)n.textContent=txt; return n;};
 const MARK=/[֑-ׇ]/;
 function splitLetters(s){const o=[];for(const ch of s){ if(MARK.test(ch)&&o.length) o[o.length-1]+=ch; else o.push(ch);} return o;}
+/* ONE drill length for every section - his board, 2026-12-21: it was 59 in
+   shoresh, 8 in words, 20 in prefixes, 14-15 in stop signs and different
+   every time in binyanim. 24 a level is what he set. A queue longer than that
+   is cut (it was built weakest-first, so the cut drops what he knows best);
+   a shorter one is dealt again in a fresh order, never the same item twice in
+   a row, with any answer the item remembered (its buttons) cleared. */
+const QN=24;
+/* more than one level open: 12 more for each extra level, never more than 48 */
+function qLen(nLv){return Math.min(48,QN+12*Math.max(0,(nLv|0)-1));}
+function qKey(x){if(typeof x!=="object"||x===null)return String(x);
+  if(Array.isArray(x))return x.join("|");
+  return [x.kind||"",x.t||"",x.k||"",x.i!==undefined?x.i:"",x.b||"",x.sid||"",x.flip?1:0].join("|");}
+function qFit(q,nLv){
+  if(!q||!q.length)return q;
+  const N=qLen(nLv||1);
+  if(q.length>=N)return q.slice(0,N);
+  const out=q.slice();
+  let guard=0;
+  while(out.length<N&&guard++<50){
+    shuffle(q.slice()).forEach(it=>{
+      if(out.length>=N)return;
+      let c=it;
+      if(Array.isArray(it))c=it.slice();
+      else if(typeof it==="object"&&it){c=Object.assign({},it);delete c.opts;delete c.optsLang;delete c.one;}
+      const k=qKey(c);
+      if(q.length>1&&qKey(out[out.length-1])===k){out.splice(Math.max(1,out.length-2),0,c);return;}
+      out.push(c);});
+  }
+  return out.slice(0,N);
+}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const REDUCED=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

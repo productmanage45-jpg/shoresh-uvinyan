@@ -532,7 +532,7 @@ function mLive(r,m){
     case "bin":   return cntCat(r,"binyan");
     /* טעמים מפסיקים: levels mastered, the eleven signs, pesukim divided */
     case "tlv":   return (typeof TSETS!=="undefined")?TSETS.filter(st=>st.ids.every(id=>r.skills[id]&&r.skills[id].m)).length:0;
-    case "tsg":   return (typeof TSIGN!=="undefined")?TSIGN.filter(s=>r.skills["t_"+s.id]&&r.skills["t_"+s.id].m).length:0;
+    case "tsg":   return (typeof TSIGN!=="undefined")?TSIGN.filter(s=>!s.noAsk&&r.skills["t_"+s.id]&&r.skills["t_"+s.id].m).length:0;
     case "tsp":   return r.tsp?Object.keys(r.tsp).length:0;
     case "g_zy": case "g_zr": case "g_ny": case "g_nr": return grpCount(r,m.slice(2));
     case "pts":   return r.pts||0;
@@ -722,7 +722,10 @@ const MEDALS=(function(){
     for(let k=1;k<=TSETS.length;k++)out.push(mk("tm","tlv",k,
       (k===TSETS.length?"אַלע "+k+" לעוועלס":(k===1?"איין לעוועל":k+" לעוועלס"))+" — טעמים",
       (k===TSETS.length?"All "+k+" levels":(k===1?"1 level":k+" levels"))+" - stop signs",gotten,got2));
-    out.push(mk("tm","tsg",TSIGN.length,"אַלע "+TSIGN.length+" סטאָפ־צייכנס","All "+TSIGN.length+" stop signs",gotten,got2));
+    /* only the signs a drill can ask - sof posuk, shalsheles and karnei para
+       are taught but never asked, so they could never be mastered */
+    {const nA=TSIGN.filter(s=>!s.noAsk).length;
+    out.push(mk("tm","tsg",nA,"אַלע "+nA+" סטאָפ־צייכנס","All "+nA+" stop signs",gotten,got2));}
     [1,5,15,40,100,250].forEach(n=>out.push(mk("tm","tsp",n,
       (n===1?"איין פסוק צעטיילט":n+" פסוקים צעטיילט"),(n===1?"One posuk divided":n+" pesukim divided"),"","")));
   }

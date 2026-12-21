@@ -213,7 +213,7 @@ function buildBq(){
     if(j<B.length)out.push(B[j++]);
     if(k<C.length)out.push(C[k++]);
   }
-  bq=out;
+  bq=qFit(out,bLvl.length);
   bIdx=0;bSel=null;bShown=false;bRight=0;bTotal=0;
 }
 function viewBinyan(){
@@ -484,9 +484,9 @@ function binyanDrill(){
     bigb.style.cssText="direction:rtl;font-family:var(--f-heb)";
     c.appendChild(bigb);
     /* a plain line, not a bordered box - boxed, it read as a fifth option */
-    if(bn0){const f=el("div","note",bn0.formula);
-      f.style.cssText="text-align:center;font-family:var(--f-heb);font-size:1.05rem;direction:rtl;margin-top:-2px";
-      c.appendChild(f);}
+    /* the formula line under the binyan is gone - his board, 2026-12-21:
+       הִפְעִיל is only USUALLY causing, and a line under the name read as the
+       definition */
     const box=el("div","opts col");
     it.opts.forEach(o=>{
       const btn=el("button","optbtn");btn.type="button";
@@ -541,9 +541,21 @@ function binyanDrill(){
         if(bo)c.appendChild(el("div","help "+lang,
           o.t+" — "+bo.he+" — "+(lang==="yi"?bo.fyi:bo.efyi)));});
     }else{
+      /* what THIS word means and what shows its binyan - not the binyan's
+         usual sense glued to the word's own (that read "Usually causing - and
+         he made a separation"). His board, 2026-12-21. */
       const bn=BINYANIM.filter(x=>x.id===it.b)[0];
-      c.appendChild(el("div","help "+lang,
-        (lang==="yi"?bn.lab:bn.labe)+" — "+(lang==="yi"?it.yi:it.en)+"."));
+      const hl=el("div","help "+lang);
+      const mean=(lang==="yi"?it.yi:it.en)||"";
+      const head=it.t+(mean?" — "+mean:"");
+      const tail=(lang==="yi"?"שורש ":"Shoresh ")+shTxt(it.sh)+" · "+bn.he;
+      if(lang==="yi")hl.textContent=head+". "+tail+".";else hl.innerHTML=hebIsolate(head+". "+tail+".");
+      c.appendChild(hl);
+      const sg=lang==="yi"?bn.signy:bn.signe;
+      if(sg){const s2=el("div","note");
+        s2.style.cssText=lang==="yi"?"direction:rtl;text-align:right":"direction:ltr;text-align:left;font-family:var(--f-en)";
+        if(lang==="yi")s2.textContent=(lang==="yi"?"דער סימן: ":"")+sg;else s2.innerHTML=hebIsolate("The sign: "+sg);
+        c.appendChild(s2);}
     }
     const nx=el("button","btn",tr().next);nx.type="button";nx.style.marginTop="12px";
     nx.onclick=()=>{bIdx++;bSel=null;bShown=false;render();};
