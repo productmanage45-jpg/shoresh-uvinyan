@@ -52,8 +52,8 @@ function TOURSTEPS(){
        :"This is where you learn the words of the chumash, the shoroshim, and how a word is built. Let us take a minute and go through it."},
   {go:home,sel:".doors",
    t:yi?"דיין אַרבעט":"Your work",
-   b:yi?"דאָ הויבט מען אָן יעדן טאָג. יעדע טיר עפנט די ווייטערדיקע אַרבעט אין איין טייל. „"+tr().homeReview+"“ ברענגט צוריק וואָס דו האָסט נאָך נישט גוט געקענט, און „"+tr().homePlay+"“ פירט דיר צו די שפּילן."
-       :"This is where each day starts. Each door opens your next test in one section. \u201c"+tr().homeReview+"\u201d brings back what you did not know well yet, and \u201c"+tr().homePlay+"\u201d takes you to the games."},
+   b:yi?"דאָ הויבט מען אָן יעדן טאָג. יעדע טיר עפנט די ווייטערדיקע אַרבעט אין איין טייל, און „"+tr().homeReview+"“ ברענגט צוריק וואָס דו האָסט נאָך נישט גוט געקענט."
+       :"This is where each day starts. Each door opens your next test in one section, and \u201c"+tr().homeReview+"\u201d brings back what you did not know well yet."},
   {go:home,sel:"#tabs",
    t:yi?"די טיילן":"The sections",
    /* it used to name חומש even with the חומש tab switched off - the first

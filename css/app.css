@@ -2335,7 +2335,7 @@ button.gtask:focus-visible{outline:2px solid var(--eitan);outline-offset:2px}
 /* every tab the same width, so the icons sit at even gaps whatever the
    length of their names (a long name wraps under its own icon) */
 .tab .tl,.tab[aria-selected="true"] .tl{display:block!important;font-size:.72rem;line-height:1.15;text-align:center;white-space:normal;max-width:100%;border:0!important;background:none!important;padding:0 2px!important;box-shadow:none!important}
-@media (max-width:430px){.tab,.tab[aria-selected="true"]{min-width:58px}.tab .tl{font-size:.66rem}}
+@media (max-width:430px){.tab,.tab[aria-selected="true"]{min-width:58px}.tab .tl,.tab[aria-selected="true"] .tl{font-size:.66rem}}
 
 /* WEBSITE: medal pictures */
 .mdc.hasimg{background:none!important;border:0!important;box-shadow:none!important;overflow:visible}
@@ -2554,3 +2554,22 @@ body.placing #tabs,body.placing #homebtn,body.placing #guidebtn{display:none!imp
 .plfirst .plgo{display:block;width:100%;max-width:320px;margin:22px auto 8px;padding:16px;font-size:1.2rem;font-weight:800;border-radius:16px}
 .plfirst .plskip{margin-top:2px}
 .plbar{justify-content:space-between}
+
+/* ---------- nothing on the top bar ever moves (his call, 2026-12-22) ----------
+   The title stays on every screen - it used to vanish inside a section, and
+   the tabs then stretched into its room. The open tab is shown by its tint
+   and colour only: its icon no longer grows, and its name keeps the same
+   weight, so the bar is the same size whichever tab is open. */
+.brand span{display:none}
+@media (min-width:900px){body.insec .brand{display:flex}}
+.tab .ti,.tab[aria-selected="true"] .ti{width:32px;height:32px;border-radius:11px}
+.tab .ti svg,.tab[aria-selected="true"] .ti svg{width:20px;height:20px}
+.tab,.tab[aria-selected="true"]{font-weight:700}
+/* the page does not slide sideways when a long screen brings a scrollbar and
+   a short one takes it away: the scrollbar's room is always kept */
+html{overflow-y:scroll}
+/* every screen starts the same distance under the bar. The first thing on a
+   screen brought its own margin (0, 2 or 14px), and it leaked out through
+   the page, so the whole page jumped when he changed tab. */
+.wrap{display:flow-root}
+body:not(.lesson) .hostsec>:first-child{margin-top:14px}

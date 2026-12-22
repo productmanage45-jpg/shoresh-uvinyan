@@ -1157,13 +1157,8 @@ function viewHome(){
       lang==="yi"?"אַ קורצע אַרבעט — זי זאָגט בלויז וואו אָנצוהויבן"
                  :"A short test - it only says where to begin",
       ()=>{atHome=false;fromHome=true;plQ=null;subView="place";render();});
-  door("d3",P_BASKET,"linear-gradient(140deg,#0EA5E9,#2563EB)",tr().homePlay,
-    lang==="yi"?"קלייב אַ שפיל":"Pick a game",
-    ()=>{atHome=false;fromHome=true;view=V_GAMES;
-      vsSel=[wl];gMode="upto";lsSet("gmode","upto");
-      /* MY COPY: Play opens the list of games - he picks */
-      gSel=null;G=null;
-      render();});
+  /* the Play door is gone: it did exactly what the Games tab right above it
+     does. His call, 2026-12-22. */
   /* FX.go: one big button over the doors. It opens whichever of his three
      lessons he is furthest behind in, so a boy who does not know where to
      start does not have to choose. */
