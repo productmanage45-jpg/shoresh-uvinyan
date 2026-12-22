@@ -112,6 +112,7 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
   if(!(a.tlv&&Object.keys(a.tlv).length)&&b.tlv)a.tlv=b.tlv;
   if(!a.pin&&b.pin)a.pin=b.pin;
   if(!a.placed&&b.placed)a.placed=b.placed;
+  if(!a.plskip&&b.plskip)a.plskip=b.plskip;
   return a; }
 
 /* ---------- what a boy's saved record holds ----------
@@ -123,7 +124,7 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
    state to a learner, add it here (with its empty value); checkSaveKeys()
    warns in the console about anything left out. */
 const SAVE_KEYS={name:"",skills:{},pts:0,streak:0,bestStreak:0,best:{},md:{},hw:{},fp:{},
-  pin:"",tlv:{},unl:{},placed:"",park:{},cst:{},skin:""};
+  pin:"",tlv:{},unl:{},placed:"",plskip:"",park:{},cst:{},skin:""};
 /* on a learner but deliberately never saved */
 const LOCAL_KEYS={id:1,guest:1,updated:1};
 function pickSaved(r){

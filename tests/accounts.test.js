@@ -54,6 +54,18 @@ async function classPage(page) {
 const q = async (t, v) => (await db.query(t, v)).rows;
 const settle = p => p.waitForTimeout(600);
 
+/* a boy who has never answered anything is met by the "where am I holding"
+   test over the whole app; these tests are about other things, so he says
+   "not now" - exactly what a boy who skips it does */
+async function inApp(page, opts = {}) {
+  const t = opts.timeout || 10000;
+  await page.locator('#tabs .tab:visible, .plfirst .plskip').first().waitFor({ timeout: t });
+  if (await page.locator('.plfirst .plskip').count()) {
+    await page.locator('.plfirst .plskip').click();
+    await page.locator('#tabs .tab:visible').first().waitFor({ timeout: t });
+  }
+}
+
 test('an admin sets up two classes, a teacher and a tutor from the class page', { skip }, async () => {
   const p = await as('admin@x.org');
   assert.equal((await p.locator('.welfoot .welguest').first().textContent()), 'Classes and staff', 'the staff page is named for who opens it');
@@ -119,7 +131,7 @@ test('the teacher sees only his class, and his boy\'s work is saved', { skip }, 
   const names = await p.locator('.welkid').allTextContents();
   assert.deepEqual(names, ['Moshe']);
   await p.locator('.welkid', { hasText: 'Moshe' }).click();
-  await p.locator('.tab').first().waitFor();
+  await inApp(p);
   await p.evaluate(() => { mark(['w_kol'], true); flushSave(); });
   await p.waitForTimeout(1500);
   const pts = (await q("select data->>'pts' pts from shoresh_docs d join shoresh_students s on d.path = 'progress/' || s.id where s.name = 'Moshe'"))[0].pts;
@@ -258,7 +270,7 @@ test('a boy signs in by tapping his class, his name, and his PIN - no code', { s
   await boy.getByLabel('PIN').fill('1111');
   await boy.getByText('Not right - try again.').waitFor();
   await boy.getByLabel('PIN').fill('4321');
-  await boy.locator('.tab').first().waitFor({ timeout: 15000 });
+  await inApp(boy, { timeout: 15000 });
   await boy.waitForTimeout(800);
   assert.match(await boy.locator('.hname').innerText(), /Moshe/, 'straight to his own home screen');
   assert.equal(await boy.evaluate(() => learners.map(l => l.name).join()), 'Moshe', 'he has nobody else on this computer');
@@ -273,7 +285,7 @@ test('a boy signs in by tapping his class, his name, and his PIN - no code', { s
 
 test('he stays signed in, gets no teacher switch, and signing out takes him back to his class', { skip }, async () => {
   await boy.reload();
-  await boy.locator('.tab').first().waitFor({ timeout: 15000 });
+  await inApp(boy, { timeout: 15000 });
   await boy.waitForTimeout(500);
   assert.match(await boy.locator('.hname').innerText(), /Moshe/, 'still signed in after a reload');
   await boy.evaluate(() => openSettings());
@@ -317,7 +329,7 @@ test('5 wrong PINs lock him out until his teacher unlocks him', { skip }, async 
   await settle(t);
   assert.equal(await row.getByText('Locked').count(), 0);
   await p.getByLabel('PIN').fill('4321');
-  await p.locator('.hname').waitFor({ timeout: 15000 });
+  await inApp(p, { timeout: 15000 });
   assert.match(await p.locator('.hname').innerText(), /Moshe/);
   assert.deepEqual(p.errors, []); assert.deepEqual(t.errors, []);
 });
@@ -379,7 +391,7 @@ test('a big school: "who is learning now?" asks for the class first', { skip }, 
 test('a teacher signs out from settings, from inside the app', { skip }, async () => {
   const p = await as('t1@x.org');
   await p.locator('.welkid').first().click();
-  await p.locator('.tab').first().waitFor();
+  await inApp(p);
   await p.locator('#setbtn').click();
   assert.match(await p.locator('#setscrim').innerText(), /t1@x\.org/, 'settings says who is signed in');
   await p.evaluate(() => { const o = SHORESH_AUTH.signOut; SHORESH_AUTH.signOut = () => { sessionStorage.setItem('out', '1'); return o(); }; });

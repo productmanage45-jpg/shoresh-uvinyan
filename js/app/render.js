@@ -429,6 +429,17 @@ function render_(){
     else if(subView==="tlogin")viewTLogin();
     else viewWelcome();
     return;}
+  /* The first time a boy comes in, before he can look around, the "where
+     am I holding" test stands over the whole program: no tabs, no home, no
+     tour. He can say "not now", and then it waits on the home screen as a
+     door. Once he has finished it or skipped it, it never forces itself
+     again. His call, 2026-12-22. */
+  const plForce=placeDue();
+  if(plForce&&subView!=="place"){
+    if(G&&typeof gStop==="function"){gStop();gSel=null;}
+    lessonOn=false;subView="place";
+  }
+  document.body.classList.toggle("placing",plForce&&subView==="place");
   if(subView==="place")viewPlacement();
   else if(subView==="badges"&&rec)viewBadges();
   else if(subView==="report"&&rec)viewReport();

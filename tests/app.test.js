@@ -46,10 +46,22 @@ async function computer({ lang = 'yi' } = {}) {
   return page;
 }
 
+
+/* a boy who has never answered anything is met by the "where am I holding"
+   test over the whole app; these tests are about other things, so he says
+   "not now" - exactly what a boy who skips it does */
+async function inApp(page, opts = {}) {
+  const t = opts.timeout || 10000;
+  await page.locator('#tabs .tab:visible, .plfirst .plskip').first().waitFor({ timeout: t });
+  if (await page.locator('.plfirst .plskip').count()) {
+    await page.locator('.plfirst .plskip').click();
+    await page.locator('#tabs .tab:visible').first().waitFor({ timeout: t });
+  }
+}
 async function openStudent(page, name = 'Moshe') {
   await page.goto(srv.url);
   await page.getByText(name).first().click();
-  await page.locator('.tab').first().waitFor();
+  await inApp(page);
   await page.waitForTimeout(500);
 }
 
@@ -319,8 +331,36 @@ test('"Switch student" in settings closes settings and shows the student page', 
   assert.equal(await page.locator('#setscrim').count(), 0, 'settings is closed');
   assert.equal(await page.evaluate(() => welcomed), false, 'on the student page');
   await page.getByText('Yossi').first().click();
-  await page.locator('.tab').first().waitFor();
+  await inApp(page);
   assert.deepEqual(page.errors, []);
+});
+
+test('a new boy meets the "where am I holding" test over everything, can say not now, and is not asked again', async () => {
+  await seed();
+  const page = await computer({ lang: 'en' });
+  await page.goto(srv.url);
+  await page.getByText('Moshe').first().click();
+  await page.locator('.plfirst').waitFor();
+  assert.equal(await page.locator('#tabs').isVisible(), false, 'no tabs to wander off to');
+  assert.equal(await page.locator('#homebtn').isVisible(), false, 'no home button either');
+  assert.equal(await page.evaluate(() => ti), -1, 'the tour waits for the test');
+  // he starts it: a question, with a quiet way out still there
+  await page.locator('.plfirst .plgo').click();
+  await page.locator('.bcopts .bcopt').first().waitFor();
+  assert.equal(await page.locator('.plbar .btn').count(), 1);
+  // not now: home, the test waits there as a door, and it is not forced again
+  await page.locator('.plbar .btn').click();
+  await page.locator('#tabs .tab:visible').first().waitFor();
+  assert.equal(await page.evaluate(() => atHome && !!rec.plskip), true);
+  await page.evaluate(() => { if (ti >= 0) tourEnd(); });
+  assert.equal(await page.locator('.door.dpl').count(), 1, 'the door is still on the home screen');
+  await page.evaluate(() => { flushSave(); });
+  await page.waitForTimeout(800);
+  await page.reload();
+  await page.locator('#tabs .tab:visible').first().waitFor();
+  assert.equal(await page.locator('.plfirst').count(), 0, 'after a reload it does not force itself again');
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
 });
 
 test('classes are sorted into grades by the letter their name starts with', async () => {

@@ -6,5 +6,5 @@ window.SHORESH_CONFIG={
   /* true once Google is switched on in Supabase (Authentication > Providers) */
   googleSignIn:false,
   /* proposed changes switched on for everyone (see js/app/changes.js) */
-  changes:["tabs"]
+  changes:["tabs","hero"]
 };

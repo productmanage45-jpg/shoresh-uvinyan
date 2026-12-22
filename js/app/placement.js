@@ -194,7 +194,46 @@ function plRows(){
   });
   return out;
 }
+/* the first time he comes in, this test is forced on him (render_) */
+function placeDue(){
+  return !!(rec&&!rec.guest&&!rec.placed&&!rec.plskip&&!hasStarted()
+    &&!(typeof FX!=="undefined"&&FX.teacher&&!melamed));
+}
+function placeSkip(){
+  if(rec&&!rec.guest){rec.plskip=today();queueSave();}
+  plQ=null;subView=null;atHome=true;fromHome=false;
+  render();try{window.scrollTo({top:0});}catch(e){}
+}
 function viewPlacement(){
+  if(placeDue()){
+    const yi=lang==="yi";
+    if(!plQ){
+      /* the opening card: what this is and why, one button to start */
+      const c=el("div","card plfirst");
+      const ic=el("div","plic");ic.appendChild(svg(P_STAR));c.appendChild(ic);
+      c.appendChild(el("div","plhi",(yi?"ברוך הבא, ":"Welcome, ")+(rec.name||"")+"!"));
+      c.appendChild(el("h2","plt",tr().place));
+      c.appendChild(el("div","plsub",yi
+        ?"איידער דו הויבסט אָן, טו אַ קורצע אַרבעט. זי ציילט נישט — זי זאָגט בלויז פון וואו אָנצוהויבן, אַז דו זאָלסט נישט לערנען וואָס דו קענסט שוין."
+        :"Before you start, take a short test. It does not count - it only finds where to begin, so you do not learn again what you already know."));
+      const go=el("button","btn plgo",tr().placeGo);go.type="button";
+      go.onclick=()=>{plBuild();render();try{window.scrollTo({top:0});}catch(e){}};
+      c.appendChild(go);
+      const sk=el("button","btn ghost plskip",yi?"נישט איצט":"Not now");sk.type="button";
+      sk.onclick=placeSkip;c.appendChild(sk);
+      host.appendChild(c);return;
+    }
+    /* during the test: its name, and a quiet way out */
+    const hr=el("div","chiprow plbar");
+    const h=el("span",null,tr().place);h.style.cssText="font-family:var(--f-disp);font-size:1.15rem";
+    hr.appendChild(h);
+    const sk=el("button","btn ghost small",yi?"נישט איצט":"Not now");sk.type="button";
+    sk.onclick=placeSkip;hr.appendChild(sk);
+    host.appendChild(hr);
+    viewPlacementBody();
+    if(!placeDue())sk.remove();   /* he has just finished it */
+    return;
+  }
   host.appendChild(learnerBar());
   const back=el("button","btn ghost",tr().repBack);back.type="button";
   /* came in through the home door, so Back goes home and not into a section */
@@ -204,7 +243,9 @@ function viewPlacement(){
   const hr=el("div","chiprow");hr.appendChild(back);
   const h=el("span",null,tr().place);h.style.cssText="font-family:var(--f-disp);font-size:1.15rem";
   hr.appendChild(h);host.appendChild(hr);
-
+  viewPlacementBody();
+}
+function viewPlacementBody(){
   if(!plQ){
     const c=el("div","card");
     c.appendChild(el("div","note",tr().placeSub));
