@@ -578,28 +578,48 @@ function mlFlash(txt){
 /* the חומש section is gone; "figure out the posuk" stands in its place
    and it is open to every boy. */
 function tabOpen(i){return true;}
-/* FX.tabs: Words, Shoresh, Prefixes, Person & Tense and Binyanim are one
-   "Learn" tab, with the five as a row of buttons inside it. The tab stands
-   for whichever of the five he was last in. */
-const LEARNV=[1,2,8,3,4];
-function learnLast(){const v=lsGet("lastlearn");return LEARNV.indexOf(v)>=0?v:1;}
+/* FX.tabs: the seven learning sections - the Posuk, Words, Shoresh,
+   Prefixes & suffixes, Person & Tense, Binyanim and Stop signs - are one
+   "Learn" tab, so the top bar is four: Learn, Games, Mastery, Rules. Inside
+   Learn the seven sit as a second row of tabs right under the bar, each in
+   its own colour with its name, so it is plain how to move between them.
+   The Learn tab opens whichever of the seven he was in last. */
+const LEARNV=[0,1,2,8,3,4,9];
+const LEARN_BAND={g:"linear-gradient(135deg,#5B3FE0,#8B6CFF)",
+  icon:"M12 3L1 9l11 6 9-4.9V17h2V9zM5 13.2v4L12 21l7-3.8v-4L12 17z"};
+function learnLast(){const v=lsGet("lastlearn");return LEARNV.indexOf(v)>=0?v:LEARNV[0];}
 function tabList(){
   let ord=TABORDER.filter(tabOpen);
   if(FX.teacher&&!melamed)ord=ord.filter(i=>i!==6);
   if(FX.tabs){
     const cur=LEARNV.indexOf(view)>=0?view:learnLast();
-    ord=ord.filter(i=>LEARNV.indexOf(i)<0||i===1).map(i=>i===1?cur:i);
+    ord=[cur].concat(ord.filter(i=>LEARNV.indexOf(i)<0));
   }
   return ord.map(i=>[(FX.tabs&&LEARNV.indexOf(i)>=0)?(lang==="yi"?"לערנען":"Learn"):tr().tabs[i],i]);
 }
 function learnRow(){
   if(LEARNV.indexOf(view)<0)return null;
   lsSet("lastlearn",view);
-  const r=el("div","scopebar learnrow");
-  LEARNV.forEach(v=>{const b=el("button","pbtn",tr().tabs[v]);b.type="button";
-    b.setAttribute("aria-pressed",v===view?"true":"false");
-    b.onclick=()=>{if(v===view)return;subView=null;view=v;render();};
+  const r=el("div","learnnav");r.setAttribute("role","tablist");
+  LEARNV.filter(v=>TABORDER.indexOf(v)>=0||v===0).forEach(v=>{
+    const b=el("button","tab");b.type="button";b.setAttribute("role","tab");
+    const bd=BANDS[v];
+    if(bd){
+      b.style.setProperty("--tabg",bd.g);
+      b.style.setProperty("--tabc",bandInk(v));
+      b.style.setProperty("--tabt",bandTint(v));
+      const ti=el("span","ti");ti.appendChild(svg(bd.icon));b.appendChild(ti);
+    }
+    b.appendChild(el("span","tl",tr().tabs[v]||(v===9?(lang==="yi"?"טעמים מפסיקים":"Stop signs"):"")));
+    b.setAttribute("aria-selected",v===view?"true":"false");
+    b.onclick=()=>{if(v===view)return;
+      if(G&&typeof gStop==="function"){gStop();}
+      gSel=null;subView=null;view=v;if(typeof fpRoom!=="undefined")fpRoom=null;
+      render();try{window.scrollTo({top:0});}catch(e){}};
     r.appendChild(b);});
+  /* on a phone the row is wider than the screen: bring the open one in */
+  setTimeout(()=>{const o=r.querySelector('[aria-selected="true"]');
+    if(o&&r.scrollWidth>r.clientWidth){try{o.scrollIntoView({inline:"center",block:"nearest"});}catch(e){}}},0);
   return r;
 }
 function buildTabs(){
@@ -607,11 +627,12 @@ function buildTabs(){
   tabList().forEach(([t,i])=>{const b=el("button","tab");b.type="button";b.setAttribute("role","tab");
     /* each tab wears its own section's icon; on a phone the icons carry the
        strip on their own and only the open tab shows its name */
-    const bd=BANDS[i];
+    const isLearn=FX.tabs&&LEARNV.indexOf(i)>=0;
+    const bd=isLearn?LEARN_BAND:BANDS[i];
     if(bd){
       b.style.setProperty("--tabg",bd.g);
-      b.style.setProperty("--tabc",bandInk(i));
-      b.style.setProperty("--tabt",bandTint(i));
+      b.style.setProperty("--tabc",isLearn?"#4B32C8":bandInk(i));
+      b.style.setProperty("--tabt",isLearn?"rgba(91,63,224,.18)":bandTint(i));
       const ti=el("span","ti");const v=svg(bd.icon);ti.appendChild(v);b.appendChild(ti);
     }
     b.appendChild(el("span","tl",t));

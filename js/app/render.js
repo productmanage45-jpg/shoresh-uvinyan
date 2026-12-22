@@ -445,6 +445,9 @@ function render_(){
     const inGame=(function(){try{
       return (view===5&&!!gSel)||(view===0&&gSel==="pasuk");
     }catch(e){return false;}})();
+    /* FX.tabs: the row of the seven Learn sections leads the page, above
+       the medal bar, so it reads as the second line of the tabs */
+    if(FX.tabs&&!(booting&&!rec)){const lr=learnRow();if(lr)host.appendChild(lr);}
     if(fams&&!inGame){const r3=medRail(fams);if(r3)host.appendChild(r3);}
     /* i50: while the learner record is still loading, draw NO section at all.
        The first render runs synchronously, before the record exists, with the
@@ -457,7 +460,6 @@ function render_(){
        bootflash.js stubs it to cost what it costs in the artifact.
        The kloolim are exempt: they need no record, which is why V_RULES is
        already carved out of the loading branch below. */
-    if(FX.tabs&&!(booting&&!rec)){const lr=learnRow();if(lr)host.appendChild(lr);}
     if(!(booting&&!rec&&view!==V_RULES))
       [viewLearn,viewVocab,viewShoresh,viewVerb,viewBinyan,viewGames,viewMastery,viewRules,viewAffix,(typeof viewTrop==="function"?viewTrop:viewRules)][view]();
   }
