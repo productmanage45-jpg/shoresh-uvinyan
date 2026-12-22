@@ -22,7 +22,7 @@ function fetchJ(url){
     .catch(e=>n>1?new Promise(res=>setTimeout(res,n===3?800:2500)).then(()=>go(n-1)):Promise.reject(e));
   return go(3);
 }
-function dataRetry(){CHfail=false;TGfail=false;TGENfail=false;WKfail=false;fpPool=null;render();}
+function dataRetry(){CHfail=false;TGfail=false;TGENfail=false;PENfail=false;WKfail=false;fpPool=null;render();}
 function failNote(host){
   const d=el("div","note",lang==="yi"
     ?"מ'האָט נישט געקענט אַראָפברענגען דעם חומש־טעקסט."
@@ -37,8 +37,20 @@ function loadTeitchEn(){
     .then(j=>{TGEN=j||{};loadTeitchEn.busy=false;render();},
           ()=>{TGENfail=true;loadTeitchEn.busy=false;});
 }
+/* The whole posuk in English, for the line on top of the Build the posuk
+   board on the English side. Written for the program from the teitch (it
+   follows Rashi the way the teitch does); keyed like teitch.json. */
+let PEN=null, PENfail=false;
+function loadPasukEn(){
+  if(PEN||PENfail||loadPasukEn.busy)return;
+  loadPasukEn.busy=true;
+  fetchJ("pasuk_en.json")
+    .then(j=>{PEN=j||{};loadPasukEn.busy=false;
+               if(typeof PFULL!=="undefined")PFULL=null;render();},
+          ()=>{PENfail=true;loadPasukEn.busy=false;});
+}
 function loadTeitch(){
-  loadTeitchEn();loadWK();
+  loadTeitchEn();loadWK();loadPasukEn();
   if(TG||TGfail||loadTeitch.busy)return;
   loadTeitch.busy=true;
   fetchJ("teitch.json")

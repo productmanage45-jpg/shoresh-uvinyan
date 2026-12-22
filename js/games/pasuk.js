@@ -84,6 +84,9 @@ function pTold(tk,y){
   if(bare.length<2)return false;
   return canonHe(String(y||"")).replace(/[\u05BE]/g,"").indexOf(bare)>=0;
 }
+/* the line on top of the board: the teitch in Yiddish, the whole posuk in
+   English on the English side */
+function pGloss(p){return (lang!=="yi"&&p.en)?p.en:p.y;}
 function pasukFull(){
   if(PFULL)return PFULL;
   PFULL=[];
@@ -106,6 +109,7 @@ function pasukFull(){
     const y=pasukLine(pk,vv);
     if(!y||y.split(" ").length<4)return;
     PFULL.push({pk:pk,vv:vv,v:vv[0],ch:vCh(pk,vv),toks:toks,n:n,y:y,
+                en:(PEN&&PEN[pk.p+"|"+vCh(pk,vv)+":"+vv[0]])||"",
                 gs:gs.slice().sort((a,b)=>a[0]-b[0]),
                 hits:toks.map(chFind)});
   }));
@@ -116,7 +120,7 @@ function gamePasuk(){
   if(!rec)host.appendChild(el("div","note",tr().nolearner));
   loadChumash();loadTeitch();
   if(CHfail||TGfail){failNote(host);return;}
-  if(!CH||!TG){host.appendChild(el("div","note",lang==="yi"?"לאָדט…":"Loading…"));return;}
+  if(!CH||!TG||(lang!=="yi"&&!PEN&&!PENfail)){host.appendChild(el("div","note",lang==="yi"?"לאָדט…":"Loading…"));return;}
   const pool=pasukFull();
   if(pool.length<4){host.appendChild(el("div","note",tr().sThinP));return;}
   /* the short ones are the ones he can put in order without a wall of tiles */
@@ -163,7 +167,7 @@ function gamePasuk(){
     const h=el("div","pline done");
     p.toks.forEach(tk=>h.appendChild(el("span",null,tk.w.t)));
     box.appendChild(h);
-    const y=el("div","pgloss");y.textContent=p.y;
+    const y=el("div","pgloss");y.textContent=pGloss(p);
     box.appendChild(y);
     return box;
   }
@@ -188,7 +192,7 @@ function gamePasuk(){
   /* --- 1. put the whole posuk in order --- */
   function roundOrder(p){
     wrap.appendChild(el("div","pask",tr().pOrder));
-    const gbox=el("div","pgloss");gbox.textContent=p.y;
+    const gbox=el("div","pgloss");gbox.textContent=pGloss(p);
     if(lang!=="yi")gbox.style.direction="ltr";
     wrap.appendChild(gbox);
     const slots=el("div","pslots");wrap.appendChild(slots);
@@ -256,7 +260,7 @@ function gamePasuk(){
       if(i===at){const g=el("span","gap");g.innerHTML="&nbsp;";line.appendChild(g);}
       else line.appendChild(el("span",null,tk.w.t));});
     wrap.appendChild(line);
-    const gbox=el("div","pgloss");gbox.textContent=p.y;
+    const gbox=el("div","pgloss");gbox.textContent=pGloss(p);
     if(lang!=="yi")gbox.style.direction="ltr";
     wrap.appendChild(gbox);
     const right=p.toks[at].w.t;
@@ -342,6 +346,9 @@ function gamePasuk(){
        heading and the whole posuk were already on the board, so "Which word
        is missing?" sat under "Which teitch is the right one?" with the
        missing word in plain sight. His board, 2026-12-21 (שמות טו:יב). */
+    /* its choices are the teitch with one piece swapped - Yiddish pieces,
+       so on the English side it asks the missing-word question instead */
+    if(lang!=="yi")return roundMissing(p);
     const wrong=pMeanOpts(p);
     if(wrong.length<3)return roundMissing(p);
     wrap.appendChild(el("div","pask",tr().pMean));
@@ -461,7 +468,7 @@ function gamePasuk(){
       if(i===at){const g=el("span","gap");g.innerHTML="&nbsp;";line.appendChild(g);}
       else line.appendChild(el("span",null,tk.w.t));});
     wrap.appendChild(line);
-    const gbox=el("div","pgloss");gbox.textContent=p.y;
+    const gbox=el("div","pgloss");gbox.textContent=pGloss(p);
     if(lang!=="yi")gbox.style.direction="ltr";
     wrap.appendChild(gbox);
     const right=p.toks[at].w.t;
