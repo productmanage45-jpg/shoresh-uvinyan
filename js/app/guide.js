@@ -23,8 +23,8 @@ function TOURSTEPS(){
        :"This is where you learn the words of the chumash, the shoroshim, and how a word is built. Let us take a minute and go through it."},
   {go:home,sel:".doors",
    t:yi?"דיין אַרבעט":"Your work",
-   b:yi?"דאָ הויבט מען אָן יעדן טאָג. דריק אויף אַ טיר, און די אַרבעט הויבט זיך אָן גלייך."
-       :"This is where each day starts. Tap a door and the work begins right there."},
+   b:yi?"דאָ הויבט מען אָן יעדן טאָג. יעדע טיר עפנט די ווייטערדיקע אַרבעט אין איין טייל. „"+tr().homeReview+"“ ברענגט צוריק וואָס דו האָסט נאָך נישט גוט געקענט, און „"+tr().homePlay+"“ פירט דיר צו די שפּילן."
+       :"This is where each day starts. Each door opens your next test in one section. \u201c"+tr().homeReview+"\u201d brings back what you did not know well yet, and \u201c"+tr().homePlay+"\u201d takes you to the games."},
   {go:home,sel:"#tabs",
    t:yi?"די טיילן":"The sections",
    /* it used to name חומש even with the חומש tab switched off - the first
@@ -38,6 +38,18 @@ function TOURSTEPS(){
        ? (list+". יעדער טייל האָט זיין אייגענע פאַרב, און די זעלבע פאַרב ווייזט זיך ביי אים איבעראַל.")
        : (list+". Each section has its own color, and you will see that color wherever that section shows up.");
    })()},
+  /* 2026-12-22 rewrite: every section has a step now (Stop signs, Shoresh,
+     Prefixes, Person & Tense and Rules had none), plus the buttons on top of
+     a section, the medal bar and the settings. Each selector was checked to
+     light up something on arriving, in both languages. */
+  {go:home,sel:"#setbtn",
+   t:yi?tr().settings:"Settings",
+   b:yi?"דאָ טוישסטו די שפּראַך, דעם קלאַנג און די פאַרבן, און דאָ קען מען אויך טוישן דעם תלמיד. דאָס הייזל דערנעבן ברענגט דיר שטענדיק צוריק צו דער ערשטער זייט."
+       :"Here you change the language, the sound and the colors, and switch to another student. The little house next to it always brings you back to the first screen."},
+  {go:tab(1),sel:".scopebar",
+   t:yi?"ערשט לערנען, דערנאָך אַ אַרבעט":"First learn, then test",
+   b:yi?"כמעט יעדער טייל האָט די זעלבע קנעפּלעך אויבן: ערשט וואָס מען לערנט, און דערנאָך „"+tr().vquiz+"“, וואו דו ענטפערסט. ביי די ווערטער זיינען דאָ אויך קאַרטלעך — דאָס וואָרט אויף איין זייט, און וואָס עס מיינט אויף דער אַנדערער."
+       :"Almost every section has the same buttons on top: first what you learn, and then \u201cTest\u201d, where you answer. In Words there are also flashcards \u2014 the word on one side, what it means on the other."},
   {go:tab(1),sel:".lpath",
    t:yi?"לעוועלס":"Levels",
    b:yi?"איין לעוועל אויף אַ מאָל. ווען דו קענסט אַלע ווערטער פון דעם לעוועל, עפנט זיך דער ווייטערדיקער אַליין. אַ לעוועל וואָס איז נאָך פאַרשלאָסן האָט אַ שלאָס אויף אים. אַזוי אַרבעט עס אין יעדן טייל."
@@ -46,6 +58,18 @@ function TOURSTEPS(){
    t:yi?"ווי אַזוי מען קענט אַ וואָרט":"How a word gets known",
    b:yi?"יעדער פּינטל איז איין ריכטיגער ענטפער נאָכאַנאַנד. מאַכסטו אַ טעות, ווערן די פּינטלעך ליידיג און מען הויבט אָן נאָך אַ מאָל. פיר פּינטלעך — דו קענסט עס!"
        :"Each dot is one right answer in a row. Make a mistake and the dots empty and you start again. Four dots \u2014 you know it!"},
+  {go:tab(1),sel:"div:has(>.mrail)",
+   t:yi?"דער ווייטערדיקער מעדאַל":"Your next medal",
+   b:yi?("אויבן אין יעדן טייל זעסטו דעם ווייטערדיקן מעדאַל וואָס דו אַרבעטסט אויף אים, מיט אַ שטרייף וואָס וואַקסט ביי יעדן ריכטיגן ענטפער."
+         +(FX.onebar?"":" אונטער אים שטייט אַן אויפגאַבע — דריק אויף איר, און זי פירט דיר גלייך אַהין."))
+       :("At the top of every section you see the next medal you are working toward, with a bar that grows with every right answer."
+         +(FX.onebar?"":" Under it is a task \u2014 tap it and it takes you right there."))},
+  /* the section opens on two squares now; this step shows them, the next
+     two open the translating room */
+  {go:tab(0,()=>{fpRoom=null;}),only:0,sel:".fptwo",
+   t:yi?"דער פסוק":"The Posuk",
+   b:yi?("צוויי וועגן צו לערנען אַ פסוק. „טייטש דעם פּסוק“ — קלאַפּ אויף אַ וואָרט און שרייב וואָס עס מיינט. „"+gameName("pasuk").replace(/[?!]+\s*$/,"")+"“ — שטעל צוזאַמען אַ גאַנצן פסוק מיט זיין טייטש.")
+       :("Two ways to learn a posuk. \u201cTranslate the posuk\u201d \u2014 tap a word and write what it means. \u201c"+gameName("pasuk").replace(/[?!]+\s*$/,"")+"\u201d \u2014 put a whole posuk together with its teitch.")},
   /* Written fresh against the real section, replacing the two steps parked on
      2026-12-10. The old pair described the חומש tab as it used to work - "every
      word with its teitch underneath", which is the opposite of how דער פסוק
@@ -67,18 +91,38 @@ function TOURSTEPS(){
   /* the Posuk section opens on two squares (teitch / build); the parts these
      two steps point at are inside the teitch room, so the step opens it */
   {go:tab(0,()=>{fpRoom="tr";}),only:0,sel:".fpsk",
-   t:yi?"דער פסוק":"The Posuk",
+   t:yi?"טייטש דעם פּסוק":"Translate the posuk",
    b:yi?"אַ פסוק וואָס דו האָסט נאָך נישט געלערנט. ער הויבט זיך אָן גאַנץ גרוי, און קיין פאַרב קומט נישט אַריין איידער דו האָסט געענטפערט. אַזוי ווערט דער פסוק דיינער."
        :"A posuk you have not learned yet. It starts out all grey, and no color comes in before you have answered for it. That is how the posuk becomes yours."},
   {go:tab(0,()=>{fpRoom="tr";}),only:0,sel:".fpq",
    t:yi?"ווי אַזוי מען ענטפערט":"How you answer",
    b:yi?"קלאַפּ אויף אַ וואָרט און שרייב וואָס עס מיינט. דאַרפסטו נאָר אַ שטיקל — קלאַפּ אויף די אותיות אַליין. און אַז מען קען דיין ענטפער נישט נאָכקוקן, זאָגט מען דיר דאָס גלייך און ווייזט דיר דעם טייטש — קיין רויטער X באַקומסטו דערפאַר נישט."
        :"Tap a word and write what it means. If you want just a piece, tap the letters themselves. And if your answer cannot be checked, you are told so right away and shown the teitch — you never get a red X for it."},
+  {go:tab(2),sel:".rtree",
+   t:yi?"שורש":"Shoresh",
+   b:yi?"יעדעס וואָרט וואַקסט אַרויס פון זיין שורש, ווי צווייגן פון אַ וואָרצל. דאָ לערנסטו געפינען דעם שורש אין אַ וואָרט — די אותיות וואָס בלייבן, אונטער אַלע אותיות וואָס מען האָט צוגעלייגט."
+       :"Every word grows out of its shoresh, like branches from a root. Here you learn to find the shoresh inside a word \u2014 the letters that stay, under all the letters that were added."},
+  {go:tab(V_AFFIX),sel:".legend",
+   t:yi?tr().tabs[V_AFFIX]:"Prefixes & suffixes",
+   b:yi?"וואָס קומט פאַר אַ וואָרט, און וואָס קומט אין סוף. יעדער סאָרט אות האָט זיין אייגענע פאַרב, ווי דו זעסט דאָ. אונטן אין דער רשימה שטייט וואָס יעדע איינע מיינט."
+       :"What goes in front of a word, and what goes on its end. Each kind of letter has its own color, as you see here. The chart underneath shows what each one means."},
+  {go:tab(3),sel:".vgrid",
+   t:yi?tr().tabs[3]:"Person & Tense",
+   b:yi?"איין וואָרט אין אַ טאַבעלע: נעכטן, היינט און מאָרגן אויבן, איך, דו און ער אין דער זייט. די רויטע אותיות זיינען די וואָס מען האָט צוגעלייגט צום שורש — זיי זאָגן ווער און ווען. עס זיינען דאָ פיר גרופּעס, און יעדע עפנט זיך נאָך דער פריערדיקער."
+       :"One word in a chart: yesterday, today and tomorrow across the top, I, you and he down the side. The red letters are the ones added to the shoresh \u2014 they tell you who and when. There are four groups, and each one opens after the one before."},
   {go:tab(4,()=>{bMode="learn";}),sel:".bgrid",
    t:yi?"בנינים":"Binyanim",
    b:yi?"די פאַרב זאָגט ווער עס באַקומט די פּעולה: ראָז \u2014 ער טוט. בלוי \u2014 מען טוט צו אים. טערקיז \u2014 ער טוט צו זיך. יעדע רייע איז אַ פּאָר."
        :"The color says who the action lands on: pink \u2014 he does it. Indigo \u2014 it is done to him. Teal \u2014 he does it to himself. Every row is a pair."},
-  {go:tab(V_GAMES,()=>{gSel=null;}),sel:".sband",
+  {go:tab(V_TROP),sel:".trtable",
+   t:yi?"טעמים מפסיקים":"Stop signs",
+   b:yi?"די טעמים וואָס שטעלן זיך אָפּ זיינען אין פיר מדריגות, פון דעם שטאַרקסטן אָפּשטעל ביז דעם שוואַכסטן — קיסרים, מלכים, משנים און שלישים. נאָך דעם טיילסטו אַליין אַ גאַנצן פסוק."
+       :"The trop marks that stop come in four levels, from the strongest stop to the weakest \u2014 emperors, kings, dukes and counts. After that you divide a whole posuk yourself."},
+  {go:tab(V_RULES),sel:"details.fold",
+   t:yi?tr().tabs[V_RULES]:"Rules",
+   b:yi?"די כללים הינטער די ווערטער, צעטיילט לויט נושאים. דריק אויף אַ נושא און ער עפנט זיך."
+       :"The rules behind the words, by subject. Tap a subject to open it."},
+  {go:tab(V_GAMES,()=>{gSel=null;}),sel:".gpick",
    t:yi?"שפּילן":"Games",
    /* it said "six" and then named them by hand, and it went stale the day
       וואו געהערט עס arrived - seven games, six in the sentence. The count and
@@ -97,10 +141,10 @@ function TOURSTEPS(){
        ? gs.slice(0,-1).join(", ")+(yi?" און ":" and ")+gs[gs.length-1]
        : (gs[0]||"");
      return yi
-       ? (numWord(gs.length)+" שפּילן, און נישט יעדע פּאַסט פאַר יעדן טייל — מען זעט נאָר די וואָס פּאַסן: "+list+". יעדע שפּיל חזרט איבער עפּעס אַנדערש, און זיי אַלע ציילן.")
-       : (numWord(gs.length)+" games, and not every one fits every topic - you only see the ones that do: "+list+". Each one tests something different, and they all count toward mastery.");
+       ? ("ערשט קלייב אויף וואָס צו שפּילן, דערנאָך אַ שפּיל. "+numWord(gs.length)+" שפּילן, און נישט יעדע פּאַסט פאַר יעדן טייל — מען זעט נאָר די וואָס פּאַסן: "+list+". יעדע שפּיל חזרט איבער עפּעס אַנדערש, און זיי אַלע ציילן.")
+       : ("First choose what to play on, then a game. "+numWord(gs.length)+" games, and not every one fits every topic - you only see the ones that do: "+list+". Each one tests something different, and they all count toward mastery.");
    })()},
-  {go:tab(6),sel:".sband",
+  {go:tab(6),sel:".folds",
    t:yi?"וואָס איך קען":"What I know",
    b:yi?"דאָ זעסטו וואו דו האַלטסט אין יעדער לייטער, און וואָס דאַרף נאָך אַרבעט. „אַ באַריכט“ מאַכט אַ בלאַט וואָס אַ מלמד אָדער אַ טאַטע קען אויסדרוקן."
        :"Here you see where you are holding on every ladder, and what still needs work. \u201cReport\u201d makes a page a melamed or a parent can print."},
