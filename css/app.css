@@ -2504,3 +2504,6 @@ button.trw:hover{border-color:var(--accent)}
 /* the posuk section's two squares, side by side */
 .fptwo{max-width:720px;gap:14px;flex-wrap:wrap}
 .fptwo>.gtile{flex:1 1 260px}
+
+/* the small credit line at the foot of the settings sheet */
+.setcredit{margin-top:12px;font-size:.7rem;color:var(--muted);text-align:center;opacity:.75;line-height:1.4}

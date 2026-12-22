@@ -109,7 +109,8 @@ function pasukFull(){
     const y=pasukLine(pk,vv);
     if(!y||y.split(" ").length<4)return;
     PFULL.push({pk:pk,vv:vv,v:vv[0],ch:vCh(pk,vv),toks:toks,n:n,y:y,
-                en:(PEN&&PEN[pk.p+"|"+vCh(pk,vv)+":"+vv[0]])||"",
+                en:(MET&&MET[pk.b+"|"+vCh(pk,vv)+":"+vv[0]])
+                   ||(PEN&&PEN[pk.p+"|"+vCh(pk,vv)+":"+vv[0]])||"",
                 gs:gs.slice().sort((a,b)=>a[0]-b[0]),
                 hits:toks.map(chFind)});
   }));
@@ -120,7 +121,7 @@ function gamePasuk(){
   if(!rec)host.appendChild(el("div","note",tr().nolearner));
   loadChumash();loadTeitch();
   if(CHfail||TGfail){failNote(host);return;}
-  if(!CH||!TG||(lang!=="yi"&&!PEN&&!PENfail)){host.appendChild(el("div","note",lang==="yi"?"לאָדט…":"Loading…"));return;}
+  if(!CH||!TG||(lang!=="yi"&&((!PEN&&!PENfail)||(!MET&&!METfail)))){host.appendChild(el("div","note",lang==="yi"?"לאָדט…":"Loading…"));return;}
   const pool=pasukFull();
   if(pool.length<4){host.appendChild(el("div","note",tr().sThinP));return;}
   /* the short ones are the ones he can put in order without a wall of tiles */

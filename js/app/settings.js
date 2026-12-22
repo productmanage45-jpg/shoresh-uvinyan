@@ -166,5 +166,11 @@ function openSettings(){
   done.style.marginTop="14px";done.style.width="100%";
   done.onclick=closeSettings;
   box.appendChild(done);
+  /* the credit the Metsudah Chumash's licence asks for (CC-BY): the English
+     posuk in Build the posuk is theirs. Small and at the very bottom, on
+     his instruction, rather than under every posuk. */
+  const cr=el("div","setcredit","English Chumash text: Metsudah Chumash, Metsudah Publications, 2009 \u00b7 via Sefaria \u00b7 CC BY");
+  cr.setAttribute("dir","ltr");
+  box.appendChild(cr);
   document.body.appendChild(scrim);
 }
