@@ -64,11 +64,13 @@ function TOURSTEPS(){
      a dagesh, and קלאַפּ where the rest of the tour says דריק. No colour is named
      in words - the program names גרין once and has no word for the orange at
      all, and he can see them. */
-  {go:tab(0),only:0,sel:".fpsk",
+  /* the Posuk section opens on two squares (teitch / build); the parts these
+     two steps point at are inside the teitch room, so the step opens it */
+  {go:tab(0,()=>{fpRoom="tr";}),only:0,sel:".fpsk",
    t:yi?"דער פסוק":"The Posuk",
    b:yi?"אַ פסוק וואָס דו האָסט נאָך נישט געלערנט. ער הויבט זיך אָן גאַנץ גרוי, און קיין פאַרב קומט נישט אַריין איידער דו האָסט געענטפערט. אַזוי ווערט דער פסוק דיינער."
        :"A posuk you have not learned yet. It starts out all grey, and no color comes in before you have answered for it. That is how the posuk becomes yours."},
-  {go:tab(0),only:0,sel:".fpq",
+  {go:tab(0,()=>{fpRoom="tr";}),only:0,sel:".fpq",
    t:yi?"ווי אַזוי מען ענטפערט":"How you answer",
    b:yi?"קלאַפּ אויף אַ וואָרט און שרייב וואָס עס מיינט. דאַרפסטו נאָר אַ שטיקל — קלאַפּ אויף די אותיות אַליין. און אַז מען קען דיין ענטפער נישט נאָכקוקן, זאָגט מען דיר דאָס גלייך און ווייזט דיר דעם טייטש — קיין רויטער X באַקומסטו דערפאַר נישט."
        :"Tap a word and write what it means. If you want just a piece, tap the letters themselves. And if your answer cannot be checked, you are told so right away and shown the teitch — you never get a red X for it."},
@@ -125,7 +127,7 @@ let TOUR=null,ti=-1;
 let tourBack=null;
 function tourSnap(){
   tourBack={view:view,subView:subView,atHome:atHome,fromHome:fromHome,
-            lessonOn:lessonOn,gSel:gSel,gTopic:gTopic};
+            lessonOn:lessonOn,gSel:gSel,gTopic:gTopic,fpRoom:fpRoom};
 }
 function tourShow(i){
   if(!TOUR)TOUR=TOURSTEPS();
@@ -178,12 +180,12 @@ function tourEnd(){
   tourGo(()=>{
     if(bk){
       view=bk.view;subView=bk.subView;atHome=bk.atHome;fromHome=bk.fromHome;
-      lessonOn=bk.lessonOn;gTopic=bk.gTopic;
+      lessonOn=bk.lessonOn;gTopic=bk.gTopic;fpRoom=bk.fpRoom;
       /* the tour's tab hops stopped whatever was running, so a game he was in
          the middle of comes back at the start rather than not at all */
       gSel=bk.gSel;G=null;
       }else{
-      lessonOn=false;fromHome=false;atHome=true;subView=null;gSel=null;
+      lessonOn=false;fromHome=false;atHome=true;subView=null;gSel=null;fpRoom=null;
     }
   });
   try{window.scrollTo({top:0});}catch(e){}
