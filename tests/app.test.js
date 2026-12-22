@@ -84,6 +84,11 @@ async function waitForSave(page) {
   await page.waitForTimeout(1500);
   await page.evaluate(() => store.saveQ);
 }
+/* the top tab that opens section v; with one Learn tab, any learning section
+   is reached through the Learn tab */
+function topTab(page, v) {
+  return page.locator(`#tabs .tab[data-v="${v}"]` + (v === 5 || v === 6 || v === 7 ? '' : ', #tabs .tab[data-learn]')).first();
+}
 function noErrors(page) {
   assert.deepEqual(page.errors, [], 'the page reported errors');
   assert.deepEqual(page.warnings.filter(w => /is not saved/.test(w)), [], 'a learner field is not being saved');
@@ -94,14 +99,26 @@ for (const lang of ['yi', 'en']) {
     await seed();
     const page = await computer({ lang });
     await openStudent(page);
-    const tabs = await page.locator('.tab').count();
-    assert.ok(tabs >= 8, 'expected the tabs to be there, found ' + tabs);
+    const tabs = await page.locator('#tabs .tab').count();
+    assert.ok(tabs >= 4, 'expected the tabs to be there, found ' + tabs);
+    let seen = 0;
     for (let i = 0; i < tabs; i++) {
-      await page.locator('.tab').nth(i).click();
+      await page.locator('#tabs .tab').nth(i).click();
       await page.waitForTimeout(700);
       const text = await page.locator('#wrap').innerText();
       assert.ok(text.trim().length > 20, `tab ${i} looks empty`);
+      seen++;
+      // with one Learn tab the learning sections are a second row inside it
+      const inner = await page.locator('.learnnav .tab').count();
+      for (let j = 0; j < inner; j++) {
+        await page.locator('.learnnav .tab').nth(j).click();
+        await page.waitForTimeout(700);
+        const t2 = await page.locator('#wrap').innerText();
+        assert.ok(t2.trim().length > 20, `tab ${i}, section ${j} looks empty`);
+        seen++;
+      }
     }
+    assert.ok(seen >= 10, 'expected every section to be reached, reached ' + seen);
     await page.locator('#setbtn').click();
     await page.waitForTimeout(400);
     await page.keyboard.press('Escape');
@@ -117,7 +134,7 @@ test('every game opens without an error', async () => {
   const page = await computer();
   const toGames = async () => {
     await openStudent(page);
-    await page.locator('.tab').first().click();
+    await topTab(page, 5).click();
     await page.locator('.pbtn').first().waitFor();
   };
   await toGames();
@@ -263,13 +280,13 @@ test("the phone's Back button steps back inside the app, and home stops a game",
   const where = () => page.evaluate(() => ({ home: atHome, game: !!G, set: setOpen }));
   const back = async () => { await page.goBack(); await page.waitForTimeout(300); };
   // a tab, then Back: home, still in the app
-  await page.locator('.tab').nth(3).click();
+  await topTab(page, 1).click();
   assert.equal(await page.evaluate(() => scrollY), 0, 'a tab opens at its top');
   await back();
   assert.equal((await where()).home, true);
   assert.ok(page.url().startsWith(srv.url), 'still in the app');
   // a game, then Back: the game stops, he is on the games shelf
-  await page.locator('.tab').first().click();
+  await topTab(page, 5).click();
   await page.locator('.gtile').first().click();
   await page.waitForTimeout(600);
   assert.equal((await where()).game, true);

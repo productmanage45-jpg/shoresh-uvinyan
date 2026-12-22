@@ -67,6 +67,12 @@ function TOURSTEPS(){
        ? (list+". יעדער טייל האָט זיין אייגענע פאַרב, און די זעלבע פאַרב ווייזט זיך ביי אים איבעראַל.")
        : (list+". Each section has its own color, and you will see that color wherever that section shows up.");
    })()},
+  /* with one Learn tab, the seven learning sections sit in a second row
+     inside it - show him that row, or he will not know where they went */
+  ...(FX.tabs?[{go:tab(1),sel:".learnnav",
+   t:yi?"לערנען":"Learn",
+   b:yi?"אונטער „לערנען“ זיינען דאָ זיבן טיילן: "+LEARNV.map(v=>tr().tabs[v]).join(", ")+". דריק אויף איינעם אין דער שורה און דו ביסט שוין דאָרט. „לערנען“ עפנט שטענדיק דעם טייל וואו דו ביסט לעצט געווען."
+       :"Under \u201cLearn\u201d there are seven sections: "+LEARNV.map(v=>tr().tabs[v]).join(", ")+". Tap one in this row and you are there. \u201cLearn\u201d always opens the section you were in last."}]:[]),
   /* 2026-12-22 rewrite: every section has a step now (Stop signs, Shoresh,
      Prefixes, Person & Tense and Rules had none), plus the buttons on top of
      a section, the medal bar and the settings. Each selector was checked to

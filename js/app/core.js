@@ -628,6 +628,7 @@ function buildTabs(){
     /* each tab wears its own section's icon; on a phone the icons carry the
        strip on their own and only the open tab shows its name */
     const isLearn=FX.tabs&&LEARNV.indexOf(i)>=0;
+    b.dataset.v=String(i);if(isLearn)b.dataset.learn="1";
     const bd=isLearn?LEARN_BAND:BANDS[i];
     if(bd){
       b.style.setProperty("--tabg",bd.g);
