@@ -653,7 +653,10 @@ function buildTabs(){
       subView=null;view=i;atHome=false;fromHome=false;if(typeof fpRoom!=="undefined")fpRoom=null;render();try{window.scrollTo({top:0});}catch(e){}};tabsEl.appendChild(b);});
   $("#subtitle").textContent=tr().sub;
   const d=tr().dir;
-  $("#topin").setAttribute("dir",d); wrap.setAttribute("dir",d);
+  /* the logo stays on the right and the round buttons on the left in both
+     languages; only the tabs between them follow the language */
+  $("#topin").setAttribute("dir","rtl"); tabsEl.setAttribute("dir",d); wrap.setAttribute("dir",d);
+  const lsw=$("#langsw");if(lsw)lsw.setAttribute("dir",d);
   $("#lang-yi").setAttribute("aria-pressed",lang==="yi"?"true":"false");
   $("#lang-en").setAttribute("aria-pressed",lang==="en"?"true":"false");
 }

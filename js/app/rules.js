@@ -101,6 +101,13 @@ async function signOut(){
   }
   flushSave();welcomed=false;welMsg="";subView=null;lessonOn=false;
   if(G&&typeof gStop==="function")gStop();gSel=null;G=null;render();try{window.scrollTo({top:0});}catch(e){}}
+/* the logo: the tree with the name under it, on the sign-in screens */
+function wLogo(){
+  const d=el("div","wellogo");
+  const im=document.createElement("img");im.src="logo_tree.webp";im.alt="";im.width=150;im.height=150;
+  d.appendChild(im);d.appendChild(el("div","wellogoname","שרש ובנין"));
+  return d;
+}
 function wHero(t,sub){
   const top=el("div","welhero");
   top.appendChild(el("div","welt",t));
@@ -271,6 +278,7 @@ function studentCard(){
 function viewWelcome(){
   const yi=lang==="yi";
   const w=el("div","wel");
+  w.appendChild(wLogo());
   w.appendChild(wHero(yi?"ברוך הבא!":"Welcome!",
     yi?"דאָ לערנט מען די ווערטער פון חומש, די שרשים, און ווי אַזוי אַ וואָרט איז געבויט."
       :"Learn the words of the Chumash, their shoroshim, and how a word is built."));
@@ -436,6 +444,7 @@ let telOpen=false;   /* the staff sign-in, opened on the first screen */
 function viewTLogin(){
   const yi=lang==="yi";
   const w=el("div","wel");
+  w.appendChild(wLogo());
   w.appendChild(wHero(hubName()));
   const c=el("div","card welcard");
   c.appendChild(el("div","welh",yi?"שרייב דיין פאַסוואָרט":"Type your password"));

@@ -2573,3 +2573,12 @@ html{overflow-y:scroll}
    the page, so the whole page jumped when he changed tab. */
 .wrap{display:flow-root}
 body:not(.lesson) .hostsec>:first-child{margin-top:14px}
+
+/* the tree logo */
+.brand{align-items:center}
+.brandtree{width:40px;height:40px;flex:none;object-fit:contain}
+.brand b{color:#002957}
+.wellogo{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 14px}
+.wellogo img{width:150px;height:150px;object-fit:contain}
+.wellogoname{font-family:var(--f-disp);font-size:2.2rem;line-height:1.1;color:#002957}
+@media (max-width:600px){.brandtree{width:32px;height:32px}.wellogo img{width:120px;height:120px}.wellogoname{font-size:1.9rem}}
