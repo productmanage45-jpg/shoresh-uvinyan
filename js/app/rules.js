@@ -1070,6 +1070,11 @@ function viewHome(){
       hrow.appendChild(c);
     }
     if(hrow.childNodes.length)h.appendChild(hrow);
+    /* FX.hero: the band is only who he is - name, medals, streak. The words
+       bar here repeated the Words door right under it (one counted the
+       level, one the whole list), so each door carries its own section's
+       progress and the band carries none. His call, 2026-12-22. */
+    if(FX.hero){h.classList.add("slim");}else{
     /* the bar is the words, because that is the spine of the whole program */
     const all2=allWords();
     /* MY COPY: "0 of 300" after a whole session read as broken. The bar now
@@ -1083,6 +1088,7 @@ function viewHome(){
     h.appendChild(el("div","hbarlab",lang==="yi"
       ?tr().tpWords+": "+wm+" געקענט · "+ws+" אָנגעהויבן · "+all2.length+" אין גאַנצן"
       :tr().tpWords+": "+wm+" learned · "+ws+" started · "+all2.length+" in all"));
+    }
   }
   host.appendChild(h);
   /* learnerBar returns just the confirm row while one of these is set */
@@ -1116,27 +1122,27 @@ function viewHome(){
   catch(e){nWeak=allWords().filter(isHardWord).length;}
   const nDue=dueTotal();
   door("d1",P_BOOK,"linear-gradient(140deg,#C98400,#E8A317)",tr().homeLesson,
-    tr().homeLessonS+" \u00b7 "+tr().lvl+" "+VSETS[wl].n,
+    tr().homeLessonS+(FX.hero&&rec&&!rec.guest?"":" \u00b7 "+tr().lvl+" "+VSETS[wl].n),
     ()=>{atHome=false;fromHome=true;view=1;vwMode="quiz";vwReview=false;
       vsSel=[wl];buildMq(true);lessonOn=!!(mq&&mq.length);render();},false,
     rec&&!rec.guest?lvlProg(VSETS[wl].words.map(w=>"w_"+w.k),VSETS[wl].n,
-      wl>0&&levelDone(VSETS,st=>st.words.map(w=>"w_"+w.k),wl-1)?VSETS[wl-1].n:null):null);
+      wl>0&&levelDone(VSETS,st=>st.words.map(w=>"w_"+w.k),wl-1)?VSETS[wl-1].n:null,VSETS.length):null);
   door("d4",P_SPROUT,"linear-gradient(140deg,#10B866,#35DC8B)",tr().homeRoot,
-    tr().homeRootS+" \u00b7 "+tr().lvl+" "+SHSETS[rl].n,
+    tr().homeRootS+(FX.hero&&rec&&!rec.guest?"":" \u00b7 "+tr().lvl+" "+SHSETS[rl].n),
     ()=>{atHome=false;fromHome=true;view=2;
       shSel=[rl];dScope="r:all";buildQueue();fitShQueue(rl);
       lessonOn=!!(dq&&dq.length);render();},false,
     rec&&!rec.guest?lvlProg(SHSETS[rl].roots.map(r=>"r_"+r),SHSETS[rl].n,
-      rl>0&&levelDone(SHSETS,st=>st.roots.map(r=>"r_"+r),rl-1)?SHSETS[rl-1].n:null):null);
+      rl>0&&levelDone(SHSETS,st=>st.roots.map(r=>"r_"+r),rl-1)?SHSETS[rl-1].n:null,SHSETS.length):null);
   /* MY COPY: prefixes and endings get their own door, like words and shoroshim */
   {const al=Math.min(myLevel(ASETS,aIdsOf),unlockedUpTo(ASETS,aIdsOf));
    door("d5",ABAND[0].icon,"linear-gradient(140deg,#E8622B,#FFA06B)",
     lang==="yi"?"מיינע תחיליות און סופיות":"My prefixes & endings",
-    (lang==="yi"?"וואָס יעדער שטיקל מיינט":"What each piece means")+" \u00b7 "+tr().lvl+" "+ASETS[al].n,
+    (lang==="yi"?"וואָס יעדער שטיקל מיינט":"What each piece means")+(FX.hero&&rec&&!rec.guest?"":" \u00b7 "+tr().lvl+" "+ASETS[al].n),
     ()=>{atHome=false;fromHome=true;view=V_AFFIX;aLvl=[al];lsSet("asel",aLvl);syncAfx();
       aMode="afd";buildAq();lessonOn=!!(aq&&aq.length);render();},false,
     rec&&!rec.guest?lvlProg(ASETS[al].ids,ASETS[al].n,
-      al>0&&levelDone(ASETS,aIdsOf,al-1)?ASETS[al-1].n:null):null);}
+      al>0&&levelDone(ASETS,aIdsOf,al-1)?ASETS[al-1].n:null,ASETS.length):null);}
   door("d2",P_TROPHY,"linear-gradient(140deg,#E8622B,#F59E0B)",tr().homeReview,
     nWeak?(tr().homeReviewS+" \u00b7 "+nWeak):tr().weakNone,
     ()=>{atHome=false;fromHome=true;

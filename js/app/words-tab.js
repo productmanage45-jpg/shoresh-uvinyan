@@ -145,7 +145,7 @@ function lvlDoneNote(sets,idsOf,fc){
     const h=fc.querySelector(".fscore");if(h&&h.nextSibling)fc.insertBefore(b,h.nextSibling);else fc.appendChild(b);
   }catch(e){}
 }
-function lvlProg(ids,n,prevN){
+function lvlProg(ids,n,prevN,total){
   let sum=0,done=0;
   ids.forEach(id=>{const s=rec&&rec.skills[id];if(!s)return;
     if(s.m){sum+=1;done++;}else sum+=Math.min(s.st||0,3)/4;});
@@ -153,6 +153,11 @@ function lvlProg(ids,n,prevN){
   let lab=(lang==="yi"
     ?done+" פון "+ids.length+" געקענט · "+pct+"% פון לעוועל "+n
     :done+" of "+ids.length+" learned · "+pct+"% of Level "+n);
+  /* FX.hero: one count, then where this level sits in the section - the
+     percent only said the same thing as the count a second time */
+  if(FX.hero&&total)lab=(lang==="yi"
+    ?done+" פון "+ids.length+" געקענט · לעוועל "+n+" פון "+total
+    :done+" of "+ids.length+" learned · Level "+n+" of "+total);
   if(pct===0&&prevN)lab=(lang==="yi"?"לעוועל "+prevN+" ✓ פאַרטיק · ":"Level "+prevN+" ✓ done · ")+lab;
   return {pct:pct,done:done,lab:lab};
 }
