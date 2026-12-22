@@ -505,8 +505,8 @@ async function fpAskClaude(posuk,word,booklet,mine,piece,alt,candidate){
    the answer: it asks whether those letters really are that affix in THIS
    word, and the boy is right only if they are AND he said what it means. */
 "A boy in cheder is learning Chumash. He has picked out some letters of one "+
-"word in a posuk and said what they mean.\n\n"+
-"Posuk: "+posuk+"\n"+
+"word in a possuk and said what they mean.\n\n"+
+"Possuk: "+posuk+"\n"+
 "The word: "+word+"\n"+
 "The letters he picked: "+(piece||"")+"\n"+
 "The boy wrote: "+mine+"\n\n"+
@@ -516,15 +516,15 @@ async function fpAskClaude(posuk,word,booklet,mine,piece,alt,candidate){
 "the א of אֱלֹהִים and the ב of בָּרָא are root letters, not an אית\"ן alef or a "+
 "ב of \"in\".\n\n"+
 "Two questions, and he is right only if both are yes. First: in THIS word, in "+
-"THIS posuk, are the letters he picked actually that prefix or that ending - "+
+"THIS possuk, are the letters he picked actually that prefix or that ending - "+
 "rather than part of the root? Second: does what he wrote give their meaning? "+
 "Spelling mistakes and missing nekudos are acceptable; different wording with "+
 "the same meaning is acceptable.\n\n"+
 "Answer with one word only: yes or no."
 :
 "A boy in cheder is learning Chumash. He is giving the teitch of "+
-(piece?("these letters of one word: "+piece):"ONE word")+" in a posuk.\n\n"+
-"Posuk: "+posuk+"\n"+
+(piece?("these letters of one word: "+piece):"ONE word")+" in a possuk.\n\n"+
+"Possuk: "+posuk+"\n"+
 "The word: "+word+"\n"+
 (piece?("The letters he picked out of it: "+piece+"\n"):"")+
 ((alt&&alt.y)?("His melamed's booklet teitches it, in Yiddish: "+alt.y+"\n"):"")+
@@ -549,12 +549,12 @@ async function fpAskClaude(posuk,word,booklet,mine,piece,alt,candidate){
    putting the whole posuk together coherently are a separate, later step - so
    nothing is lost by being generous here, and a boy who is told he is wrong
    when he is right stops trusting the program inside a day. */
-"WHAT THIS STEP IS FOR. He is going through the posuk one word at a time, and "+
+"WHAT THIS STEP IS FOR. He is going through the possuk one word at a time, and "+
 "the only question here is whether he RECOGNISES this word. He is not being "+
 "asked to reproduce the booklet and he earns nothing here for matching its "+
-"wording - the credit for putting the whole posuk together in coherent "+
+"wording - the credit for putting the whole possuk together in coherent "+
 "language comes later and is scored separately. So judge what he wrote "+
-"against what the WORD means in this posuk. The booklet line is there to tell "+
+"against what the WORD means in this possuk. The booklet line is there to tell "+
 "you what the word means in this place; it is not an answer he has to copy.\n\n"+
 "Say YES if what he wrote shows he knows what the word means. His own plainer "+
 "words, a looser wording, a shorter answer that still names the thing, the "+
@@ -562,7 +562,7 @@ async function fpAskClaude(posuk,word,booklet,mine,piece,alt,candidate){
 "mistakes, missing nekudos - all yes. If the booklet line says more than this "+
 "one word does, he only has to give this word's share of it.\n\n"+
 "Say NO only if he has not recognised the word: a different meaning, the "+
-"meaning of a DIFFERENT word in the posuk, or something that does not answer "+
+"meaning of a DIFFERENT word in the possuk, or something that does not answer "+
 "at all.\n\n"+
 "Where the booklet leaves a loshon kodesh word standing as it is said in "+
 "cheder (shevet, Ohel, Moed, tahor, korban), or leaves the word untranslated "+
@@ -1145,7 +1145,7 @@ function viewLearn(){
     const t=el("button","gtile");t.type="button";
     const ic=el("div","gi");ic.style.background="linear-gradient(145deg,#4F7BFF,#2F4FD8)";
     const sv=svg(P_BOOK2);sv.setAttribute("fill","#fff");ic.appendChild(sv);t.appendChild(ic);
-    t.appendChild(el("div","gt",lang==="yi"?"טייטש דעם פּסוק":"Translate the posuk"));
+    t.appendChild(el("div","gt",lang==="yi"?"טייטש דעם פּסוק":"Translate the possuk"));
     t.appendChild(el("div","gs",lang==="yi"?"קלאַפּ אויף אַ וואָרט און שרייב וואָס עס מיינט.":"Tap a word and write what it means."));
     t.onclick=()=>{fpRoom="tr";render();try{window.scrollTo({top:0});}catch(e){}};
     two.appendChild(t);
@@ -1193,7 +1193,7 @@ function viewLearn(){
     const es=fpEsJoin(p,i);
     if(i===trCut&&i<toks.length-1){box.appendChild(document.createTextNode(" "));
       const cutEl=el("span","trcut fpcut","\u2016");
-      cutEl.title=lang==="yi"?"אֶתְנַחְתָּא — די צוויי העלפטן פון פסוק":"Esnachta - the two halves of the posuk";
+      cutEl.title=lang==="yi"?"אֶתְנַחְתָּא — די צוויי העלפטן פון פסוק":"Esnachta - the two halves of the possuk";
       box.appendChild(cutEl);}
     box.appendChild(document.createTextNode(es&&es[0]===i?FP_MAQ:" "));
   });

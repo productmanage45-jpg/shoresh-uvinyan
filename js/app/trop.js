@@ -16,7 +16,7 @@
      zarka is U+05AE (ZINOR) 200 times and U+0598 (named ZARQA) 5 times,
      always on ישראל / a word right before a segol. Both are zarka here.
      A posuk carries AT MOST one esnachta - 207 of the 2,878 short pesukim
-     have none at all, so nothing here may say "every posuk has one".
+     have none at all, so nothing here may say "every possuk has one".
    ================================================================ */
 const V_TROP=9;
 let TROPD=null,TROPfail=false;
@@ -38,7 +38,7 @@ function loadTrop(){
    posuk is rk 0 - it ends the posuk - and is never asked as a "find it"
    question, because the last word would answer itself. */
 const TSIGN=[
- {id:"sl",cp:[],he:"סוֹף פָּסוּק",en:"Sof posuk",lv:1,rk:0,noAsk:true},
+ {id:"sl",cp:[],he:"סוֹף פָּסוּק",en:"Sof possuk",lv:1,rk:0,noAsk:true},
  {id:"et",cp:[0x591],he:"אֶתְנַחְתָּא",en:"Esnachta",lv:1,rk:1},
  {id:"sg",cp:[0x592],he:"סֶגּוֹל",en:"Segol",lv:2,rk:2},
  {id:"sh",cp:[0x593],he:"שַׁלְשֶׁלֶת",en:"Shalsheles",lv:2,rk:2,noAsk:true,ex:"בְּרֵאשִׁית יט:טז — וַיִּתְמַהְמָהּ"},
@@ -72,7 +72,7 @@ const TSETS=[1,2,3,4].map(lv=>({id:"T"+lv,n:lv,he:TCLASS[lv].he,en:TCLASS[lv].en
       none of the site's pesukim carry) is taught but cannot hold a level shut */
    ids:TSIGN.filter(s=>s.lv===lv&&!s.noAsk).map(s=>"t_"+s.id).concat(lv===3?["t_imp"]:[]),
    sg:TSIGN.filter(s=>s.lv===lv).map(s=>s.id)}))
- .concat([{id:"T5",n:5,he:"דעם גאַנצן פסוק",en:"The whole posuk",ids:["t_split"],sg:[]},
+ .concat([{id:"T5",n:5,he:"דעם גאַנצן פסוק",en:"The whole possuk",ids:["t_split"],sg:[]},
           {id:"T6",n:6,he:"שטעל אָפ אָדער גיי",en:"Stop or go",ids:["t_go"],sg:[]}]);
 TSETS.key="trop";TSETS.simple=true;
 function tIdsOf(st){return st.ids.slice();}
@@ -80,7 +80,7 @@ function tIdsOf(st){return st.ids.slice();}
 [["t_go","שטעל אָפ אָדער גיי","Stop or go"]]
  .concat(TSIGN.map(s=>["t_"+s.id,s.he,s.en]))
  .concat([["t_imp","פַּשְׁטָא אָדער קַדְמָא, יְתִיב אָדער מַהְפַּךְ","Pashta or kadma, yesiv or mahpach"],
-          ["t_split","אַ פסוק צעטיילט","A posuk divided"]])
+          ["t_split","אַ פסוק צעטיילט","A possuk divided"]])
  .forEach(x=>{if(SKMAP[x[0]])return;const s={id:x[0],cat:"trop",he:x[1],en:x[2]};SKILLS.push(s);SKMAP[x[0]]=s;});
 
 let tpLvl=(function(){
@@ -354,7 +354,7 @@ function tpBuild(){
     if(!q&&hi>=5)q=goQ();
     if(q)out.push(q);
   }
-  /* one "can a posuk have two esnachtas?" now and then - a teaching moment,
+  /* one "can a possuk have two esnachtas?" now and then - a teaching moment,
      not a question to repeat */
   if(Math.random()<.25&&out.length>2)out[1+((Math.random()*(out.length-1))|0)]={kind:"two",sk:"t_et"};
   tpQ=out;tpIdx=0;tpSel=null;tpShown=false;tpRight=0;tpTotal=0;
@@ -382,20 +382,20 @@ const TW={
      mahpach:"מַהְפַּךְ — די זעלבע פאָרעם, אָבער אין מיטן וואָרט. גייט ווייטער.",
      onlyStops:"דאָס זיינען די סטאָפ־צייכנס. אַלע אַנדערע טעמים גייען ווייטער.",
      noData:"די טעמים לאָדן זיך…",ex:"ביישפיל"},
- en:{band:"Where to stop in a posuk",
-     why:"The trop marks tell you where a posuk stops. We do not learn the tunes here - only where to stop, like a stop sign on the road.",
+ en:{band:"Where to stop in a possuk",
+     why:"The trop marks tell you where a possuk stops. We do not learn the tunes here - only where to stop, like a stop sign on the road.",
      learn:"The stop signs",drill:"Test",hide:"Hide the trop",show:"Show the trop",
      qGo:"This word - do you stop here, or keep going?",stop:"Stop",go:"Keep going",
      qName:"Which stop sign is on this word?",qWhere:"Tap the word with",
      qWhereH:"Where would you stop? Tap the word with",
      qImp:"Both marks look the same. Which one is the stop?",qMore:"Which is the bigger stop?",
-     qTwo:"Can a posuk have two esnachtas?",yes:"Yes",no:"No",
-     aTwo:"No. A posuk has only one esnachta - and a short posuk sometimes has none at all.",
-     qSplit:["Split the posuk: tap the esnachta - the big stop in the middle.",
+     qTwo:"Can a possuk have two esnachtas?",yes:"Yes",no:"No",
+     aTwo:"No. A possuk has only one esnachta - and a short possuk sometimes has none at all.",
+     qSplit:["Split the possuk: tap the esnachta - the big stop in the middle.",
              "Now the first half: tap the biggest stop in it.",
              "And the second half: tap the biggest stop in it."],
      half1:"First half",half2:"Second half",isStop:"That is a stop",isGo:"That keeps going",
-     sofp:"Sof posuk - the posuk ends",big:["The end of the posuk","The middle of the posuk","A big stop","A middle stop","A small stop"],
+     sofp:"Sof possuk - the possuk ends",big:["The end of the possuk","The middle of the possuk","A big stop","A middle stop","A small stop"],
      imposter:"Looks like a stop sign - and is not!",
      pashtaWhere:"sits at the very END of the word",yesivWhere:"sits BEFORE the start of the word",
      kadma:"Kadma - the same shape, but on the letter you stress. It keeps going.",
@@ -443,16 +443,12 @@ function viewTrop(){
     const c=el("div","card");c.style.marginTop="10px";
     if(CHfail||TROPfail){failNote(c);}else c.appendChild(el("div","note",tpw().noData));
     host.appendChild(c);return;}
-  const mb=el("div","scopebar");mb.style.marginTop="14px";
-  [["learn",tpw().learn],["drill",tr().testBtn]].forEach(m=>{
-    const b=el("button","pbtn",m[1]);b.type="button";
-    b.setAttribute("aria-pressed",tpMode===m[0]?"true":"false");
-    b.onclick=()=>{tpMode=m[0];if(m[0]==="drill")tpBuild();render();};mb.appendChild(b);});
-  host.appendChild(mb);
-  if(tpMode==="drill"){
-    levelPicker(TSETS,tpLvl,tIdsOf,()=>{lsSet("tsel",tpLvl);tpBuild();});
-    trDrill();
-  }else trLearn();
+  /* laid out like שורש (board, 2026-12-22): the levels on the page, one
+     button that starts the test, and the stop signs underneath */
+  tpMode="drill";
+  levelPicker(TSETS,tpLvl,tIdsOf,()=>{lsSet("tsel",tpLvl);tpBuild();});
+  trDrill();
+  if(!lessonOn)trLearn();
 }
 /* an example of a sign out of his own pesukim where possible */
 const TR_EXREF=["Gen.1.1","Gen.1.3","Gen.1.7","Gen.1.2","Gen.1.28","Gen.6.4","Num.1.1","Num.1.2","Num.1.10","Num.6.18"];
@@ -466,23 +462,8 @@ function trExample(sid){
 }
 function trLearn(){
   const cap=unlockedUpTo(TSETS,tIdsOf),yi=lang==="yi";
-  /* the four levels at a glance - his chart, strongest to weakest */
-  const top=el("div","card trintro");top.style.marginTop="12px";
-  top.appendChild(el("div","help "+lang,yi
-    ?"די טעמים וואָס שטעלן זיך אָפ גייען אין פיר לעוועלס, פון דעם שטאַרקסטן סטאָפ ביז דעם שוואַכסטן. אַלע אַנדערע טעמים גייען ווייטער."
-    :"The trop marks that stop fall into four levels, from the strongest stop to the weakest. Every other trop mark keeps going."));
-  const tb=el("div","trtable");
-  [1,2,3,4].forEach(lv=>{
-    const r=el("div","trrow");
-    r.appendChild(el("b",null,(yi?"לעוועל ":"Level ")+lv));
-    r.appendChild(el("span","trcls",TCLASS[lv].he+" · "+(yi?TCLASS[lv].yi:TCLASS[lv].en)));
-    r.appendChild(el("span","trnames",TSIGN.filter(x=>x.lv===lv).map(x=>x.he).join(", ")));
-    tb.appendChild(r);});
-  top.appendChild(tb);
-  top.appendChild(el("div","note",yi
-    ?"לעוועל 5: צעטייל אַ גאַנצן פסוק. לעוועל 6: ביי יעדן וואָרט — שטעלט מען זיך אָפ אָדער גייט מען ווייטער?"
-    :"Level 5: divide a whole posuk. Level 6: at every word - stop, or keep going?"));
-  host.appendChild(top);
+  /* the white box with the four levels at a glance is gone (board,
+     2026-12-22): the same chart is in the כללים section */
   [0,1,2,3].forEach(li=>{
     const st=TSETS[li],lk=li>cap,lv=li+1;
     host.appendChild(fold("tl_"+st.id,(yi?"לעוועל ":"Level ")+lv+" · "+TCLASS[lv].he+" — "+(yi?TCLASS[lv].yi:TCLASS[lv].en),"",box=>{
@@ -495,7 +476,7 @@ function trLearn(){
           const r=el("div","note",trRef(ex.p));r.style.textAlign="center";c.appendChild(r);
           c.appendChild(trLine(ex.p,{lit:ex.wi,cut:[ex.wi]}));}
         else if(s.ex)c.appendChild(el("div","note",(yi?"נישטאָ אין די פסוקים דאָ. למשל: ":"Not in the pesukim here. For example: ")+s.ex));
-        if(sid==="sl")c.appendChild(el("div","help "+lang,yi?"דער לעצטער וואָרט פון יעדן פסוק — דער פסוק ענדיגט זיך.":"The last word of every posuk - the posuk ends."));
+        if(sid==="sl")c.appendChild(el("div","help "+lang,yi?"דער לעצטער וואָרט פון יעדן פסוק — דער פסוק ענדיגט זיך.":"The last word of every possuk - the possuk ends."));
         if(sid==="pa")c.appendChild(el("div","help "+lang,(yi?"פַּשְׁטָא ":"Pashta ")+tpw().pashtaWhere+". "+tpw().kadma));
         if(sid==="ys")c.appendChild(el("div","help "+lang,(yi?"יְתִיב ":"Yesiv ")+tpw().yesivWhere+". "+tpw().mahpach));
         if(sid==="lg")c.appendChild(el("div","help "+lang,yi?"אַ מֻנַּח מיט אַ פסיק (׀) נאָכן וואָרט — אַ קליינער סטאָפ.":"A munach with a line (׀) after the word - a small stop."));
@@ -620,12 +601,12 @@ function trRulesFold(){
   ]:[
     "Some trop marks say STOP. Everything else keeps going.",
     "The stops fall into four levels, from the strongest to the weakest (see below).",
-    "A posuk has only ONE esnachta - the biggest stop inside it, splitting it into two halves. Sof posuk ends it. (A short posuk sometimes has no esnachta at all.)",
+    "A possuk has only ONE esnachta - the biggest stop inside it, splitting it into two halves. Sof possuk ends it. (A short possuk sometimes has no esnachta at all.)",
     "Inside each half there are smaller stops, and inside those, smaller again. Find the big stop first.",
     "Pashta sits at the END of the word. The same shape on the letter you stress is kadma - and kadma does not stop.",
     "Yesiv sits BEFORE the start of the word. The same shape inside the word is mahpach - and mahpach does not stop.",
     "A word with no trop of its own is joined to the next word by a maqaf (־). The two are read as one.",
-    "Why it matters: where you stop changes what the posuk means. Teitch each piece as a piece."];
+    "Why it matters: where you stop changes what the possuk means. Teitch each piece as a piece."];
   host.appendChild(fold("rl_trop",yi?"וואו שטעלט מען זיך אָפ — טעמים מפסיקים":"Where to stop - the stop signs","",box=>{
     const ol=document.createElement("ol");ol.className="trrules";
     ol.setAttribute("dir",yi?"rtl":"ltr");
@@ -659,7 +640,7 @@ function trPosukCut(p){
    own title stands in until he names it) */
 BANDS[V_TROP]={g:"linear-gradient(135deg,#C2410C,#F97316)",ink:0,
   icon:"M8.3 2h7.4L22 8.3v7.4L15.7 22H8.3L2 15.7V8.3zm.8 9v2h5.8v-2z"};
-BANDSUB[V_TROP]=["וואו מען שטעלט זיך אָפ אין אַ פסוק","Where to stop in a posuk"];
+BANDSUB[V_TROP]=["וואו מען שטעלט זיך אָפ אין אַ פסוק","Where to stop in a possuk"];
 T.yi.tabs[V_TROP]="טעמים מפסיקים";
 /* on the strip right after בנינים, and one of the Learn row when that is on */
 if(TABORDER.indexOf(V_TROP)<0)TABORDER.splice(TABORDER.indexOf(4)+1,0,V_TROP);

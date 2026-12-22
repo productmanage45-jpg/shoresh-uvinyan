@@ -403,7 +403,7 @@ function teitchSpans(txt,tk){
 }
 /* The letter in front is part of the teitch. Where the teitch comes from the
    word underneath - בָּאָרֶץ out of אֶרֶץ - the שימוש letters still have to be
-   said, or a boy reads "land" where the pasuk says "in the land". A בַּ לַ כַּ
+   said, or a boy reads "land" where the possuk says "in the land". A בַּ לַ כַּ
    A word the program has its own entry for already says the whole thing -
    לֵאמֹר is "אַזוי צו זאָגן", not "צו" + "אַזוי צו זאָגן" - so only a teitch
    borrowed from the word underneath gets the letter put in front of it. */

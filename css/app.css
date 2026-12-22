@@ -2582,3 +2582,13 @@ body:not(.lesson) .hostsec>:first-child{margin-top:14px}
 .wellogo img{width:150px;height:150px;object-fit:contain}
 .wellogoname{font-family:var(--f-disp);font-size:2.2rem;line-height:1.1;color:#002957}
 @media (max-width:600px){.brandtree{width:32px;height:32px}.wellogo img{width:120px;height:120px}.wellogoname{font-size:1.9rem}}
+/* the seven binyanim run right to left in both languages - pink on the right,
+   indigo on the left (board, 2026-12-22) - and the arrows point across: the
+   doer's arrow toward the one it is done to, and back */
+.bgrid{direction:rtl}
+[dir="ltr"] .bgrid>.fold{direction:ltr}
+.bgrid>.fold>summary .fi svg{transform:scaleX(-1)}
+.hotkey>div>i{font-family:inherit;font-size:inherit;margin:0}
+/* the level a shoresh belongs to, circled in the card's corner */
+.lvbadge{position:absolute;top:8px;inset-inline-end:8px;width:22px;height:22px;border-radius:50%;
+  border:1.5px solid var(--root,#0E9E6E);color:var(--root,#0E9E6E);font:700 .72rem/19px var(--f-en);text-align:center;background:#fff}

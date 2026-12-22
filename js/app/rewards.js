@@ -191,10 +191,16 @@ function levelPicker(sets,sel,idsOf,onChange){
   const lab=el("div","note",(lang==="yi"?"לעוועל ":"Level ")+names);
   lab.style.cssText="flex:1 1 100%;margin:0";
   bar.appendChild(lab);
-  const mk=(t,fn)=>{if(cap<1||sets.simple)return;const b=el("button","pbtn",t);b.type="button";b.onclick=fn;bar.appendChild(b);};
-  mk(tr().upto,()=>{const hi=Math.min(Math.max.apply(null,sel),cap);sel.length=0;for(let i=0;i<=hi;i++)sel.push(i);resync();});
-  mk(tr().alllv,()=>{sel.length=0;for(let i=0;i<=cap;i++)sel.push(i);resync();});
-  mk(tr().onelv,()=>{const hi=Math.min(Math.max.apply(null,sel),cap);sel.length=0;sel.push(hi);resync();});
+  /* one all-or-nothing button (board, 2026-12-22); he taps single levels
+     after that if he wants. Nothing picked is not a choice, so "deselect all"
+     leaves the newest open level - the one he is working on. */
+  if(cap>=1&&!sets.simple){
+    const all=sel.length>=cap+1;
+    const b=el("button","pbtn",all?tr().lvNone:tr().lvAll);b.type="button";
+    b.setAttribute("aria-pressed",all?"true":"false");
+    b.onclick=()=>{sel.length=0;if(all)sel.push(cap);else for(let i=0;i<=cap;i++)sel.push(i);resync();};
+    bar.appendChild(b);
+  }
   host.appendChild(bar);
   host.appendChild(levelPath(sets,sel,st=>{
       const ids=idsOf(st);
@@ -229,8 +235,12 @@ function rootMeanQ(r){
 function shoreshList(roots){
   if(!roots.length)return;
   const byRoot=famWords();
-  host.appendChild(el("h2","sec",lang==="yi"?"די שרשים פון דעם לעוועל":"The shoroshim in this level"));
+  /* which level each shoresh belongs to, for the number in its corner */
+  const lvOf={};SHSETS.forEach((st,i)=>st.roots.forEach(r=>{if(!(r in lvOf))lvOf[r]=i+1;}));
+  /* it folds closed (board, 2026-12-22); open the first time */
   const g=el("div");
+  host.appendChild(fold("shlist",(lang==="yi"?"די שרשים פון דעם לעוועל":"The shoroshim in this level")+" ("+roots.length+")","",
+    box=>{box.appendChild(g);},true,2));
   g.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px";
   roots.forEach(r=>{
     const d=(rec&&rec.skills["r_"+r])||{a:0,c:0,st:0,m:false};
@@ -240,6 +250,8 @@ function shoreshList(roots){
     dot.style.cssText="position:absolute;top:10px;inset-inline-start:10px;width:9px;height:9px;border-radius:50%;background:"+
       (d.m?"var(--good)":(d.a?"var(--eitan)":"var(--line)"));
     c.appendChild(dot);
+    if(lvOf[r]){const lb=el("span","lvbadge",String(lvOf[r]));
+      lb.title=(lang==="yi"?"לעוועל ":"Level ")+lvOf[r];c.appendChild(lb);}
     const t=el("div",null,shTxt(r));
     t.style.cssText="font-family:var(--f-heb);font-size:1.7rem;font-weight:700;direction:rtl;text-align:center;color:var(--root);line-height:1.4";
     c.appendChild(t);
@@ -260,7 +272,6 @@ function shoreshList(roots){
     pw.appendChild(pips(d));c.appendChild(pw);
     g.appendChild(c);
   });
-  host.appendChild(g);
 }
 /* the items themselves, so he can see exactly what this level holds */
 function itemChips(items){
@@ -697,7 +708,7 @@ const MEDALS=(function(){
      shrinks can never leave a rung stranded above it. */
   [1,3,8,20].filter(n=>n<=PKP_TOP).forEach(n=>out.push(
     mk("pk","pkp",n,(n===1?"איין פסוק":n+" פסוקים"),
-       (n===1?"One posuk":n+" pesukim"),"","")));
+       (n===1?"One possuk":n+" pesukim"),"","")));
   out.push(mk("sh","pre",AFXN.pre,"אַלע תחיליות","Every prefix",gotten,got2));
   out.push(mk("sh","suf",AFXN.suf,"אַלע סופיות","Every ending",gotten,got2));
   /* No אַלע on the top rung any more. It counts nine of the eleven that sit
@@ -727,7 +738,7 @@ const MEDALS=(function(){
     {const nA=TSIGN.filter(s=>!s.noAsk).length;
     out.push(mk("tm","tsg",nA,"אַלע "+nA+" סטאָפ־צייכנס","All "+nA+" stop signs",gotten,got2));}
     [1,5,15,40,100,250].forEach(n=>out.push(mk("tm","tsp",n,
-      (n===1?"איין פסוק צעטיילט":n+" פסוקים צעטיילט"),(n===1?"One posuk divided":n+" pesukim divided"),"","")));
+      (n===1?"איין פסוק צעטיילט":n+" פסוקים צעטיילט"),(n===1?"One possuk divided":n+" pesukim divided"),"","")));
   }
   /* Points are a lifetime total that never goes down, so a ladder with a top
      is a family that one day stops meaning anything - and the boy who reaches
@@ -762,7 +773,7 @@ const MEDALS=(function(){
     et:["זמן־שאַרפשיסער","Tense Sharpshooter"],
     bn:["בנין־בויער","Binyan Builder"],
     tm:["סטאָפ־מייסטער","Stop Master"],
-    pk:["פסוק־טייטשער","Posuk Translator"],
+    pk:["פסוק־טייטשער","Possuk Translator"],
     pt:["נאָכאַנאַנד־העלד","Streak Hero"]};
   const ROM=["I","II","III","IV","V","VI","VII","VIII"];
   /* a tier is per ladder, by how far up it the medal sits - a family can hold

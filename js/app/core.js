@@ -576,7 +576,7 @@ function mlFlash(txt){
   document.body.appendChild(n);
   setTimeout(()=>{try{n.remove();}catch(e){}},2200);
 }
-/* the חומש section is gone; "figure out the posuk" stands in its place
+/* the חומש section is gone; "figure out the possuk" stands in its place
    and it is open to every boy. */
 function tabOpen(i){return true;}
 /* FX.tabs: the seven learning sections - the Posuk, Words, Shoresh,
@@ -770,7 +770,7 @@ function dropPick(key,label,items,isOn,toggle,onAll){
   return d;
 }
 const BANDSUB=[
- ["אַ פסוק וואָס דו האָסט נאָך נישט געלערנט","A posuk you have not learned yet"],
+ ["אַ פסוק וואָס דו האָסט נאָך נישט געלערנט","A possuk you have not learned yet"],
  ["{NW} ווערטער אין {NL} לעוועלס","{NW} words in {NL} levels"],
  ["{NR} שרשים, און די תחיליות און סופיות","{NR} roots, plus prefixes and endings"],
  ["פיר קאַרטלעך, ניין קעסטלעך אין יעדערן","Four charts, nine cards each"],

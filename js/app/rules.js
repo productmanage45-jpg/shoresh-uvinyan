@@ -1491,26 +1491,49 @@ function viewRules(){
 /* Related klalim under one button - his board, 2026-12-21: "all the prefix
    and suffix rules under one button, which opens the sub-rules". Built AFTER
    the folds, by moving them, so no rule's own code changed. */
+const BT_SMALL=["a","an","the","and","or","but","of","at","in","on","to","by","for","from","as","is"];
+function bookTitle(t){
+  let first=true;const ws=String(t).match(/[A-Za-z][A-Za-z']*/g)||[];let n=0;
+  return String(t).replace(/[A-Za-z][A-Za-z']*/g,w=>{
+    const lo=w.toLowerCase();n++;
+    const keep=!first&&n<ws.length&&BT_SMALL.indexOf(lo)>=0&&lo!=="is";
+    first=false;
+    return keep?lo:w.charAt(0).toUpperCase()+w.slice(1);
+  });
+}
 function rlGroup(){
   const yi=lang==="yi";
+  /* in the order of the sections across the top (board, 2026-12-22), with
+     book-title names; the leftover word rules come last */
   const G=[
-    {k:"affix",yi:"תחיליות און סופיות",en:"Prefixes and suffixes",ids:["rl_0","rl_1","rl_2","rl_3","rl_4","rl_5","rl_6","rl_9"]},
-    {k:"shoresh",yi:"געפינען דעם שורש",en:"Finding the shoresh",ids:["rl_7","rl_8"]},
-    {k:"verb",yi:"גוף און זמן",en:"Person and tense",ids:["rl_groups"]},
+    {k:"shoresh",yi:"געפינען דעם שורש",en:"Finding the Shoresh",ids:["rl_7","rl_8"]},
+    {k:"affix",yi:"תחיליות און סופיות",en:"Prefixes & Suffixes",ids:["rl_0","rl_1","rl_2","rl_3","rl_4","rl_5","rl_6","rl_9"]},
+    {k:"verb",yi:"גוף און זמן",en:"Person & Tense",ids:["rl_groups"]},
     {k:"bin",yi:"בנינים",en:"Binyanim",ids:["rl_bin7","rl_binhow","rl_dagesh","rl_five"]},
-    {k:"words",yi:"ווערטער",en:"Words",ids:["rl_10","rl_smichus"]},
-    {k:"trop",yi:"טעמים מפסיקים",en:"Stop signs",ids:["rl_trop"]}];
+    {k:"trop",yi:"טעמים מפסיקים",en:"Stop Signs",ids:["rl_trop"]},
+    {k:"words",yi:"נאָך כללים",en:"Additional Rules",ids:["rl_10","rl_smichus"]}];
   const kids=Array.prototype.slice.call(host.children).filter(x=>x.tagName==="DETAILS"&&x.dataset&&x.dataset.k);
+  if(!kids.length)return;
+  const mark=document.createComment("rg");host.insertBefore(mark,kids[0]);
+  const out=[];
   G.forEach(g=>{
     const items=g.ids.map(id=>kids.filter(x=>x.dataset.k===id)[0]).filter(Boolean);
-    /* one rule alone is already one button - nothing to group */
-    if(items.length<2)return;
-    const mark=document.createComment("rg");host.insertBefore(mark,items[0]);
-    items.forEach(x=>{x.parentNode.removeChild(x);x.classList.add("subfold");});
-    const gf=fold("rg_"+g.k,(yi?g.yi:g.en)+" ("+items.length+")","",box=>{
-      const w=el("div","rgbox");items.forEach(x=>w.appendChild(x));box.appendChild(w);},false,7);
-    host.replaceChild(gf,mark);
+    if(!items.length)return;
+    items.forEach(x=>{if(x.parentNode)x.parentNode.removeChild(x);});
+    /* one rule alone is already one button - it only takes the group's name */
+    if(items.length<2){const t=items[0].querySelector("summary .foldt");if(t)t.textContent=yi?g.yi:g.en;out.push(items[0]);return;}
+    items.forEach(x=>x.classList.add("subfold"));
+    out.push(fold("rg_"+g.k,(yi?g.yi:g.en)+" ("+items.length+")","",box=>{
+      const w=el("div","rgbox");items.forEach(x=>w.appendChild(x));box.appendChild(w);},false,7));
   });
+  /* anything not in a group stays, after them */
+  kids.forEach(x=>{if(x.parentNode===host)out.push(x);});
+  out.forEach(x=>{if(x.parentNode)x.parentNode.removeChild(x);host.insertBefore(x,mark);});
+  host.removeChild(mark);
+  /* every title reads like a book title in English; the Hebrew in a title
+     keeps its own direction */
+  if(!yi)host.querySelectorAll("summary .foldt").forEach(t=>{
+    t.innerHTML=hebIsolate(bookTitle(t.textContent));});
 }
 /* ---------- סמיכות, the part that has no exceptions ---------- */
 const SMICHUS=[

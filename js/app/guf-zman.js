@@ -254,9 +254,11 @@ function verbBoard(){
   });
   host.appendChild(grid);
   const k=el("div","note hotkey");k.style.marginTop="12px";
-  k.appendChild(el("i",null,"תִּי"));
-  /* the Hebrew sample ran straight into the English sentence with no gap */
-  k.appendChild(document.createTextNode(" "+tr().hotkey));
+  /* the sentence starts with the red words themselves, and the no-red-letter
+     case is a paragraph of its own (board, 2026-12-22) */
+  const p1=el("div");p1.appendChild(el("i",null,tr().hotred));
+  p1.appendChild(document.createTextNode(tr().hotkey));k.appendChild(p1);
+  const p2=el("div",null,tr().hotkey2);p2.style.marginTop="8px";k.appendChild(p2);
   host.appendChild(k);
   host.appendChild(whyNote("allsame",tr().allsame));
 }

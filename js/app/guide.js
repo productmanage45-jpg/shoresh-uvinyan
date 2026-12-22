@@ -102,9 +102,9 @@ function TOURSTEPS(){
   /* the section opens on two squares now; this step shows them, the next
      two open the translating room */
   {go:tab(0,()=>{fpRoom=null;fpOpen=-1;fpClear();}),only:0,sel:".fptwo",
-   t:yi?"דער פסוק":"The Posuk",
+   t:yi?"דער פסוק":"The Possuk",
    b:yi?("צוויי וועגן צו לערנען אַ פסוק. „טייטש דעם פּסוק“ — קלאַפּ אויף אַ וואָרט און שרייב וואָס עס מיינט. „"+gameName("pasuk").replace(/[?!]+\s*$/,"")+"“ — שטעל צוזאַמען אַ גאַנצן פסוק מיט זיין טייטש.")
-       :("Two ways to learn a posuk. \u201cTranslate the posuk\u201d \u2014 tap a word and write what it means. \u201c"+gameName("pasuk").replace(/[?!]+\s*$/,"")+"\u201d \u2014 put a whole posuk together with its teitch.")},
+       :("Two ways to learn a possuk. \u201cTranslate the possuk\u201d \u2014 tap a word and write what it means. \u201c"+gameName("pasuk").replace(/[?!]+\s*$/,"")+"\u201d \u2014 put a whole possuk together with its teitch.")},
   /* Written fresh against the real section, replacing the two steps parked on
      2026-12-10. The old pair described the חומש tab as it used to work - "every
      word with its teitch underneath", which is the opposite of how דער פסוק
@@ -126,9 +126,9 @@ function TOURSTEPS(){
   /* the Posuk section opens on two squares (teitch / build); the parts these
      two steps point at are inside the teitch room, so the step opens it */
   {go:tab(0,()=>{fpRoom="tr";fpOpen=-1;fpClear();}),only:0,sel:".fpsk",
-   t:yi?"טייטש דעם פּסוק":"Translate the posuk",
+   t:yi?"טייטש דעם פּסוק":"Translate the possuk",
    b:yi?"אַ פסוק וואָס דו האָסט נאָך נישט געלערנט. ער הויבט זיך אָן גאַנץ גרוי, און קיין פאַרב קומט נישט אַריין איידער דו האָסט געענטפערט. אַזוי ווערט דער פסוק דיינער."
-       :"A posuk you have not learned yet. It starts out all grey, and no color comes in before you have answered for it. That is how the posuk becomes yours."},
+       :"A possuk you have not learned yet. It starts out all grey, and no color comes in before you have answered for it. That is how the possuk becomes yours."},
   /* He said describing it was unclear - show it being done. Step one opens
      the first word of the posuk the way a tap does and types its teitch into
      the box, letter by letter; step two picks a letter the way tapping one
@@ -160,10 +160,10 @@ function TOURSTEPS(){
    t:yi?"בנינים":"Binyanim",
    b:yi?"די פאַרב זאָגט ווער עס באַקומט די פּעולה: ראָז \u2014 ער טוט. בלוי \u2014 מען טוט צו אים. טערקיז \u2014 ער טוט צו זיך. יעדע רייע איז אַ פּאָר."
        :"The color says who the action lands on: pink \u2014 he does it. Indigo \u2014 it is done to him. Teal \u2014 he does it to himself. Every row is a pair."},
-  {go:tab(V_TROP),sel:".trtable",
+  {go:tab(V_TROP),sel:".fold[data-k^=\"tl_\"]",
    t:yi?"טעמים מפסיקים":"Stop signs",
    b:yi?"די טעמים וואָס שטעלן זיך אָפּ זיינען אין פיר מדריגות, פון דעם שטאַרקסטן אָפּשטעל ביז דעם שוואַכסטן — קיסרים, מלכים, משנים און שלישים. נאָך דעם טיילסטו אַליין אַ גאַנצן פסוק."
-       :"The trop marks that stop come in four levels, from the strongest stop to the weakest \u2014 emperors, kings, dukes and counts. After that you divide a whole posuk yourself."},
+       :"The trop marks that stop come in four levels, from the strongest stop to the weakest \u2014 emperors, kings, dukes and counts. After that you divide a whole possuk yourself."},
   {go:tab(V_RULES),sel:"details.fold",
    t:yi?tr().tabs[V_RULES]:"Rules",
    b:yi?"די כללים הינטער די ווערטער, צעטיילט לויט נושאים. דריק אויף אַ נושא און ער עפנט זיך."

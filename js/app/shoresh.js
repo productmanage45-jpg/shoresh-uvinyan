@@ -846,21 +846,19 @@ function affixDrill(){
    the strip. The games stay in שפּילן, under the שימושים topic. */
 function viewAffix(){
   host.appendChild(sectionBand(8));
-  const sm=el("div","scopebar");sm.style.marginTop="14px";
-  [["afl",tr().afxList],["afd",tr().testBtn]].forEach(m=>{
-    const b=el("button","pbtn",m[1]);b.type="button";
-    b.setAttribute("aria-pressed",aMode===m[0]?"true":"false");
-    b.onclick=()=>{aMode=m[0];lsSet("amode",m[0]);if(m[0]==="afd")buildAq();render();};sm.appendChild(b);});
-  host.appendChild(sm);
+  /* laid out like שורש (board, 2026-12-22): the levels sit on the page itself,
+     one button starts the test, and the chart is underneath - no "chart /
+     test" switch with the levels hidden behind the test side */
+  aMode="afd";
   levelPicker(ASETS,aLvl,aIdsOf,()=>{lsSet("asel",aLvl);syncAfx();buildAq();});
-  if(syncAfx())buildAq();
+  if(syncAfx()||!aq)buildAq();
   const nmr=el("div","chiprow");
   nmr.appendChild(el("span","chiplab",lang==="yi"?"דער לעוועל:":"This level:"));
   aLvl.slice().sort((a,b)=>a-b).forEach(i=>
     nmr.appendChild(el("span","chip",lang==="yi"?AGROUPS[i].he:AGROUPS[i].en)));
   host.appendChild(nmr);
-  if(aMode==="afd"){affixDrill();return;}
-  affixLearn();
+  affixDrill();
+  if(!lessonOn)affixLearn();
 }
 function viewShoresh(){
   shoreshDrill();
