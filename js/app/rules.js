@@ -1154,8 +1154,8 @@ function viewHome(){
      anything at all, and then it is gone. */
   if(rec&&!rec.guest&&!hasStarted()&&!rec.placed&&!(FX.teacher&&!melamed))
     door("dpl",P_STAR,"linear-gradient(140deg,#7C5CFF,#B14BE0)",tr().place,
-      lang==="yi"?"אַ קורצע אַרבעט — זי זאָגט בלויז וואו אָנצוהויבן"
-                 :"A short test - it only says where to begin",
+      lang==="yi"?"געפין אויס וואו דו האַלטסט — דו דאַרפסט נישט אָנהויבן פון אָנהייב"
+                 :"Find out where you're holding - no need to start from the beginning",
       ()=>{atHome=false;fromHome=true;plQ=null;subView="place";render();});
   /* the Play door is gone: it did exactly what the Games tab right above it
      does. His call, 2026-12-22. */

@@ -140,7 +140,47 @@ function plBuild(){
       }
     });
   });
-  plIdx=0;plPick=null;plRight=0;plBase=plQ.length;plConfirmed=0;
+  plIdx=0;plPick=null;plRight=0;plBase=plQ.length;plConfirmed=0;plApplied=false;
+}
+let plApplied=false;
+/* What the check found becomes his: on every track the levels open up to the
+   one it placed him on, and everything in the levels BELOW that one counts as
+   mastered - he has shown he knows it, so he does not have to work through
+   it again. The level he lands on itself is still his to master. His call,
+   2026-12-22. Nothing is ever taken away here: a second try that lands lower
+   leaves what the first one gave. */
+function plApply(){
+  const lw=plLevelOf("words"),lr=plLevelOf("shoresh"),la=plLevelOf("affix"),
+        lv=plLevelOf("verb"),lb=plLevelOf("binyan");
+  const upto=n=>{const o=[];for(let k=0;k<=n;k++)o.push(k);return o;};
+  if(rec&&!rec.guest){
+    if(!rec.unl||typeof rec.unl!=="object")rec.unl={};
+    const up=(k,v)=>{rec.unl[k]=Math.max(rec.unl[k]||0,Math.max(0,v));};
+    up("words",lw);up("roots",lr);up("affix",la);up("cells",lv);up("binyan",lb);
+    const give=(sets,idsOf,n)=>{
+      for(let i=0;i<n&&i<sets.length;i++)(idsOf(sets[i])||[]).forEach(id=>{
+        let k=rec.skills[id];
+        if(!k)k=rec.skills[id]={a:0,c:0,st:0,m:false};
+        /* mastered, with no spaced review set: a boy placed at level 20
+           would otherwise get hundreds of words back for review in two days */
+        if(!k.m){k.m=true;k.st=Math.max(k.st||0,4);k.em=1;delete k.rv;}
+      });
+    };
+    give(VSETS,st=>st.words.map(w=>"w_"+w.k),lw);
+    give(SHSETS,st=>st.roots.map(r=>"r_"+r),lr);
+    give(ASETS,aIdsOf,la);
+    give(GSETS,gIdsOf,lv);
+    give(BSETS,bIdsOf,lb);
+    rec.placed=today();
+    queueSave();
+  }
+  vsSel=upto(lw);
+  shSel=upto(lr);
+  aLvl=upto(la);lsSet("asel",aLvl);syncAfx();
+  gLvl=upto(lv);lsSet("gsel",gLvl);syncVg();
+  vtSel=lv>=2?[0,1,2]:[0,1];
+  bLvl=upto(lb);lsSet("bsel",bLvl);syncBinPick();
+  dq=null;vq=null;bq=null;
 }
 /* Walk up from the bottom and stop at the first level he did not hold.
    A lucky guess high up must not place him there - better a shade too
@@ -214,8 +254,8 @@ function viewPlacement(){
       c.appendChild(el("div","plhi",(yi?"ברוך הבא, ":"Welcome, ")+(rec.name||"")+"!"));
       c.appendChild(el("h2","plt",tr().place));
       c.appendChild(el("div","plsub",yi
-        ?"איידער דו הויבסט אָן, טו אַ קורצע אַרבעט. זי ציילט נישט — זי זאָגט בלויז פון וואו אָנצוהויבן, אַז דו זאָלסט נישט לערנען וואָס דו קענסט שוין."
-        :"Before you start, take a short test. It does not count - it only finds where to begin, so you do not learn again what you already know."));
+        ?"טו די קורצע אַרבעט, כדי מיר זאָלן געפינען וואו דו האַלטסט. אַזוי דאַרפסטו נישט אָנהויבן פון אָנהייב — וואָס דו קענסט שוין, ווערט גלייך געציילט."
+        :"Take this short test so we can find out where you're holding. That way you don't have to start from the beginning - what you already know counts right away."));
       const go=el("button","btn plgo",tr().placeGo);go.type="button";
       go.onclick=()=>{plBuild();render();try{window.scrollTo({top:0});}catch(e){}};
       c.appendChild(go);
@@ -280,8 +320,14 @@ function viewPlacementBody(){
        to be able to finish the whole check, press צוריק, and find the door
        still standing on the home screen as though he had never taken it. */
     if(rec&&!rec.guest&&!rec.placed){rec.placed=today();queueSave();}
+    /* the levels it found are his the moment he finishes - not only if he
+       presses the button below */
+    if(!plApplied){plApplied=true;plApply();}
     const c=el("div","card");const box=el("div","gover");
     box.appendChild(el("div","lbl",tr().plStart));
+    box.appendChild(el("div","note",lang==="yi"
+      ?"אַלץ וואָס איז פאַר די לעוועלס ווערט שוין געציילט ווי געקענט."
+      :"Everything before these levels now counts as known."));
     const list=el("div");list.style.cssText="margin:12px 0 14px;text-align:start";
     plRows().forEach(r=>{
       const row=el("div");
@@ -298,27 +344,7 @@ function viewPlacementBody(){
        tuned to this boy in one tap */
     const use=el("button","btn",tr().placeUse);use.type="button";
     use.onclick=()=>{
-      const lw=plLevelOf("words"),lr=plLevelOf("shoresh"),la=plLevelOf("affix"),
-            lv=plLevelOf("verb"),lb=plLevelOf("binyan");
-      const upto=n=>{const o=[];for(let k=0;k<=n;k++)o.push(k);return o;};
-      /* Choosing which levels to drill is not the same as opening them.
-         The high-water mark goes on his record too, or he walks out of the
-         check and the program still starts him at level 1. It has to go on
-         first: the binyan and affix lists are poured out of it. */
-      if(rec&&!rec.guest){
-        if(!rec.unl||typeof rec.unl!=="object")rec.unl={};
-        const up=(k,v)=>{rec.unl[k]=Math.max(rec.unl[k]||0,Math.max(0,v));};
-        up("words",lw);up("roots",lr);up("affix",la);up("cells",lv);up("binyan",lb);
-        rec.placed=today();
-        queueSave();
-      }
-      vsSel=upto(lw);
-      shSel=upto(lr);
-      aLvl=upto(la);lsSet("asel",aLvl);syncAfx();
-      gLvl=upto(lv);lsSet("gsel",gLvl);syncVg();
-      vtSel=lv>=2?[0,1,2]:[0,1];
-      bLvl=upto(lb);lsSet("bsel",bLvl);syncBinPick();
-      dq=null;vq=null;bq=null;
+      plApply();
       fq=null;mq=null;aq=null;plQ=null;subView=null;
       if(fromHome){atHome=true;fromHome=false;view=1;}
       else view=1;
