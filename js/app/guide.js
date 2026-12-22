@@ -12,6 +12,35 @@ function qvis(sel){
   for(let i=0;i<secs.length;i++){const e=secs[i].querySelector(sel);if(e)return e;}
   return document.querySelector(sel);
 }
+/* the two acted-out Posuk steps. Run on every look until the posuk has
+   loaded: open its first word as a tap would, and for the second step also
+   pick that word's first letter as tapping it would. */
+function tourOpenWord(piece){
+  if(typeof CH==="undefined"||!CH||typeof fpHere!=="function")return;
+  const p=fpHere();if(!p)return;
+  let ch=false;
+  if(fpOpen<0){const a=fpAnchors(p);if(!a.length)return;fpOpen=a[0];fpClear();ch=true;}
+  if(piece&&!Object.keys(fpSel).length){fpSel={};fpSel[fpOpen+":0"]=1;ch=true;}
+  if(!piece&&Object.keys(fpSel).length){fpSel={};ch=true;}
+  if(ch)render();
+}
+function tourTypeDemo(seq){
+  const inp=document.querySelector(".fpin");if(!inp)return;
+  let txt="";
+  try{
+    const p=fpHere(),pk=CH[p.pi],vv=pk.v[p.vi];
+    const g=(tgOf(pk,vv)||[]).find(x=>x&&x[0]===fpOpen);
+    if(g&&g[2])txt=lang==="yi"?String(g[2]):((TGEN&&TGEN[g[2]])||"");
+  }catch(e){}
+  if(!txt)return;
+  inp.value="";let k=0;
+  const step=()=>{
+    if(seq!==tourSeq||!inp.isConnected)return;
+    inp.value=txt.slice(0,++k);
+    if(k<txt.length)setTimeout(step,110);
+  };
+  setTimeout(step,500);
+}
 function TOURSTEPS(){
   const yi=lang==="yi";
   const home=()=>{lessonOn=false;fromHome=false;atHome=true;subView=null;gSel=null;};
@@ -66,7 +95,7 @@ function TOURSTEPS(){
          +(FX.onebar?"":" Under it is a task \u2014 tap it and it takes you right there."))},
   /* the section opens on two squares now; this step shows them, the next
      two open the translating room */
-  {go:tab(0,()=>{fpRoom=null;}),only:0,sel:".fptwo",
+  {go:tab(0,()=>{fpRoom=null;fpOpen=-1;fpClear();}),only:0,sel:".fptwo",
    t:yi?"דער פסוק":"The Posuk",
    b:yi?("צוויי וועגן צו לערנען אַ פסוק. „טייטש דעם פּסוק“ — קלאַפּ אויף אַ וואָרט און שרייב וואָס עס מיינט. „"+gameName("pasuk").replace(/[?!]+\s*$/,"")+"“ — שטעל צוזאַמען אַ גאַנצן פסוק מיט זיין טייטש.")
        :("Two ways to learn a posuk. \u201cTranslate the posuk\u201d \u2014 tap a word and write what it means. \u201c"+gameName("pasuk").replace(/[?!]+\s*$/,"")+"\u201d \u2014 put a whole posuk together with its teitch.")},
@@ -90,14 +119,25 @@ function TOURSTEPS(){
      all, and he can see them. */
   /* the Posuk section opens on two squares (teitch / build); the parts these
      two steps point at are inside the teitch room, so the step opens it */
-  {go:tab(0,()=>{fpRoom="tr";}),only:0,sel:".fpsk",
+  {go:tab(0,()=>{fpRoom="tr";fpOpen=-1;fpClear();}),only:0,sel:".fpsk",
    t:yi?"טייטש דעם פּסוק":"Translate the posuk",
    b:yi?"אַ פסוק וואָס דו האָסט נאָך נישט געלערנט. ער הויבט זיך אָן גאַנץ גרוי, און קיין פאַרב קומט נישט אַריין איידער דו האָסט געענטפערט. אַזוי ווערט דער פסוק דיינער."
        :"A posuk you have not learned yet. It starts out all grey, and no color comes in before you have answered for it. That is how the posuk becomes yours."},
-  {go:tab(0,()=>{fpRoom="tr";}),only:0,sel:".fpq",
+  /* He said describing it was unclear - show it being done. Step one opens
+     the first word of the posuk the way a tap does and types its teitch into
+     the box, letter by letter; step two picks a letter the way tapping one
+     does. Nothing is checked or saved: the typing never reaches fpTyped, and
+     the word closes again when the guide moves on. */
+  {go:tab(0,()=>{fpRoom="tr";fpClear();}),only:0,sel:"div.card:has(>.fpin)",
+   prep:()=>tourOpenWord(false),demo:tourTypeDemo,
    t:yi?"ווי אַזוי מען ענטפערט":"How you answer",
-   b:yi?"קלאַפּ אויף אַ וואָרט און שרייב וואָס עס מיינט. דאַרפסטו נאָר אַ שטיקל — קלאַפּ אויף די אותיות אַליין. און אַז מען קען דיין ענטפער נישט נאָכקוקן, זאָגט מען דיר דאָס גלייך און ווייזט דיר דעם טייטש — קיין רויטער X באַקומסטו דערפאַר נישט."
-       :"Tap a word and write what it means. If you want just a piece, tap the letters themselves. And if your answer cannot be checked, you are told so right away and shown the teitch — you never get a red X for it."},
+   b:yi?("קלאַפּ אויף אַ וואָרט, און עס עפנט זיך דאָ אונטן. שרייב וואָס עס מיינט, און דריק „"+tr().check+"“.")
+       :("Tap a word and it opens down here. Write what it means and press \u201c"+tr().check+"\u201d.")},
+  {go:tab(0,()=>{fpRoom="tr";fpClear();}),only:0,sel:".fpbig",
+   prep:()=>tourOpenWord(true),above:true,
+   t:yi?"נאָר אַ שטיקל":"Just a piece",
+   b:yi?"דאַרפסטו נאָר אַ שטיקל? קלאַפּ אויף די אותיות אַליין — זיי לייכטן אויף, און דו שרייבסט וואָס נאָר דאָס שטיקל מיינט. און אַז מען קען דיין ענטפער נישט נאָכקוקן, זאָגט מען דיר דאָס גלייך און ווייזט דיר דעם טייטש — קיין רויטער X באַקומסטו דערפאַר נישט."
+       :"Want just a piece? Tap the letters themselves \u2014 they light up, and you write what only that piece means. And if your answer cannot be checked, you are told so right away and shown the teitch \u2014 you never get a red X for it."},
   {go:tab(2),sel:".rtree",
    t:yi?"שורש":"Shoresh",
    b:yi?"יעדעס וואָרט וואַקסט אַרויס פון זיין שורש, ווי צווייגן פון אַ וואָרצל. דאָ לערנסטו געפינען דעם שורש אין אַ וואָרט — די אותיות וואָס בלייבן, אונטער אַלע אותיות וואָס מען האָט צוגעלייגט."
@@ -168,10 +208,10 @@ let TOUR=null,ti=-1;
 /* The guide walks him through every tab, so by the time he closes it he is
    nowhere near where he started - he opened it in the middle of a game and
    was thrown out onto the home screen. Where he was is kept and given back. */
-let tourBack=null;
+let tourBack=null,tourSeq=0;
 function tourSnap(){
   tourBack={view:view,subView:subView,atHome:atHome,fromHome:fromHome,
-            lessonOn:lessonOn,gSel:gSel,gTopic:gTopic,fpRoom:fpRoom};
+            lessonOn:lessonOn,gSel:gSel,gTopic:gTopic,fpRoom:fpRoom,fpOpen:fpOpen};
 }
 function tourShow(i){
   if(!TOUR)TOUR=TOURSTEPS();
@@ -196,12 +236,21 @@ function tourShow(i){
   $("#tour").setAttribute("dir",tr().dir);
   const dd=$("#bdots");dd.innerHTML="";
   TOUR.forEach((_,j)=>{const x=document.createElement("i");if(j===i)x.className="on";dd.appendChild(x);});
-  setTimeout(()=>{
+  /* the posuk room loads its posuk after it opens, so on a slow line the
+     box is not there yet when the step looks for it; keep looking for a few
+     seconds (it lit up only on coming Back, once the posuk was loaded) */
+  const mine=++tourSeq;
+  const look=(tries)=>{
+    if(mine!==tourSeq||ti!==i)return;
+    if(s.prep){try{s.prep();}catch(e){}}
     const el=qvis(s.sel);
+    if(!el&&s.sel&&tries>0){tourPos();setTimeout(()=>look(tries-1),150);return;}
     if(el){try{el.scrollIntoView({block:el.getBoundingClientRect().height>innerHeight*.55?"start":"center",
       behavior:REDUCED?"auto":"smooth"});}catch(e){}}
     setTimeout(tourPos,el?360:0);
-  },60);
+    if(el&&s.demo)setTimeout(()=>s.demo(mine),360);
+  };
+  setTimeout(()=>look(40),60);
 }
 function tourPos(){
   if(ti<0||!TOUR)return;
@@ -215,6 +264,9 @@ function tourPos(){
   sp.style.left=(r.left-pd)+"px";sp.style.top=top+"px";
   sp.style.width=(r.width+pd*2)+"px";sp.style.height=Math.max(0,bot-top)+"px";
   let y=bot+12;if(y+bh>H-12)y=top-bh-12;if(y<12)y=Math.max(12,H-bh-12);
+  /* a step can ask for the bubble above, so what appears just under the
+     lit part (the line "you are writing for the letters you picked") shows */
+  if(s.above&&top-bh-12>=12)y=top-bh-12;
   let x=r.left+r.width/2-bw/2;x=Math.max(12,Math.min(W-bw-12,x));
   b.style.left=x+"px";b.style.top=y+"px";
 }
@@ -224,12 +276,12 @@ function tourEnd(){
   tourGo(()=>{
     if(bk){
       view=bk.view;subView=bk.subView;atHome=bk.atHome;fromHome=bk.fromHome;
-      lessonOn=bk.lessonOn;gTopic=bk.gTopic;fpRoom=bk.fpRoom;
+      lessonOn=bk.lessonOn;gTopic=bk.gTopic;fpRoom=bk.fpRoom;fpOpen=bk.fpOpen;fpClear();
       /* the tour's tab hops stopped whatever was running, so a game he was in
          the middle of comes back at the start rather than not at all */
       gSel=bk.gSel;G=null;
       }else{
-      lessonOn=false;fromHome=false;atHome=true;subView=null;gSel=null;fpRoom=null;
+      lessonOn=false;fromHome=false;atHome=true;subView=null;gSel=null;fpRoom=null;fpOpen=-1;fpClear();
     }
   });
   try{window.scrollTo({top:0});}catch(e){}
