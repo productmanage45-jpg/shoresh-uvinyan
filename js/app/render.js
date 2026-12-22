@@ -102,14 +102,21 @@ function viewBadges(){
   host.appendChild(badgeWall());
 }
 function viewReport(){
+  /* Redesigned (his call, 2026-12-22): a header with the boy's name, four
+     clear numbers, where he holds in each section, and then one card per
+     section in the Learn row's order - what needs work first, with a small
+     meter, and what he knows as chips that fold away when there are many. */
+  const yi=lang==="yi";
   host.appendChild(learnerBar());
-  const back=el("button","btn ghost",tr().repBack);back.type="button";
+  const r=reportRows(),LAB=CATLAB();
+
+  /* ---- header ---- */
+  const hd=el("div","rp-hero");
+  const top=el("div","rp-top");
+  const back=el("button","rp-back",tr().repBack);back.type="button";
   back.onclick=()=>{subView=null;render();};
-  const hr=el("div","chiprow");hr.appendChild(back);
-  /* One button, and it hands him a .pdf file. If the page cannot be
-     photographed for any reason, it saves the same sheet as html rather than
-     leaving him with a button that does nothing. */
-  const dl=el("button","btn",tr().repPdf);dl.type="button";
+  top.appendChild(back);
+  const dl=el("button","rp-pdf",tr().repPdf);dl.type="button";
   const base=(rec.name||"talmid").replace(/[\\/:*?"<>|]/g,"").trim()||"talmid";
   dl.onclick=async()=>{
     const was=dl.textContent;
@@ -122,10 +129,8 @@ function viewReport(){
       dl.textContent=tr().repSaved;
       setTimeout(()=>{dl.disabled=false;dl.textContent=was;},2400);
     };
-    try{
-      const blob=await reportPDF();
-      await give(blob,"pdf");
-    }catch(e){
+    try{ const blob=await reportPDF(); await give(blob,"pdf"); }
+    catch(e){
       if(e&&e.code==="declined"){dl.disabled=false;dl.textContent=was;return;}
       try{ await give(reportHTML(true),"html"); }
       catch(e2){
@@ -134,78 +139,114 @@ function viewReport(){
       }
     }
   };
-  hr.appendChild(dl);
-  host.appendChild(hr);
-  /* i10: the title used to be a bare span wedged between צוריק and the big
-     purple PDF button, the plainest thing on a row of two buttons. It is the
-     name of the screen, so it gets the same heading every other section on
-     this page already uses. */
-  host.appendChild(el("h2","sec",tr().report));
+  top.appendChild(dl);hd.appendChild(top);
+  hd.appendChild(el("div","rp-eye",tr().report));
+  hd.appendChild(el("div","rp-name",rec.name||""));
+  const meta=el("div","rp-meta");
+  meta.appendChild(el("span",null,new Date().toLocaleDateString(yi?"he-IL":"en-US",{year:"numeric",month:"long",day:"numeric"})));
+  const mc=medCount(rec);
+  if(mc)meta.appendChild(el("span","rp-pill","★ "+mc+" "+tr().badges));
+  hd.appendChild(meta);
+  host.appendChild(hd);
 
-  const r=reportRows();
-  const sum=el("div","card");
-  const f=el("div","facts rep5");
-  [[tr().repKnows,String(r.knows.length)],
-   [tr().repNeeds,String(r.needs.length)],[tr().dueLab,String(dueTotal())],
-   [tr().stBest,String(rec.bestStreak||0)]].forEach(x=>{
-    const d2=el("div","fact");d2.appendChild(el("div","k",x[0]));d2.appendChild(el("div","v",x[1]));f.appendChild(d2);});
-  sum.appendChild(f);host.appendChild(sum);
+  /* ---- four numbers ---- */
+  const P_OK="M9.6 16.2L5.4 12 4 13.4l5.6 5.6 12-12L20.2 5.6z";
+  const P_WORK="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v6h-2V7zm0 8v2h-2v-2z";
+  const P_DUE="M12 4V1L7.5 5.5 12 10V7a5 5 0 11-5 5H5a7 7 0 107-7z";
+  const P_RUN="M13.5.7s.7 2.6.7 4.7c0 2-1.3 3.6-3.3 3.6S7.5 7.4 7.5 5.4l.03-.36C5.5 7.4 4.3 10.5 4.3 13.8a7.7 7.7 0 0015.4 0C19.7 8.4 17.1 3.6 13.5.7z";
+  const st=el("div","rp-stats");
+  [[r.knows.length,tr().repKnows,"ok",P_OK],[r.needs.length,tr().repNeeds,"work",P_WORK],
+   [dueTotal(),tr().dueLab,"due",P_DUE],[rec.bestStreak||0,tr().stBest,"run",P_RUN]].forEach(x=>{
+    const c=el("div","rp-stat "+x[2]);
+    const ic=el("span","rp-sic");ic.appendChild(svg(x[3]));c.appendChild(ic);
+    c.appendChild(el("b",null,nFmt(x[0])));
+    c.appendChild(el("span","rp-slab",x[1]));
+    st.appendChild(c);});
+  host.appendChild(st);
 
-  /* where he is holding, ladder by ladder */
-  host.appendChild(el("h2","sec",tr().repWhere));
-  const lg2=el("div","card");lg2.style.padding="12px 14px";
+  /* ---- where he holds ---- */
+  host.appendChild(el("h2","rp-h2",tr().repWhere));
+  const lw=el("div","rp-card rp-ladders");
   r.ladders.forEach(L=>{
-    const row=el("div");row.style.cssText="display:flex;align-items:center;gap:10px;padding:5px 0";
-    const n=el("div",null,L.n);n.style.cssText="flex:0 0 9em;font-weight:700;font-size:.92rem";
-    row.appendChild(n);
-    const bar=el("div","hbar");bar.style.cssText="flex:1 1 auto;margin:0";
-    const fi=el("i");fi.style.width=Math.round(100*L.done/L.of)+"%";bar.appendChild(fi);
-    row.appendChild(bar);
-    const t=el("div",null,tr().lvlOf.replace("{a}",L.at).replace("{b}",L.of));
-    t.style.cssText="flex:0 0 auto;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums";
-    row.appendChild(t);
-    lg2.appendChild(row);});
-  host.appendChild(lg2);
+    const row=el("div","rp-lrow");
+    const bd=BANDS[L.v];
+    const ic=el("span","rp-lic");if(bd){ic.style.background=bd.g;ic.appendChild(svg(bd.icon));}
+    row.appendChild(ic);
+    const mid=el("div","rp-lmid");
+    const ln=el("div","rp-lname");ln.appendChild(el("span",null,L.n));
+    ln.appendChild(el("span","rp-lat",tr().lvlOf.replace("{a}",L.at).replace("{b}",L.of)));
+    mid.appendChild(ln);
+    const bar=el("div","rp-bar");const fi=el("i");
+    fi.style.width=Math.max(L.done?4:0,Math.round(100*L.done/L.of))+"%";
+    if(bd)fi.style.background=bd.g;
+    bar.appendChild(fi);mid.appendChild(bar);
+    mid.appendChild(el("div","rp-lsub",yi?(L.done+" פון "+L.of+" לעוועלס געענדיגט"):(L.done+" of "+L.of+" levels finished")));
+    row.appendChild(mid);
+    lw.appendChild(row);});
+  host.appendChild(lw);
 
-  /* Both halves read the same way now: a heading per topic, then its chips.
-     "קען שוין" used to be one heap of a hundred and twenty. */
-  const LAB=CATLAB();
-  host.appendChild(el("h2","sec",tr().repKnows));
-  const ksecs=Object.keys(r.kSec);
-  if(!ksecs.length)host.appendChild(el("div","note",tr().repNothing));
-  else{
-    host.appendChild(whyNote("weakHint",tr().weakHint));
-    ksecs.forEach(k=>{
-      const h3=el("div","k2",(LAB[k]||k)+"  \u00b7  "+r.kSec[k].length);
-      h3.style.marginTop="10px";host.appendChild(h3);
-      const row=el("div","chiprow");
-      r.kSec[k].slice(0,60).forEach(x=>{
-        const c=pill(x.n+"  "+x.c+"/"+x.a);
-        c.style.background="var(--good-bg)";c.style.color="var(--good)";row.appendChild(c);});
-      host.appendChild(row);});}
-
-  /* "he is shaky" is useless as eighty chips in a heap - a melamed wants to
-     know WHICH of the five things is shaky */
-  host.appendChild(el("h2","sec",tr().repNeeds));
-  const secs=Object.keys(r.bySec);
-  if(!secs.length)host.appendChild(el("div","note",tr().repNothing));
-  else secs.forEach(k=>{
-    const h3=el("div","k2",(LAB[k]||k)+" \u00b7 "+r.bySec[k].length);
-    h3.style.marginTop="10px";host.appendChild(h3);
-    const row=el("div","chiprow");
-    r.bySec[k].slice(0,60).forEach(x=>{
-      const c=pill(x.n+"  "+x.c+"/"+x.a);
-      c.style.background="var(--bad-bg)";c.style.color="var(--bad)";row.appendChild(c);});
-    host.appendChild(row);});
+  /* ---- one card per section ---- */
+  host.appendChild(el("h2","rp-h2",yi?"יעדער טייל":"Section by section"));
+  const grid=el("div","rp-secs");
+  let any=false;
+  REPSEC.forEach(S=>{
+    const kn=[],nw=[];
+    S.cats.forEach(c=>{(r.kSec[c]||[]).forEach(x=>kn.push(x));(r.bySec[c]||[]).forEach(x=>nw.push(x));});
+    if(!kn.length&&!nw.length)return;
+    any=true;
+    nw.sort((x,y)=>(x.c/x.a)-(y.c/y.a));
+    const bd=BANDS[S.v];
+    const card=el("div","rp-sec");
+    if(bd){card.style.setProperty("--sg",bd.g);card.style.setProperty("--sink",bandInk(S.v));
+      card.style.setProperty("--stint",bandTint(S.v));card.style.setProperty("--swash",bandWash(S.v));}
+    const h=el("div","rp-sech");
+    const ic=el("span","rp-lic");if(bd){ic.style.background=bd.g;ic.appendChild(svg(bd.icon));}
+    h.appendChild(ic);
+    h.appendChild(el("span","rp-secn",repSecName(S.v)));
+    const cnt=el("span","rp-secc");
+    cnt.appendChild(el("span","ok",kn.length+" "+(yi?"קען":"known")));
+    if(nw.length)cnt.appendChild(el("span","work",nw.length+" "+(yi?"דאַרף אַרבעט":"to work on")));
+    h.appendChild(cnt);card.appendChild(h);
+    const body=el("div","rp-secb");
+    if(nw.length){
+      body.appendChild(el("div","rp-sub work",tr().repNeeds));
+      const ul=el("div","rp-needs");
+      /* the weakest first, eight at a time */
+      const NL=8;
+      const drawN=(all)=>{ul.textContent="";
+        nw.slice(0,all?nw.length:NL).forEach(x=>{
+          const row=el("div","rp-need");
+          const n=el("span","rp-nn");n.innerHTML=hebIsolate(String(x.n));row.appendChild(n);
+          const m=el("span","rp-meter");const mi=el("i");mi.style.width=Math.round(100*x.c/Math.max(1,x.a))+"%";
+          m.appendChild(mi);row.appendChild(m);
+          row.appendChild(el("span","rp-sc",x.c+"/"+x.a));
+          ul.appendChild(row);});
+        if(nw.length>NL){const mb=el("button","rp-more",all?(yi?"ווייניקער":"Show less"):(yi?("אַלע "+nw.length):("Show all "+nw.length)));
+          mb.type="button";mb.style.alignSelf="flex-start";mb.onclick=()=>drawN(!all);ul.appendChild(mb);}};
+      drawN(false);
+      body.appendChild(ul);
+    }
+    if(kn.length){
+      body.appendChild(el("div","rp-sub ok",tr().repKnows));
+      const wrap=el("div","rp-chips");
+      const LIM=18;
+      const draw=(all)=>{wrap.textContent="";
+        kn.slice(0,all?kn.length:LIM).forEach(x=>{const c=el("span","rp-chip");c.innerHTML=hebIsolate(String(x.n));wrap.appendChild(c);});
+        if(kn.length>LIM){const mb=el("button","rp-more",all?(yi?"ווייניקער":"Show less"):(yi?("אַלע "+kn.length):("Show all "+kn.length)));
+          mb.type="button";mb.onclick=()=>draw(!all);wrap.appendChild(mb);}};
+      draw(false);body.appendChild(wrap);
+    }
+    card.appendChild(body);grid.appendChild(card);
+  });
+  if(!any){const e=el("div","rp-card rp-empty",yi?"ער האָט נאָך נישט אָנגעהויבן — דער באַריכט וועט זיך אָנפילן ווי ער לערנט.":"Nothing yet - the report fills in as he learns.");grid.appendChild(e);}
+  host.appendChild(grid);
 
   if(r.parked.length){
-    host.appendChild(el("h2","sec",tr().repParked));
-    const row=el("div","chiprow");
-    r.parked.forEach(w=>{
-      const c=pill(w.t+"  \u00b7  "+teitch(w));
-      c.style.background="var(--shimush-bg)";c.style.color="var(--shimush)";
-      c.style.fontFamily="var(--f-heb)";row.appendChild(c);});
-    host.appendChild(row);}
+    host.appendChild(el("h2","rp-h2",tr().repParked));
+    const pc=el("div","rp-card");const wrap=el("div","rp-chips");
+    r.parked.forEach(w=>{const c=el("span","rp-chip park");
+      c.appendChild(el("b",null,w.t));c.appendChild(document.createTextNode(" · "+teitch(w)));wrap.appendChild(c);});
+    pc.appendChild(wrap);host.appendChild(pc);}
 }
 
 /* ---------- render ---------- */

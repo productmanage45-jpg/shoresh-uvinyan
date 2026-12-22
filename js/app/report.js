@@ -1,7 +1,24 @@
 "use strict";
 /* ---------- a Knows / Needs Work report ---------- */
 const CATLAB=()=>({words:tr().tpWords,roots:tr().tpShoresh,cells:tr().tpVerb,
-  binyan:tr().tpBin,affix:tr().tpAffix,shimush:tr().catShimush,grammar:tr().catGram});
+  binyan:tr().tpBin,affix:tr().tpAffix,shimush:tr().catShimush,grammar:tr().catGram,
+  trop:(lang==="yi"?"טעמים מפסיקים":"Stop signs")});
+/* the report's sections, in the Learn row's order: each one gathers the skill
+   kinds that belong to it and wears that section's colours */
+const REPSEC=[
+  {v:1,cats:["words"]},{v:2,cats:["roots"]},{v:8,cats:["affix","shimush"]},
+  {v:9,cats:["trop"]},{v:3,cats:["cells","grammar"]},{v:4,cats:["binyan"]}];
+function repSecName(v){
+  if(v===9)return lang==="yi"?"טעמים מפסיקים":"Stop signs";
+  return ({1:tr().tpWords,2:tr().tpShoresh,8:tr().tpAffix,3:tr().tpVerb,4:tr().tpBin})[v]||tr().tabs[v];
+}
+/* the PDF lists its topics in the same order */
+function repOrder(groups){
+  const o={};const want=[];REPSEC.forEach(x=>x.cats.forEach(c=>want.push(c)));
+  want.forEach(k=>{if(groups[k])o[k]=groups[k];});
+  Object.keys(groups).forEach(k=>{if(!o[k])o[k]=groups[k];});
+  return o;
+}
 /* Where he is holding on each ladder - the one thing a parent asks and the
    chip lists never answered. */
 function ladderRows(){
@@ -10,11 +27,13 @@ function ladderRows(){
     let done=0;for(let i=0;i<sets.length;i++)if(levelDone(sets,idsOf,i))done++;
     L.push({n:nm,at:Math.min(cap+1,sets.length),of:sets.length,done:done});
   };
-  add(tr().tpWords,VSETS,st=>st.words.map(w=>"w_"+w.k));
-  add(tr().tpShoresh,SHSETS,st=>st.roots.map(r=>"r_"+r));
-  add(tr().tpVerb,GSETS,gIdsOf);
-  add(tr().tpBin,BSETS,bIdsOf);
-  add(tr().tpAffix,ASETS,aIdsOf);
+  add(tr().tpWords,VSETS,st=>st.words.map(w=>"w_"+w.k));L[L.length-1].v=1;
+  add(tr().tpShoresh,SHSETS,st=>st.roots.map(r=>"r_"+r));L[L.length-1].v=2;
+  add(tr().tpAffix,ASETS,aIdsOf);L[L.length-1].v=8;
+  if(typeof TSETS!=="undefined"&&typeof tIdsOf==="function"){
+    add(repSecName(9),TSETS,tIdsOf);L[L.length-1].v=9;}
+  add(tr().tpVerb,GSETS,gIdsOf);L[L.length-1].v=3;
+  add(tr().tpBin,BSETS,bIdsOf);L[L.length-1].v=4;
   return L;
 }
 function parkedWords(){
@@ -405,8 +424,8 @@ function reportHTML(forPrint){
     /* ===== reference pages ===== */
     "<div class=\"pad flow\">"+
     "<div class=\"shoulder\">"+esc(rec.name)+"<i>"+esc(tr().report)+"</i></div>"+
-    block("k",tr().repKnows,r.kSec,r.knows.length,false)+
-    block("w",tr().repNeeds,r.bySec,r.needs.length,true)+
+    block("k",tr().repKnows,repOrder(r.kSec),r.knows.length,false)+
+    block("w",tr().repNeeds,repOrder(r.bySec),r.needs.length,true)+
     (r.parked.length
       ? '<section class="sec p"><h2>'+esc(tr().repParked)+
         '<i class="cnt">'+r.parked.length+"</i></h2><ul class=\"lst two\">"+
