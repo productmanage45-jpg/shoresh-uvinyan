@@ -248,10 +248,10 @@ function viewMastery(){
       advs.forEach(s2=>rowFor(s2,box));
     },false,7));
   }
-  /* what to do now first, then the tabs in their own order —
-     ווערטער, שורש, גוף און זמן, בנינים — and the medals last */
+  /* what to do now first, then the sections in the Learn row's order —
+     ווערטער, שורש, תחיליות און סופיות, טעמים מפסיקים, גוף און זמן, בנינים */
   const FORDER=["badges","weak","words","c_shoresh","roots","c_shimush","affix",
-                "c_grammar","binyan","trop","adv"];
+                "trop","c_grammar","binyan","adv"];
   FD.sort((a,b)=>{const x=FORDER.indexOf(a.dataset.k),y=FORDER.indexOf(b.dataset.k);
     return (x<0?99:x)-(y<0?99:y);});
   /* nine strips down a page is a long scroll of nothing. As tiles they fit on

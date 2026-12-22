@@ -431,7 +431,7 @@ const MFAM={
    parts are FOR - a boy takes a posuk apart with everything the other five
    families taught him. Teal: it is not one of the four letter roles, so it
    must not borrow any of their colours. */
-const MFORD=["wd","rt","sh","et","bn","tm","pk","pt"];
+const MFORD=["wd","rt","sh","pk","tm","et","bn","pt"];
 /* the icons. One per family, and the shoresh one is drawn rather than filled
    because three letter-tiles with roots under them says what a shoresh is and
    a trophy says nothing. */

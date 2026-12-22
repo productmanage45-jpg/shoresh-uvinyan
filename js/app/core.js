@@ -559,7 +559,7 @@ const tabsEl=$("#tabs");
 /* The strip is drawn in TABORDER, not in index order: a boy opens the program
    to play and to see where he holds, so those two come first. The numbers are
    still the view indexes, so nothing else has to move. */
-const TABORDER=[5,6,0,1,2,8,3,4,7];
+const TABORDER=[5,6,1,2,8,0,9,3,4,7];
 /* "melamed": a teacher, tutor or admin is signed in on this computer (not a
    boy on his own PIN). It used to be a switch in settings behind a code, for a
    חומש section that is gone; the staff sign-in answers the question now. Only
@@ -585,7 +585,7 @@ function tabOpen(i){return true;}
    Learn the seven sit as a second row of tabs right under the bar, each in
    its own colour with its name, so it is plain how to move between them.
    The Learn tab opens whichever of the seven he was in last. */
-const LEARNV=[0,1,2,8,3,4,9];
+const LEARNV=[1,2,8,0,9,3,4];
 const LEARN_BAND={g:"linear-gradient(135deg,#5B3FE0,#8B6CFF)",
   icon:"M12 3L1 9l11 6 9-4.9V17h2V9zM5 13.2v4L12 21l7-3.8v-4L12 17z"};
 function learnLast(){const v=lsGet("lastlearn");return LEARNV.indexOf(v)>=0?v:LEARNV[0];}
