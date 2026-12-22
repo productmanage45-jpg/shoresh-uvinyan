@@ -385,7 +385,7 @@ test('no two site files declare the same top-level name', () => {
   // in another file silently replaces the first - the rules tab broke that way
   const R = path.join(__dirname, '..');
   const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
-  const files = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(f => !/^http/.test(f));
+  const files = [...html.matchAll(/<script src="([^"?]+)(?:\?v=[0-9a-f]+)?"/g)].map(m => m[1]).filter(f => !/^http/.test(f));
   const seen = new Map(), dups = [];
   for (const f of files) {
     const t = fs.readFileSync(path.join(R, f), 'utf8');

@@ -3,7 +3,7 @@
   "private": true,
   "description": "Shoresh u'Binyan website. No build step: the site is the files as they are. This file is only for the automatic tests.",
   "scripts": {
-    "test": "node --test --test-concurrency=1 tests/app.test.js tests/db.test.js tests/accounts.test.js"
+    "test": "node --test --test-concurrency=1 tests/app.test.js tests/db.test.js tests/accounts.test.js tests/stamp.test.js"
   },
   "devDependencies": {
     "pg": "^8.23.1",
