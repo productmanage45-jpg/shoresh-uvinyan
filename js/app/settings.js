@@ -94,6 +94,7 @@ function openSettings(){
   }
   box.appendChild(r4);
 
+
   if(rec&&!rec.guest&&teacherOK){
     if(setMode==="ren"){
       const row=el("div","sacts");
@@ -143,6 +144,21 @@ function openSettings(){
       dl.onclick=()=>{setMode="del";openSettings();};
       row.appendChild(rn);row.appendChild(dl);box.appendChild(row);
     }
+  }
+
+  /* "where am I holding" - always here, so a boy who skipped it, or who has
+     moved on faster than the program knows, can take it at any time. It only
+     ever adds mastery, so taking it again cannot cost him anything. */
+  if(rec&&!rec.guest){
+    const rp=el("div","setrow last");
+    rp.appendChild(el("span","slab",tr().place));
+    const pb=el("button","btn ghost",lang==="yi"?"טו די אַרבעט":"Take the test");pb.type="button";
+    pb.id="setplace";pb.style.cssText="padding:6px 14px;font-size:.9rem;margin-inline-start:10px";
+    pb.onclick=()=>{closeSettings();
+      if(G&&typeof gStop==="function"){gStop();gSel=null;}
+      lessonOn=false;atHome=false;fromHome=true;plQ=null;subView="place";
+      render();try{window.scrollTo({top:0});}catch(e){}};
+    rp.appendChild(pb);box.appendChild(rp);
   }
 
   /* signing out was only on the first screen; it belongs here too */

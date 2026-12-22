@@ -359,6 +359,14 @@ test('a new boy meets the "where am I holding" test over everything, can say not
   await page.reload();
   await page.locator('#tabs .tab:visible').first().waitFor();
   assert.equal(await page.locator('.plfirst').count(), 0, 'after a reload it does not force itself again');
+  // but settings always has it, for a boy who skipped it by mistake
+  await page.evaluate(() => { if (ti >= 0) tourEnd(); mark(['w_kol'], true); render(); });
+  assert.equal(await page.locator('.door.dpl').count(), 0, 'once he has started, the door is gone');
+  await page.locator('#setbtn').click();
+  await page.locator('#setscrim #setplace').click();
+  assert.equal(await page.locator('#setscrim').count(), 0, 'settings closes');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.locator('.bcopts .bcopt').first().waitFor();
   assert.deepEqual(page.errors, []);
   await page.context().close();
 });
