@@ -1941,9 +1941,15 @@ html{font-size:17px}
 .mdc.on{background:radial-gradient(circle at 36% 28%,var(--panel),var(--mfb) 62%,var(--mfb));
   border:3px solid var(--mf);box-shadow:inset 0 1px 0 #ffffff80,0 3px 0 var(--mfd)}
 .mdc svg{width:calc(var(--d,58px)*.46);height:calc(var(--d,58px)*.46)}
-.mpip{position:absolute;bottom:-8px;inset-inline:0;display:flex;gap:3px;justify-content:center}
-.mpip i{width:7px;height:7px;border-radius:50%;background:var(--line);
-  box-shadow:0 0 0 2px var(--panel)}
+/* the three dots stand under the medal, never on it: 6px below its edge
+   (--bw is the disc's own border), with the room for them kept in the margin
+   so a row centres the medal and its dots together */
+.mdc.dots{--bw:2px;margin-bottom:11px}
+.mdc.dots.on{--bw:3px}
+.mdc.dots.hasimg{--bw:0px}
+.med .mdc.dots{margin-bottom:19px}
+.mpip{position:absolute;top:calc(100% + var(--bw) + 6px);inset-inline:0;display:flex;gap:4px;justify-content:center}
+.mpip i{width:5px;height:5px;border-radius:50%;background:var(--line);flex:none}
 .mpip i.f{background:var(--mf)}
 .mnm{font-family:var(--f-heb);font-weight:700;font-size:.86rem;line-height:1.3;margin-top:11px}
 .med.on .mnm{color:var(--mf)}
@@ -1992,7 +1998,6 @@ html{font-size:17px}
    filled - plainly not won yet, plainly a medal. */
 .mrail .mdc:not(.on){border:2px dashed var(--mf);background:var(--panel2)}
 .mrail .mdc:not(.on) svg{fill:var(--mf);opacity:.55}
-.mrail .mdc:not(.on) .mpip i{box-shadow:0 0 0 2px var(--panel)}
 .mrail .rn{font-weight:800;color:var(--mf);direction:ltr;unicode-bidi:isolate;
   font-size:.84rem;flex:none}
 /* the moment. It used to appear in a back room and a boy could win one
@@ -2352,9 +2357,8 @@ button.gtask:focus-visible{outline:2px solid var(--eitan);outline-offset:2px}
 .mdc.hasimg{background:none!important;border:0!important;box-shadow:none!important;overflow:visible}
 .mdc.hasimg::before,.mdc.hasimg::after{display:none!important}
 .mdc.hasimg>svg,.mdc.hasimg>.mi{display:none!important}
-.mdc .mdimg{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;filter:drop-shadow(0 3px 4px #0003)}
+.mdc .mdimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #0003)}
 .mdc:not(.on) .mdimg{filter:grayscale(1) opacity(.38)}
-.mdc.hasimg .mpip{z-index:2}
 
 /* WEBSITE: the real hourglass */
 .glass.hgreal{position:relative;width:clamp(130px,34vw,180px);aspect-ratio:2/3;height:auto}
