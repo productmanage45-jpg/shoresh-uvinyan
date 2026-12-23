@@ -15,11 +15,10 @@
                  from the boys unless teacher mode is on
      onebar    - the second goal bar under the medal bar only on home/games
      short     - lessons cut to 15 questions
-     gamestop  - in Games, the settings come above the games, not below
      plain     - error box and tutor label in plain words
      hero      - home: the purple band is just his name, medals and streak;
                  each section card shows its own level and where it sits   */
-const FX_ALL=["go","tabs","teacher","onebar","short","gamestop","plain","hero"];
+const FX_ALL=["go","tabs","teacher","onebar","short","plain","hero"];
 const FX=(function(){
   const cfg=window.SHORESH_CONFIG||{};
   const on={};
