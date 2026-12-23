@@ -12,8 +12,9 @@ Originally built as a Claude artifact; this is the website version, with:
 - **Boys sign in on their own** with their class code, their name and a 4-number PIN,
   at school or at home, and stay signed in on that computer until they sign out.
   Admins, and a boy's own teachers and tutors, see his PIN on the class page, to remind him.
-- **The class** screen: add / remove students, set each one's starting level,
-  and (admins) make classes, add staff, assign teachers and tutors.
+- **The class** screen: add / remove students, fix names and PINs, see the level each one has
+  reached in every section (the test places him, and he earns the rest), and
+  (admins) make classes, add staff, assign teachers and tutors.
 - Progress is saved in Supabase, so it is the same on every computer.
 
 ## Files

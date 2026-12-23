@@ -197,6 +197,39 @@ test('an admin fixes names: a boy, a teacher, an admin; a teacher taken off his 
   assert.deepEqual(p.errors, []);
 });
 
+test('the class page shows the level each boy has reached, and nobody can pick it', { skip }, async () => {
+  const id = (await q("select id from shoresh_students where name = 'Moshe'"))[0].id;
+  const was = (await q("select data from shoresh_docs where path = 'progress/' || $1", [id]))[0].data;
+  // the test placed him: words level 3, shoroshim level 2; a level picked by
+  // hand before (binyanim 2) still counts, so nobody is moved down
+  await q("update shoresh_docs set data = data || $2::jsonb where path = 'progress/' || $1",
+    [id, JSON.stringify({ placed: '2026-12-01', unl: { words: 2, roots: 1 } })]);
+  await q("insert into shoresh_docs (path, coll, data) values ('levels/' || $1, 'levels', '{\"binyan\":1}')", [id]);
+  const levels = async p => p.locator('.tstu', { hasText: 'Moshe' }).locator('.tlv').evaluateAll(
+    els => Object.fromEntries(els.map(e => [e.querySelector('.tlvn').textContent, e.querySelector('b').textContent.split(' of ')[0]])));
+  for (const who of ['admin@x.org', 't1@x.org']) {
+    const p = await as(who);
+    await classPage(p);
+    const row = p.locator('.tstu', { hasText: 'Moshe' });
+    assert.deepEqual(await levels(p), { Words: 'Level 3', Shoroshim: 'Level 2', 'Prefixes & endings': 'Level 1',
+      'Person & tense': 'Level 1', Binyanim: 'Level 2', 'Stop signs': 'Level 1' });
+    // the only thing left to choose from a list is his class (an admin has several)
+    assert.equal(await row.locator('.tlvs select, .tlvs input, .tlvs button').count(), 0);
+    assert.deepEqual(await row.locator('select').evaluateAll(e => e.map(x => x.closest('.tlab').firstChild.textContent)),
+      who === 'admin@x.org' ? ['Class'] : []);
+    assert.equal(await row.getByRole('button', { name: /Edit the name/ }).count(), 1);
+    assert.equal(await row.locator('.welin.pin').count(), 1);
+    // he masters every word of level 3: the page moves him to level 4
+    await p.evaluate(sid => { const l = learners.find(x => x.id === sid); l.skills = l.skills || {};
+      VSETS[2].words.forEach(w => { l.skills['w_' + w.k] = { a: 4, c: 4, st: 4, m: true }; }); render(); }, id);
+    assert.equal((await levels(p)).Words, 'Level 4');
+    assert.deepEqual(p.errors, []);
+    await p.context().close();
+  }
+  await q("update shoresh_docs set data = $2 where path = 'progress/' || $1", [id, was]);
+  await q("delete from shoresh_docs where path = 'levels/' || $1", [id]);
+});
+
 test('someone signed in but not on the staff sees nothing', { skip }, async () => {
   const ctx = await browser.newContext();
   const p = await ctx.newPage();
