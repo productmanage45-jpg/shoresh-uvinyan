@@ -112,6 +112,7 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
   if(!(a.tlv&&Object.keys(a.tlv).length)&&b.tlv)a.tlv=b.tlv;
   if(!a.pin&&b.pin)a.pin=b.pin;
   if(!a.placed&&b.placed)a.placed=b.placed;
+  a.pln=Math.max(a.pln||0,b.pln||0);
   if(!a.plskip&&b.plskip)a.plskip=b.plskip;
   return a; }
 
@@ -124,7 +125,7 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
    state to a learner, add it here (with its empty value); checkSaveKeys()
    warns in the console about anything left out. */
 const SAVE_KEYS={name:"",skills:{},pts:0,streak:0,bestStreak:0,best:{},md:{},hw:{},fp:{},
-  pin:"",tlv:{},unl:{},placed:"",plskip:"",park:{},cst:{},skin:""};
+  pin:"",tlv:{},unl:{},placed:"",pln:0,plskip:"",park:{},cst:{},skin:""};
 /* on a learner but deliberately never saved */
 const LOCAL_KEYS={id:1,guest:1,updated:1};
 function pickSaved(r){
@@ -156,7 +157,7 @@ checkSaveKeys.told={};
      - anything else: this computer's value, the latest thing done.
    With no base at all (an old copy from before this existed), counts take
    the higher of the two rather than risk counting the same work twice. */
-const MERGE_ADD=/^(pts|skills\.[^.]+\.(a|c))$/;
+const MERGE_ADD=/^(pts|pln|skills\.[^.]+\.(a|c))$/;
 const MERGE_MAX=/^(bestStreak|best\.[^.]+|hw\.[^.]+)$/;
 function isPlainObj(v){return !!v&&typeof v==="object"&&!Array.isArray(v);}
 function sameVal(a,b){

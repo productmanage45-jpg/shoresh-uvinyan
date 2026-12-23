@@ -143,6 +143,13 @@ function plBuild(){
   plIdx=0;plPick=null;plRight=0;plBase=plQ.length;plConfirmed=0;plApplied=false;
 }
 let plApplied=false;
+/* He may finish the test twice: once to be placed, and once more in case he
+   rushed through it. After that it is gone from his account. Only a test
+   taken to the end counts, so "not now", or stopping in the middle, never
+   uses one up. A boy placed before finished tests were counted has used one. */
+const PLMAX=2;
+function plTimes(){return rec?Math.max(rec.pln||0,rec.placed?1:0):0;}
+function plLeft(){return rec&&rec.guest?PLMAX:Math.max(0,PLMAX-plTimes());}
 /* What the check found becomes his: on every track the levels open up to the
    one it placed him on, and everything in the levels BELOW that one counts as
    mastered - he has shown he knows it, so he does not have to work through
@@ -319,7 +326,7 @@ function viewPlacementBody(){
     /* reaching the end is what places him, not pressing the button. He used
        to be able to finish the whole check, press צוריק, and find the door
        still standing on the home screen as though he had never taken it. */
-    if(rec&&!rec.guest&&!rec.placed){rec.placed=today();queueSave();}
+    if(rec&&!rec.guest&&!plApplied){rec.pln=plTimes()+1;rec.placed=rec.placed||today();queueSave();}
     /* the levels it found are his the moment he finishes - not only if he
        presses the button below */
     if(!plApplied){plApplied=true;plApply();}
@@ -353,7 +360,7 @@ function viewPlacementBody(){
     const ag=el("button","btn ghost",tr().placeAgain);ag.type="button";
     ag.onclick=()=>{plBuild();render();};
     const row=el("div","row");row.style.cssText="justify-content:center;gap:8px;margin-top:4px";
-    row.appendChild(use);row.appendChild(ag);box.appendChild(row);
+    row.appendChild(use);if(plLeft()>0)row.appendChild(ag);box.appendChild(row);
     c.appendChild(box);host.appendChild(c);return;
   }
   const q=plQ[plIdx],c=el("div","card");

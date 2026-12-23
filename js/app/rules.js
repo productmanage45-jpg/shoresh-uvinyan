@@ -83,7 +83,7 @@ let fromHome=false;
    Now it opens here: type your name, or tap it if you are already in, and
    see the leaderboard. Once he has picked, the rest of the visit is as it was. */
 let welcomed=false;
-function enterAs(r){if(G&&typeof gStop==="function")gStop();flushSave();sess=null;medQ.length=0;mq=null;mFit=false;dq=null;dFit=false;revPlan=null;
+function enterAs(r){if(G&&typeof gStop==="function")gStop();flushSave();sess=null;plQ=null;medQ.length=0;mq=null;mFit=false;dq=null;dFit=false;revPlan=null;
   welcomed=true;rec=r;if(!r.guest)lsSet("cur",r.id);
   atHome=true;subView=null;lessonOn=false;fromHome=false;gSel=null;
   render();try{window.scrollTo({top:0});}catch(e){}}
