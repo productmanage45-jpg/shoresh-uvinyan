@@ -1105,19 +1105,14 @@ function sessShow(){
   if(ss.mast)row(tr().goalNew,"+"+ss.mast);
   if(ss.md)row(tr().goalMd,String(ss.md));
   box.appendChild(l);
-  /* Two buttons, because one that said "enough for today" and then dropped him
-     back into the drill was promising something it did not do - his finding,
-     2026-12-10: "i clicked it, and it just continued the drill." Now ווייטער
-     carries on and גענוג פאַר היינט takes him to the first screen, which is
-     where a sitting actually ends. */
+  /* One button, and it carries on. There is deliberately no "enough for today"
+     here: Torah never ends, so the app never tells a boy he has done enough.
+     A boy who has to stop uses the tabs, as always. */
   const go=el("button","mwgo",tr().mdGo);go.type="button";
   const shut=()=>{scrim.remove();};
   go.onclick=()=>{shut();render();};
-  const stop=el("button","mwgo ghost2",tr().goalEnough);stop.type="button";
-  stop.onclick=()=>{shut();atHome=true;fromHome=false;subView=null;render();try{window.scrollTo({top:0});}catch(e){}};
   scrim.onclick=(e)=>{if(e.target===scrim)go.onclick();};
   box.appendChild(go);
-  box.appendChild(stop);
   scrim.appendChild(box);
   document.body.appendChild(scrim);
   try{sWin();confetti(80);}catch(e){}
