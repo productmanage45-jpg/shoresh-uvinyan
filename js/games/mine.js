@@ -180,11 +180,13 @@ function viewGames(){
      it. בוי דעם וואָרט only ever does תחיליות and סופיות, and משפּחות only ever
      does shoroshim, so offering them against a topic they cannot drill was
      just a way of handing a boy the wrong thing. */
-  {const m=el("div","gmascot");
-   const mi=document.createElement("img");mi.src=ART+"cover_sheep.webp";mi.alt="";m.appendChild(mi);
-   m.appendChild(el("div","gbubble",lang==="yi"?"קלייב אַ שפיל — לאָמיר זיך שפילן!":"Pick a game - let's play!"));
-   host.appendChild(m);}
-  host.appendChild(el("h2","sec",tr().gTopicPick));
+  /* three numbered steps, in the order he needs them: what, which levels, and
+     only then the games. The levels used to sit under the games, and a boy
+     tapped a game without ever seeing he was still set to level 1. */
+  const step=(n,txt)=>{const h=el("h2","sec gstep");
+    h.appendChild(el("span","gstepn",String(n)));h.appendChild(el("span",null,txt));
+    host.appendChild(h);};
+  step(1,tr().gTopicPick);
   const tp=el("div","chiprow");
   /* same names, same order as the strip across the top */
   const TOPICS=[["words",tr().tpWords],["shoresh",tr().tpShoresh],["affix",tr().tpAffix],
@@ -196,16 +198,13 @@ function viewGames(){
     b.onclick=()=>{gTopic=o[0];lsSet("gtopic",o[0]);render();};
     tp.appendChild(b);});
   host.appendChild(tp);
-  /* FX.gamestop: what to play with sits right under the topic, above the
-     games, so he sets it before he taps a game rather than after */
-  if(FX.gamestop)gameScope();
+  const leveled=gTopic!=="verb"&&gTopic!=="affix";
+  step(2,leveled?tr().gLvlStep:tr().gPartStep);
+  const chips=gameScope();
+  host.appendChild(gameNow((TOPICS.filter(o=>o[0]===gTopic)[0]||TOPICS[0])[1]));
 
   const fits=GFITS[gTopic]||GFITS.words;
-  const h=el("h2","sec",tr().gTap);host.appendChild(h);
-  const sub=el("div","note");
-  sub.textContent=(lang==="yi"?"שפּילן פאַר ":"Games for ")+
-    (TOPICS.filter(o=>o[0]===gTopic)[0]||TOPICS[0])[1];
-  sub.style.marginTop="-4px";host.appendChild(sub);
+  step(3,tr().gTap);
   const grid=el("div","gpick");
   /* one hue per game, so no two tiles read the same across the room:
      blue, orange, violet, pink, green */
@@ -257,9 +256,38 @@ function viewGames(){
     grid.appendChild(b);
   });
   host.appendChild(grid);
-  /* the detail of what to play with comes last: on a phone the fifty word
-     levels would otherwise push the games right off the screen */
-  if(!FX.gamestop)gameScope();
+  /* the list of what is inside the chosen levels is only for looking at, and
+     it can be long, so it stays under the games */
+  if(chips&&chips.length)itemChips(chips);
+}
+/* 0,1,2,5 -> "1-3, 6" */
+function lvRanges(sets,sel){
+  const s=sel.slice().sort((a,b)=>a-b),out=[];
+  for(let i=0;i<s.length;i++){
+    let j=i;while(j+1<s.length&&s[j+1]===s[j]+1)j++;
+    out.push(i===j?String(sets[s[i]].n):sets[s[i]].n+"\u2013"+sets[s[j]].n);i=j;}
+  return out.join(", ");
+}
+/* the last line before the games: exactly what they will play with */
+function gameNow(topic){
+  const box=el("div","gnow");
+  box.appendChild(el("span","gnowl",tr().gNow));
+  const add=t=>{box.appendChild(el("b",null,t));};
+  const addLv=(sets,sel)=>{const b=el("b","gnowlv",(sel.length===1?tr().lvl:tr().lvls)+" ");
+    const n=el("bdi",null,lvRanges(sets,sel));n.dir="ltr";b.appendChild(n);box.appendChild(b);};
+  add(topic);
+  if(gTopic==="words"){
+    if(gMode==="hard")add(tr().gmHard);
+    else if(gMode==="pick")addLv(VSETS,vsSel);
+    else addLv(VSETS,VSETS.map((x,i)=>i).slice(0,topLevel()+1));
+    add(gPool().length+" "+tr().tpWords.toLowerCase());
+  }
+  else if(gTopic==="shoresh")addLv(SHSETS,shSel);
+  else if(gTopic==="binyan")addLv(BSETS,bLvl);
+  else if(gTopic==="trop"&&typeof TSETS!=="undefined")addLv(TSETS,tpLvl);
+  else if(gTopic==="verb")add(vgSel.slice().sort((a,b)=>a-b).map(i=>GROUPS[i].he).join(", "));
+  else if(gTopic==="affix")add(AGROUPS.filter(g=>afxPick.indexOf(g.id)>=0).map(g=>lang==="yi"?g.he:g.en).join(", "));
+  return box;
 }
 /* every game can take any topic except these two, which are built around one.
    קלעטער אַרויף is gone - his call, 2026-12-10: "we should get rid of the game
@@ -303,12 +331,12 @@ function topicName(t){
   return ({words:tr().tpWords,shoresh:tr().tpShoresh,affix:tr().tpAffix,
            verb:tr().tpVerb,binyan:tr().tpBin,trop:(typeof V_TROP!=="undefined"?tr().tabs[V_TROP]:"")})[t]||"";
 }
-/* what the chosen topic plays with */
+/* what the chosen topic plays with; gives back the items to list, if any */
 function gameScope(){
   if(gTopic==="shoresh"){
     levelPicker(SHSETS,shSel,st=>st.roots.map(r=>"r_"+r),()=>{});
     const pk=[];shSel.forEach(i=>SHSETS[i].roots.forEach(r=>pk.push({t:shTxt(r),id:"r_"+r})));
-    itemChips(pk);return;}
+    return pk;}
   if(gTopic==="verb"){
     /* the same four named charts the section itself offers - numbering them
        1-4 and adding three range buttons was a lot of machinery for four */
@@ -339,13 +367,13 @@ function gameScope(){
   if(gTopic==="binyan"){
     levelPicker(BSETS,bLvl,bIdsOf,()=>{lsSet("bsel",bLvl);syncBinPick();});
     syncBinPick();
-    itemChips(BINYANIM.filter(b=>binPick.indexOf(b.id)>=0)
-      .map(b=>({t:b.he,id:"b_"+b.id,tip:b.formula})));return;}
+    return BINYANIM.filter(b=>binPick.indexOf(b.id)>=0)
+      .map(b=>({t:b.he,id:"b_"+b.id,tip:b.formula}));}
   if(gTopic==="trop"&&typeof TSETS!=="undefined"){
     loadChumash();loadTrop();
     levelPicker(TSETS,tpLvl,tIdsOf,()=>{lsSet("tsel",tpLvl);});
     if(!trGameReady())host.appendChild(el("div","note",tpw().noData));
-    else itemChips(trOpen().signs.map(s=>({t:TSBY[s].he,id:"t_"+s})));
+    else return trOpen().signs.map(s=>({t:TSBY[s].he,id:"t_"+s}));
     return;}
   if(gTopic==="affix"){
     host.appendChild(pickRow(lang==="yi"?"וועלכע טיילן?":"Which parts?",
@@ -363,14 +391,12 @@ function gameScope(){
     b.setAttribute("aria-pressed",gMode===o[0]?"true":"false");
     b.onclick=()=>{gMode=o[0];lsSet("gmode",o[0]);render();};
     mr.appendChild(b);});
-  const wn=el("button","pbtn",tr().gwNew);wn.type="button";
+  /* an on/off extra, not a third choice beside the two above - drawn as a box
+     to tick, so only one pill ever looks chosen */
+  const wn=el("button","btn ghost",(gWeightNew?"\u2611 ":"\u2610 ")+tr().gwNew);wn.type="button";
+  wn.style.cssText="padding:6px 12px;font-size:.9rem";
   wn.setAttribute("aria-pressed",gWeightNew?"true":"false");
   wn.onclick=()=>{gWeightNew=!gWeightNew;lsSet("gwnew",gWeightNew);render();};
-  /* FX.gamestop: this one is an on/off extra, not a third choice beside the
-     two above - drawn as a box to tick, so only one pill ever looks chosen */
-  if(FX.gamestop){wn.className="btn ghost";
-    wn.textContent=(gWeightNew?"\u2611 ":"\u2610 ")+tr().gwNew;
-    wn.style.cssText="padding:6px 12px;font-size:.9rem";}
   if(gMode!=="hard")mr.appendChild(wn);
   host.appendChild(mr);
 
@@ -379,6 +405,8 @@ function gameScope(){
        toggles them one by one */
     const gcap=unlockedUpTo(VSETS,st=>st.words.map(w=>"w_"+w.k));
     clampSel(vsSel,gcap);
+    const hint=el("div","note",gMode==="pick"?tr().gPickHint:tr().gUptoHint);
+    hint.style.marginTop="8px";host.appendChild(hint);
     const upto=[];VSETS.forEach((x,i)=>{if(i<=Math.min(topLevel(),gcap))upto.push(i);});
     host.appendChild(levelPath(VSETS,(gMode==="pick")?vsSel:upto,
       st=>[rec?st.words.filter(w=>{const d=rec.skills["w_"+w.k];return d&&d.m;}).length:0,
@@ -387,6 +415,5 @@ function gameScope(){
       (gMode==="pick")?null:(i)=>{vsSel=[];for(let k=0;k<=i;k++)vsSel.push(k);render();},
       gcap));
   }
-  host.appendChild(el("div","note",gPool().length+" "+tr().tpWords.toLowerCase()));
 }
 
