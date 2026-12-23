@@ -146,13 +146,14 @@ function openSettings(){
     }
   }
 
-  /* "where am I holding" - always here, so a boy who skipped it, or who has
-     moved on faster than the program knows, can take it at any time. It only
-     ever adds mastery, so taking it again cannot cost him anything. */
-  if(rec&&!rec.guest){
+  /* "where am I holding" - here for a boy who skipped it or never
+     finished it, whenever he wants, and once more after he has finished it.
+     After the second time it is gone (plLeft in placement.js). It only ever
+     adds mastery, so taking it again cannot cost him anything. */
+  if(rec&&!rec.guest&&plLeft()>0){
     const rp=el("div","setrow last");
     rp.appendChild(el("span","slab",tr().place));
-    const pb=el("button","btn ghost",lang==="yi"?"טו די אַרבעט":"Take the test");pb.type="button";
+    const pb=el("button","btn ghost",plTimes()?(lang==="yi"?"נאָך איין מאָל":"Take it one more time"):(lang==="yi"?"טו די אַרבעט":"Take the test"));pb.type="button";
     pb.id="setplace";pb.style.cssText="padding:6px 14px;font-size:.9rem;margin-inline-start:10px";
     pb.onclick=()=>{closeSettings();
       if(G&&typeof gStop==="function"){gStop();gSel=null;}

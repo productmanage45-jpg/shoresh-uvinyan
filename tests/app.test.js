@@ -409,6 +409,52 @@ test('a new boy meets the "where am I holding" test over everything, can say not
   await page.context().close();
 });
 
+test('the "where am I holding" test can be finished twice, then it is gone; stopping in the middle never counts', async () => {
+  await seed();
+  const page = await computer({ lang: 'en' });
+  await openStudent(page, 'Moshe');
+  await page.evaluate(() => { if (ti >= 0) tourEnd(); });
+  const inSettings = async () => {
+    await page.evaluate(() => openSettings());
+    const b = page.locator('#setplace');
+    const t = await b.count() ? await b.textContent() : null;
+    await page.evaluate(() => closeSettings());
+    return t;
+  };
+  const begin = async () => {
+    await page.evaluate(() => openSettings());
+    await page.locator('#setplace').click();
+    await page.getByRole('button', { name: 'Start' }).click();
+    await page.locator('.bcopts .bcopt').first().waitFor();
+  };
+  const finish = () => page.evaluate(() => { plIdx = plQ.length; render(); render(); });
+  const again = () => page.getByRole('button', { name: 'Try again' }).count();
+  // stopped in the middle, three times: nothing is used up
+  for (let i = 0; i < 3; i++) { await begin(); await page.evaluate(() => goHome()); }
+  assert.equal(await inSettings(), 'Take the test');
+  // finished once: the home door is gone, and settings offers one more
+  await begin(); await finish();
+  assert.equal(await again(), 1);
+  await page.evaluate(() => { goHome(); flushSave(); });
+  assert.equal(await page.locator('.door.dpl').count(), 0);
+  assert.equal(await inSettings(), 'Take it one more time');
+  // finished twice: no "Try again", and nothing in settings, also after a reload
+  await begin(); await finish();
+  assert.equal(await again(), 0);
+  await page.evaluate(() => { goHome(); flushSave(); });
+  assert.equal(await inSettings(), null);
+  await page.waitForTimeout(800);
+  await page.reload();
+  await page.locator('#tabs .tab:visible').first().waitFor();
+  assert.equal(await page.evaluate(() => rec.pln), 2);
+  assert.equal(await inSettings(), null);
+  // a boy placed before finished tests were counted has one more
+  await page.evaluate(() => { rec.pln = 0; rec.placed = '2026-12-01'; });
+  assert.equal(await inSettings(), 'Take it one more time');
+  noErrors(page);
+  await page.context().close();
+});
+
 test('classes are sorted into grades by the letter their name starts with', async () => {
   const page = await computer({ lang: 'en' });
   await page.goto(srv.url);
