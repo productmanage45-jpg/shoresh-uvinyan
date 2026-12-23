@@ -144,7 +144,12 @@
     removeTeacher:id=>res(T("shoresh_class_teachers").delete().eq("id",id)),
     /* a boy on his own sees only himself */
     students:()=>AUTH.student?Promise.resolve({data:[{id:AUTH.student}],error:null})
-      :res(T("shoresh_students").select("id,name,class_id,has_pin,pin_locked_until").order("name")),
+      :(async()=>{
+        const cols="id,name,class_id,has_pin,pin_locked_until";
+        const r=await res(T("shoresh_students").select(cols+",pin_shown").order("name"));
+        /* a database without the pin_shown column yet (supabase-show-pins.sql
+           not run): the class list still loads, without the PINs */
+        return r.error?res(T("shoresh_students").select(cols).order("name")):r;})(),
     addStudent:(id,name,cid)=>res(T("shoresh_students").insert({id:id,name:name,class_id:cid})),
     moveStudent:(id,cid)=>res(T("shoresh_students").update({class_id:cid}).eq("id",id)),
     renameStudent:(id,name)=>res(T("shoresh_students").update({name:name}).eq("id",id)),

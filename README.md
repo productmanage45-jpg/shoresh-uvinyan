@@ -11,6 +11,7 @@ Originally built as a Claude artifact; this is the website version, with:
   *tutor* sees the boys assigned to him.
 - **Boys sign in on their own** with their class code, their name and a 4-number PIN,
   at school or at home, and stay signed in on that computer until they sign out.
+  Admins, and a boy's own teachers and tutors, see his PIN on the class page, to remind him.
 - **The class** screen: add / remove students, set each one's starting level,
   and (admins) make classes, add staff, assign teachers and tutors.
 - Progress is saved in Supabase, so it is the same on every computer.
@@ -29,6 +30,7 @@ Originally built as a Claude artifact; this is the website version, with:
 | `config.js` | Your Supabase project address and public key |
 | `supabase-schema.sql` | The database's first tables |
 | `supabase-accounts.sql` | Classes, staff, tutors, and the rules for who may see which boy |
+| `supabase-show-pins.sql` | For a site set up before PINs were shown on the class page: run once |
 
 ## Set-up (once)
 

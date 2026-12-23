@@ -593,6 +593,8 @@ body.welcoming .ctrls .tabs{display:none}
 .trtop{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .trctl{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .tlab{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--muted);font-weight:700}
+.tpin{padding:3px 10px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.tpin b{font-size:1.1rem;letter-spacing:.12em}
 .tlab .welin.pin{flex:none;width:110px;padding:8px 10px;font-size:1rem}
 .tsel{font:inherit;font-size:.95rem;padding:8px 10px;border-radius:10px;border:2px solid var(--line);
   background:var(--panel2);color:var(--ink);min-height:44px}

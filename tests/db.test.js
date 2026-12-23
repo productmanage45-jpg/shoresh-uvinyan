@@ -145,7 +145,7 @@ test('only an admin manages staff, classes and tutors', { skip }, async () => {
   });
 });
 
-test('nobody can read a PIN', { skip }, async () => {
+test('a PIN is read only by admins and the boy\'s own teachers and tutors', { skip }, async () => {
   await as('admin@x', async ({ q, fails }) => {
     await q("select shoresh_set_pin('s3', '1234')");
     assert.ok(await fails('select pin_hash from shoresh_students'));
@@ -155,6 +155,16 @@ test('nobody can read a PIN', { skip }, async () => {
   await as('t1@x', async ({ fails }) => {
     assert.match(await fails("select shoresh_set_pin('s3', '0000')") || '', /Not your student/);
   });
+  const shown = who => as(who, async ({ q }) =>
+    ((await q("select pin_shown from shoresh_students where id = 's3'"))[0] || {}).pin_shown);
+  assert.equal(await shown('admin@x'), '1234', 'an admin reads it');
+  assert.equal(await shown('t2@x'), '1234', 'so does his teacher');
+  assert.equal(await shown('tu@x'), '1234', 'and his tutor');
+  assert.equal(await shown('t1@x'), undefined, 'not another class\'s teacher');
+  assert.equal(await shown('nobody@x'), undefined, 'nor someone who is not on the staff');
+  await as('t2@x', async ({ fails }) =>
+    assert.ok(await fails("update shoresh_students set pin_shown = '9' where id = 's3'"), 'changed only through the PIN functions'));
+  await as('anon', async ({ fails }) => assert.ok(await fails('select pin_shown from shoresh_students')));
 });
 
 // a boy's own device is not signed in to Supabase at all: it only holds the
@@ -184,6 +194,20 @@ test('the sign-in screen gets the whole school without a code, and a boy signs i
     (await q('select shoresh_student_login(null, $1, $2) r', ['s3', '9999']))[0].r, true),
     { ok: false, why: 'wrong', left: 4 }, 'and the wrong PIN still counts toward the lock');
   await boy(async ({ q }) => q('select shoresh_student_login(null, $1, $2) r', ['s3', '1234']), true);
+});
+
+test('a PIN made before PINs were shown is filled in when he signs in, and follows every change', { skip }, async () => {
+  const shown = async () => (await db.query("select pin_shown p from shoresh_students where id = 's3'")).rows[0].p;
+  await db.query("update shoresh_students set pin_shown = null where id = 's3'");
+  await login('9999');
+  assert.equal(await shown(), null, 'a wrong try is never shown');
+  const k = (await login('1234')).key;
+  assert.equal(await shown(), '1234');
+  assert.equal((await call('shoresh_stu_set_pin', k, '1234', '5678')).ok, true);
+  assert.equal(await shown(), '5678', 'his own change shows too');
+  await as('tu@x', ({ q }) => q("select shoresh_set_pin('s3', null)"), true);
+  assert.equal(await shown(), null, 'and a cleared one is gone');
+  await as('tu@x', ({ q }) => q("select shoresh_set_pin('s3', '1234')"), true);
 });
 
 test('a boy signs in with his class code and PIN, and then sees only himself', { skip }, async () => {
