@@ -901,7 +901,7 @@ function medDisc(md,got,size){
   if((size||58)<90){
     const p=el("div","mpip");
     for(let i=0;i<3;i++){const t=el("i");if(got&&i<md.t)t.className="f";p.appendChild(t);}
-    d.appendChild(p);
+    d.appendChild(p);d.classList.add("dots");
   }
   return d;
 }

@@ -125,6 +125,29 @@ for (const lang of ['yi', 'en']) {
 }
 
 for (const lang of ['yi', 'en']) {
+  test(`the dots stand centred under every medal, clear of it (${lang})`, async () => {
+    await seed();
+    const page = await computer({ lang });
+    await openStudent(page);
+    await page.evaluate(() => {
+      rec.md = {}; MEDALS.forEach((m, i) => { if (i % 2) rec.md[m.id] = today(); });
+      atHome = false; subView = 'badges'; render();
+    });
+    await page.locator('.med .mdimg').first().waitFor();
+    const all = await page.evaluate(() => [...document.querySelectorAll('.mdc.dots')].map(d => {
+      const m = (d.querySelector('.mdimg') || d).getBoundingClientRect();
+      const i = [...d.querySelectorAll('.mpip i')].map(x => x.getBoundingClientRect());
+      const mid = i[1].left + i[1].width / 2;
+      return { off: Math.abs(mid - (m.left + m.width / 2)), gap: i[0].top - m.bottom };
+    }));
+    assert.ok(all.length > 50, 'expected the whole wall, found ' + all.length);
+    assert.deepEqual(all.filter(x => x.off > 0.6 || x.gap < 3), []);
+    noErrors(page);
+    await page.context().close();
+  });
+}
+
+for (const lang of ['yi', 'en']) {
   test(`every tab opens without an error (${lang})`, async () => {
     await seed();
     const page = await computer({ lang });
