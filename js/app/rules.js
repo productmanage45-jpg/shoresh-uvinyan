@@ -900,8 +900,14 @@ function viewTeacher(){
       /* his tutors are shown here; they are set in the Tutors card below */
       const tus=ACCT.tutors.filter(t=>t.student_id===l.id);
       if(tus.length)top.appendChild(el("span","welwd",(yi?"טוטאָר: ":"Tutor: ")+tus.map(t=>staffName(t.email)).join(", ")));
-      /* his PIN, for signing in on his own: set it, or change it */
+      /* his PIN, for signing in on his own: shown beside his name, so whoever
+         has him can remind him; and a box to set it, or change it */
       if(m){
+        if(m.pin_shown){
+          const ch=el("span","tpin","PIN: ");const b=el("b",null,m.pin_shown);b.dir="ltr";
+          ch.appendChild(b);top.appendChild(ch);
+        }else if(m.has_pin&&m.pin_shown===null)
+          top.appendChild(el("span","welwd",yi?"PIN: מ׳וועט עס זען ווען ער לייגט זיך אַריין נאָכאַמאָל":"PIN: will show after he next signs in"));
         const pw=el("span","tlab");
         pw.appendChild(el("span",null,"PIN"+(m.has_pin?" \u2713":"")));
         const pr=el("span","tchips");

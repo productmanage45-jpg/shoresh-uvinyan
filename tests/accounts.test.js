@@ -255,6 +255,7 @@ test("the teacher sets his boy's PIN on the class page", { skip }, async () => {
   await settle(p);
   assert.equal((await q("select has_pin from shoresh_students where name = 'Moshe'"))[0].has_pin, true);
   assert.match(await row.innerText(), /PIN ✓/);
+  assert.equal(await row.locator('.tpin b').innerText(), '4321', 'and he can read it, to remind the boy');
   assert.deepEqual(p.errors, []);
 });
 

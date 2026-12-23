@@ -224,7 +224,7 @@ function viewAccount(){
         :(yi?"עס האָט נישט געאַרבעט. פּרוביר נאָכאַמאָל.":"That didn't work. Try again."));
     };
     f.appendChild(sv);f.appendChild(m);c2.appendChild(f);
-    c2.appendChild(el("div","note acnote",yi?"פאַרגעסן דעם PIN? דיין מלמד קען דיר געבן אַ נייעם.":"Forgot your PIN? Your teacher can give you a new one."));
+    c2.appendChild(el("div","note acnote",yi?"פאַרגעסן דעם PIN? דיין מלמד קען דיר זאָגן וואָס ער איז.":"Forgot your PIN? Your teacher can tell you what it is."));
     w.appendChild(c2);
   }else{
     const c=el("div","card welcard accard");

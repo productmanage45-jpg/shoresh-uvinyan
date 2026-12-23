@@ -84,6 +84,10 @@ create index if not exists shoresh_students_class_idx on public.shoresh_students
 -- can unlock it sooner). Only for a while, so no boy can lock out another.
 alter table public.shoresh_students add column if not exists pin_fails int not null default 0;
 alter table public.shoresh_students add column if not exists pin_locked_until timestamptz;
+-- the PIN as he types it, so his teachers, tutors and the admins can remind him
+-- (young boys forget). Who may read it is the "see students" rule below. A PIN
+-- made before this column was added is filled in the next time he signs in.
+alter table public.shoresh_students add column if not exists pin_shown text;
 
 create table if not exists public.shoresh_student_tutors (
   student_id text not null references public.shoresh_students(id) on delete cascade,
@@ -247,6 +251,7 @@ begin
   if pin is not null and pin !~ '^[0-9]{4}$' then raise exception 'A PIN is 4 digits.'; end if;
   update shoresh_students set
     pin_hash = case when pin is null then null else extensions.crypt(pin, extensions.gen_salt('bf')) end,
+    pin_shown = pin,
     pin_fails = 0, pin_locked_until = null
   where id = sid;
 end $$;
@@ -320,7 +325,7 @@ begin
     update shoresh_students set pin_fails = s.pin_fails + 1 where id = s.id;
     return json_build_object('ok', false, 'why', 'wrong', 'left', 5 - (s.pin_fails + 1));
   end if;
-  update shoresh_students set pin_fails = 0, pin_locked_until = null where id = s.id;
+  update shoresh_students set pin_fails = 0, pin_locked_until = null, pin_shown = pin where id = s.id;
   k := encode(extensions.gen_random_bytes(24), 'hex');
   insert into shoresh_student_keys (key_hash, student_id)
     values (encode(extensions.digest(k, 'sha256'), 'hex'), s.id);
@@ -480,11 +485,13 @@ create policy "remove docs" on public.shoresh_docs for delete to authenticated u
 grant select, insert, update, delete on public.shoresh_staff, public.shoresh_classes,
   public.shoresh_class_teachers, public.shoresh_student_tutors to authenticated;
 grant select, insert, delete on public.shoresh_students to authenticated;
--- the PIN itself never leaves the database: only these columns can be read or changed
+-- only these columns can be read or changed. pin_shown is his PIN: the "see
+-- students" rule gives it to admins, and to this boy's own teachers and tutors,
+-- and to nobody else. It is changed only through the PIN functions.
 revoke all on public.shoresh_students, public.shoresh_student_keys from anon;
 revoke all on public.shoresh_student_keys from authenticated;
 revoke select, update on public.shoresh_students from authenticated;
-grant select (id, name, class_id, has_pin, pin_locked_until, created_at) on public.shoresh_students to authenticated;
+grant select (id, name, class_id, has_pin, pin_shown, pin_locked_until, created_at) on public.shoresh_students to authenticated;
 grant update (name, class_id) on public.shoresh_students to authenticated;
 
 -- ---------- bring over what is there now ----------
@@ -555,7 +562,7 @@ begin
     return json_build_object('ok', false, 'why', 'wrong', 'left', 5 - (s.pin_fails + 1));
   end if;
   update shoresh_students set pin_hash = extensions.crypt(new_pin, extensions.gen_salt('bf')),
-    pin_fails = 0, pin_locked_until = null where id = s.id;
+    pin_shown = new_pin, pin_fails = 0, pin_locked_until = null where id = s.id;
   return json_build_object('ok', true);
 end $$;
 revoke execute on function public.shoresh_set_my_name(text), public.shoresh_stu_set_pin(text, text, text) from public;
