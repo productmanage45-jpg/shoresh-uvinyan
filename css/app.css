@@ -2699,6 +2699,8 @@ body:not(.lesson) .hostsec>:first-child{margin-top:14px}
 body.nx-on .topbar{display:none}
 body.nx-on .wrap{max-width:none;padding:0}
 body.nx-on .wrap .nx{margin:0}
+/* no empty scroll bar beside a page that fits the screen */
+html:has(body.nx-on){overflow-y:auto}
 body.nx-panel{overflow:hidden}
 .nx,.nx *{box-sizing:border-box}
 .nx h2,.nx h3,.nx p{margin:0;font-family:inherit;color:inherit;letter-spacing:0}
@@ -2730,10 +2732,8 @@ body.nx-panel{overflow:hidden}
 .n-tag.n-w{background:var(--n-warm);color:var(--n-wink)}
 /* the door: the tree on one side, the question on the other */
 .n-door{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:100vh;min-height:100dvh}
-.n-tree{background:#e4f4f3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;position:relative}
-/* the ground the tree stands on */
-.n-tree:after{content:"";position:absolute;inset:auto 0 0;height:20%;background:var(--n-teal)}
-.n-tree img{width:min(320px,86%);height:auto;position:relative;z-index:1}
+.n-tree{background:#e4f4f3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px}
+.n-tree img{width:min(320px,86%);height:auto}
 .n-tree b{font:400 clamp(34px,5vw,56px)/1.1 "Suez One",serif;color:#08264f;margin-bottom:4px}
 .n-side{padding:28px clamp(20px,5vw,72px) 34px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;position:relative}
 .n-side h2{font-size:clamp(28px,3.4vw,40px);line-height:1.15;margin-bottom:6px}
@@ -2741,7 +2741,7 @@ body.nx-panel{overflow:hidden}
 .nx .n-big.n-kid{background:var(--n-teal);color:#fff;border:0;min-height:132px;font-size:32px;padding:26px}
 .nx .n-big.n-st{background:none;border:2px solid currentColor;font-size:21px;padding:18px 26px}
 .nx .n-big small{display:block;font-size:16px;margin-top:3px;color:inherit}
-.n-look{width:100%;max-width:620px}
+.nx .n-side>.n-look{padding:0}
 .n-big svg{flex:none}
 .nx[dir=rtl] .n-flip{transform:scaleX(-1)}
 .nx .n-side .n-lang{position:absolute;top:14px;inset-inline-end:16px}
@@ -2850,7 +2850,7 @@ body.nx-panel{overflow:hidden}
 .n-acct .n-sec{padding:18px 0}
 @media (max-width:720px){
  .n-door{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
- .n-tree{padding:18px 20px 0}.n-tree:after{height:26px}.n-tree img{width:150px}.n-tree b{font-size:34px}
+ .n-tree{padding:18px 20px 16px}.n-tree img{width:150px}.n-tree b{font-size:34px}
  .n-side{justify-content:flex-start;padding-top:26px}
  .nx .n-side .n-lang{position:static;align-self:flex-end;order:9}
  .nx .n-big.n-kid{min-height:108px;font-size:27px}
