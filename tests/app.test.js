@@ -107,6 +107,24 @@ function noErrors(page) {
 }
 
 for (const lang of ['yi', 'en']) {
+  test(`reaching the daily goal only offers to carry on (${lang})`, async () => {
+    await seed();
+    const page = await computer({ lang });
+    await openStudent(page);
+    await page.evaluate(() => { const ss = sessLoad(); ss.n = GOAL_N; ss.shown = false; lsSet('sess', ss); sessShow(); });
+    const box = page.locator('#mwscrim .gdone');
+    await box.waitFor();
+    assert.deepEqual(await box.locator('button').allTextContents(), [await page.evaluate(() => tr().mdGo)]);
+    assert.doesNotMatch(await box.innerText(), /enough|גענוג|געענדיגט/i);
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${lang}.png` });
+    await box.locator('button').click();
+    assert.equal(await page.locator('#mwscrim').count(), 0, 'the box closes');
+    noErrors(page);
+    await page.context().close();
+  });
+}
+
+for (const lang of ['yi', 'en']) {
   test(`every tab opens without an error (${lang})`, async () => {
     await seed();
     const page = await computer({ lang });
