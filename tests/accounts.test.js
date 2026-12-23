@@ -561,6 +561,24 @@ test('My account: an eye on both boxes, and the old password first', { skip }, a
   assert.deepEqual(p.errors, []);
 });
 
+test('My account: a password made outside the site is known too', { skip }, async () => {
+  const p = await as('t1@x.org', 'secret12');
+  const sec = p.locator('.n-sec', { hasText: 'Password' });
+  await p.evaluate(() => localStorage.setItem('test_how', 'password'));
+  await p.reload();
+  await press(p, 'My account');
+  await sec.getByText('Saved', { exact: true }).waitFor();
+  await sec.getByRole('button', { name: 'Change' }).click();
+  await p.getByLabel('Current password').waitFor();
+  // came in by an emailed link: the site cannot tell, and does not claim to
+  await p.evaluate(() => localStorage.setItem('test_how', 'otp'));
+  await p.reload();
+  await press(p, 'My account');
+  await sec.getByRole('button', { name: 'Set a new password' }).waitFor();
+  assert.equal(await sec.getByText(/None yet|Saved/).count(), 0);
+  assert.deepEqual(p.errors, []);
+});
+
 test('a big school: the classes page stays short, and anyone is found by name', { skip }, async () => {
   await q(`insert into shoresh_students (id, name, class_id)
     select 'big' || g, 'Boy ' || g, (select id from shoresh_classes where name = 'א-ב') from generate_series(1, 35) g`);
