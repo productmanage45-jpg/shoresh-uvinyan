@@ -434,3 +434,50 @@ test('no two site files declare the same top-level name', () => {
   }
   assert.deepEqual(dups, []);
 });
+
+for (const lang of ['yi', 'en']) {
+  test(`the report comes out as a real PDF with nothing cut off (${lang})`, async () => {
+    await seed('Moshe Chaim Yehoshua Heschel Rabinowitz-Goldenberg');
+    const page = await computer({ lang });
+    await openStudent(page, 'Moshe Chaim');
+    /* a boy part of the way: some known, some weak, some never asked, some
+       words parked, and a level his melamed started him past */
+    await page.evaluate(() => {
+      SKILLS.forEach((k, i) => {
+        if (i % 3 === 0) Object.assign(rec.skills[k.id], { a: 5, c: 5, st: 4, m: true });
+        else if (i % 3 === 1) Object.assign(rec.skills[k.id], { a: 6, c: i % 6, st: 1, m: false });
+      });
+      rec.park = {}; allWords().slice(0, 5).forEach(w => { rec.park[w.k] = 1; });
+      rec.tlv = { words: 6 };
+      subView = 'report'; render();
+    });
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.rp-pdf').click()]);
+    assert.match(dl.suggestedFilename(), /\.pdf$/, 'it was saved as something other than a PDF');
+    const pdf = fs.readFileSync(await dl.path());
+    assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
+    const got = await page.evaluate(async () => {
+      const o = await repFrame();
+      const over = [];
+      o.pages.forEach((p, i) => {
+        const b = p.getBoundingClientRect(), foot = p.querySelector('.foot').getBoundingClientRect().top;
+        [...p.children].filter(e => !e.classList.contains('foot')).forEach(e => {
+          const r = e.getBoundingClientRect();
+          if (r.bottom > foot || r.left < b.left || r.right > b.right) over.push(i + 1);
+        });
+        /* a section that is not whole must be one that fills a page by itself */
+        if (p.querySelector('.cont') && o.pages[i - 1].querySelectorAll('.sec').length > 1) over.push('section split onto page ' + (i + 1));
+      });
+      const items = o.doc.querySelectorAll('.pour .need').length;
+      const out = { pages: o.pages.length, over, items, want: reportRows().needs.filter(x => x.cat !== 'cells').length };
+      o.frame.remove();
+      out.print = await reportPrint();
+      return out;
+    });
+    assert.deepEqual(got.over, [], 'something runs off its page');
+    assert.equal(got.items, got.want, 'a thing that needs work is missing from the PDF');
+    assert.equal((pdf.toString('latin1').match(/\/Type \/Page /g) || []).length, got.pages);
+    assert.match(got.print, /print\(\)/);
+    noErrors(page);
+    await page.context().close();
+  });
+}

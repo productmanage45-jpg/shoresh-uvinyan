@@ -132,7 +132,7 @@ function viewReport(){
     try{ const blob=await reportPDF(); await give(blob,"pdf"); }
     catch(e){
       if(e&&e.code==="declined"){dl.disabled=false;dl.textContent=was;return;}
-      try{ await give(reportHTML(true),"html"); }
+      try{ await give(await reportPrint(),"html"); }
       catch(e2){
         if(e2&&e2.code==="declined"){dl.disabled=false;dl.textContent=was;return;}
         dl.textContent=tr().repNo;
