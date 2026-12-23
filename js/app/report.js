@@ -69,8 +69,8 @@ const REPFONTS="@font-face{font-family:'RepHeb';font-style:normal;font-weight:40
    There is no server here, so the browser lays the pages out in a hidden
    frame, each page is photographed onto a canvas through an
    <svg><foreignObject>, and the pictures are wrapped in a hand-written PDF.
-   The pages are real A4 boxes that the content is poured into piece by piece
-   (repPour), so nothing is ever cut in half. */
+   The pages are real A4 boxes that the sections are set into whole (repPour):
+   a section that does not fit in what is left of a page starts the next one. */
 const A4W=794, A4H=1123;            /* A4 at 96dpi, in CSS pixels */
 const PT_W=595.28, PT_H=841.89;     /* A4 in PDF points */
 const repEsc=t=>String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
@@ -181,7 +181,15 @@ const REPCSS=
   /* the pages after it */
   ".shoulder{display:flex;justify-content:space-between;font-size:12px;color:#55546B;border-bottom:1px solid #E3E1EF;"+
     "padding-bottom:9px;margin-bottom:16px}"+
-  ".sech{display:flex;align-items:center;gap:13px;border-radius:15px;padding:8px 13px;background:var(--w);margin:14px 0 10px}"+
+  ".sec{margin-top:30px}.pour>.sec:nth-child(2){margin-top:0}"+
+  ".grid{display:grid;gap:7px;margin-bottom:9px}.c2{grid-template-columns:repeat(2,minmax(0,1fr))}"+
+  ".c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c8{grid-template-columns:repeat(8,minmax(0,1fr))}"+
+  /* a section too long for one page is set closer together, so that it fits */
+  ".tight .grid{gap:4px}.tight .c2{grid-template-columns:repeat(3,minmax(0,1fr))}.tight .c8{grid-template-columns:repeat(10,minmax(0,1fr))}"+
+  ".tight .need{padding:2px 8px;border-radius:8px;gap:5px}.tight .hw{font-size:15px;line-height:1.4}.tight .te{font-size:12px;margin-inline-start:6px}.tight .sc{font-size:11px}"+
+  ".tight .chip.w{padding:0 2px;border-radius:7px}"+
+  ".tighter .c8{grid-template-columns:repeat(12,minmax(0,1fr))}.tighter .hw{font-size:13.5px}.tighter .chip .hw{line-height:1.35}"+
+  ".sech{display:flex;align-items:center;gap:13px;border-radius:15px;padding:8px 13px;background:var(--w);margin:0 0 10px}"+
   ".sech .tile{width:34px;height:34px;border-radius:10px}.sech .tile svg{width:20px;height:20px}"+
   ".sech b{font:400 19px/1.2 'RepDisp','RepNum',serif;flex:1}[dir=ltr] .sech b{font-weight:700}"+
   ".sech .cnt{font-size:13px;font-weight:700}.cnt.g{color:#0B7A53}.cnt.a{color:#8A4200}"+
@@ -190,7 +198,6 @@ const REPCSS=
   ".chip{display:flex;align-items:center;gap:7px;border:1px solid #CFE9DC;background:#F3FBF7;border-radius:9px;padding:3px 9px;min-width:0}"+
   ".chip .hw{font-weight:400}.chip.w{justify-content:center;padding:1px 4px}"+
   ".chip.p{border-color:#DDDBEA;background:#F8F7FC}"+
-  ".pour>:nth-child(2){margin-top:0}"+
   /* guf un zman */
   "table{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed;margin:0 -4px 2px;width:calc(100% + 8px)}"+
   "th{font-size:12px;font-weight:700;padding:3px 0;line-height:1.3}thead tr:first-child th{background:#F3F1F9;border-radius:7px;font-size:14px}"+
@@ -199,10 +206,8 @@ const REPCSS=
   "td .ic{margin:0 auto}td.ok{background:#CFEFDF}td.work{background:#FFE3B8;color:#7A3A00}td.go{background:#fff;box-shadow:inset 0 0 0 1.5px #B9B6CF}"+
   ".leg .ok{background:#CFEFDF}.leg .work{background:#FFE3B8}.leg .go{box-shadow:inset 0 0 0 1.5px #B9B6CF}.leg .no{background:#E8E7F1}"+
   ".leg.m{padding:2px 0 8px}"+
-  ".note h2{margin-top:22px}.lines{height:132px;background:repeating-linear-gradient(180deg,#fff 0,#fff 32px,#CFCDDF 32px,#CFCDDF 33px)}"+
   "@page{size:210mm 297mm;margin:0}";
-/* page 1, and the pieces the other pages are poured from. A piece marked .k
-   is a heading: it is never left at the foot of a page without what follows. */
+/* page 1, and the sections the other pages are poured from */
 function reportHTML(logo){
   const T=REPTXT(),r=reportRows(),yi=lang==="yi",esc=repEsc;
   const tracks=repTracks(r.ladders);
@@ -215,6 +220,7 @@ function reportHTML(logo){
   const rows=(list,n,cell)=>{let h="";
     for(let i=0;i<list.length;i+=n)h+='<div class="row" style="grid-template-columns:repeat('+n+',minmax(0,1fr))">'+list.slice(i,i+n).map(cell).join("")+"</div>";
     return h;};
+  const grid=(cls,list,cell)=>'<div class="grid '+cls+'">'+list.map(cell).join("")+"</div>";
   const skipped=tracks.some(t=>t.segs.indexOf("skip")>=0);
   const track=t=>'<div class="tr">'+repIcon(t.v)+'<div class="mid" style="--c:'+col(t.v,1)+";--t:"+col(t.v,.35)+'"><div class="top"><b>'+esc(t.n)+"</b>"+
     '<span class="at'+(t.begun?"":" no")+'">'+esc(t.all?T.all:t.begun?tr().lvlOf.replace("{a}",t.at).replace("{b}",t.of):T.none)+"</span></div>"+
@@ -248,25 +254,25 @@ function reportHTML(logo){
     const pick=o=>[].concat.apply([],S.cats.map(c=>o[c]||[]));
     const kn=pick(r.kSec),nw=pick(r.bySec).sort((x,y)=>(x.c/x.a)-(y.c/y.a));
     if(!kn.length&&!nw.length)return;
-    parts+='<div class="sech k" data-sec="'+esc(repSecName(S.v))+'" style="--w:'+col(S.v,.13)+'">'+repIcon(S.v)+"<b>"+esc(repSecName(S.v))+"</b>"+
+    parts+='<section class="sec" data-sec="'+esc(repSecName(S.v))+'"><div class="sech" style="--w:'+col(S.v,.13)+'">'+repIcon(S.v)+"<b>"+esc(repSecName(S.v))+"</b>"+
       (nw.length?'<span class="cnt a">'+esc(tr().repNeeds)+" "+nw.length+"</span>":"")+
       '<span class="cnt g">'+esc(tr().repKnows)+" "+kn.length+"</span></div>";
     /* guf un zman is a table, so its 36 cells are not listed one by one */
     const cell=x=>x.cat==="cells";
     if(kn.some(cell)||nw.some(cell))parts+=table();
     const n2=nw.filter(x=>!cell(x)),k2=kn.filter(x=>!cell(x));
-    if(n2.length)parts+='<div class="sub2 a k">'+esc(tr().repNeeds)+"</div>"+
-      rows(n2,2,x=>'<div class="need"><div class="x">'+repName(x)+"</div>"+score(x)+"</div>");
+    if(n2.length)parts+='<div class="sub2 a">'+esc(tr().repNeeds)+"</div>"+
+      grid("c2",n2,x=>'<div class="need"><div class="x">'+repName(x)+"</div>"+score(x)+"</div>");
     if(k2.length){
       const short=S.v===1||S.v===2;     /* one word each: eight across */
-      parts+='<div class="sub2 g k">'+esc(tr().repKnows)+"</div>"+
-        rows(k2,short?8:3,x=>short?'<div class="chip w"><span class="hw"><bdi>'+esc(x.t)+"</bdi></span></div>"
+      parts+='<div class="sub2 g">'+esc(tr().repKnows)+"</div>"+
+        grid(short?"c8":"c3",k2,x=>short?'<div class="chip w"><span class="hw"><bdi>'+esc(x.t)+"</bdi></span></div>"
           :'<div class="chip">'+REP_OK+repName(x)+"</div>");
     }
+    parts+="</section>";
   });
-  if(r.parked.length)parts+='<div class="sech k" data-sec="'+esc(tr().repParked)+'" style="--w:#F1F0F6"><b>'+esc(tr().repParked)+'</b><span class="cnt">'+r.parked.length+"</span></div>"+
-    rows(r.parked,3,w=>'<div class="chip p"><b class="hw"><bdi>'+esc(w.t)+'</bdi></b><span class="te">'+esc(teitch(w))+"</span></div>");
-  if(parts)parts+='<div class="note"><h2>'+esc(tr().repNote)+'</h2><div class="lines"></div></div>';
+  if(r.parked.length)parts+='<section class="sec" data-sec="'+esc(tr().repParked)+'"><div class="sech" style="--w:#F1F0F6"><b>'+esc(tr().repParked)+'</b><span class="cnt">'+r.parked.length+"</span></div>"+
+    grid("c3",r.parked,w=>'<div class="chip p"><b class="hw"><bdi>'+esc(w.t)+'</bdi></b><span class="te">'+esc(teitch(w))+"</span></div>")+"</section>";
   return '<!doctype html><html dir="'+(yi?"rtl":"ltr")+'" lang="'+(yi?"yi":"en")+'"><head><meta charset="utf-8">'+
     "<title>"+esc(rec.name||"")+" · "+esc(tr().report)+"</title><style>"+REPFONTS+REPCSS+"</style></head><body>"+
     '<div class="page">'+p1+'</div><div id="parts">'+parts+"</div></body></html>";
@@ -278,24 +284,34 @@ function repPour(doc){
   /* page 1 holds one page whatever is on it: the list gives way, not the levels */
   const p1=doc.querySelector(".page"),over=()=>p1.lastElementChild.getBoundingClientRect().bottom-p1.getBoundingClientRect().top>MAX;
   while(over()&&p1.lastElementChild.classList.contains("row"))p1.lastElementChild.remove();
-  let page=null,sec="";
+  let page=null;
   const fresh=()=>{page=mk("page pour",'<div class="shoulder"><b>'+repEsc(rec.name||"")+"</b><span>"+repEsc(T.each)+"</span></div>");
     doc.body.insertBefore(page,src);};
+  const full=u=>u.getBoundingClientRect().bottom-page.getBoundingClientRect().top>MAX;
   while(src.firstElementChild){
     const u=src.firstElementChild;
     if(!page)fresh();
     page.appendChild(u);
-    if(u.getBoundingClientRect().bottom-page.getBoundingClientRect().top>MAX&&page.children.length>2){
-      const move=[u];
-      while(move[0].previousElementSibling.classList.contains("k"))move.unshift(move[0].previousElementSibling);
-      if(move[0]!==page.children[1]){
-        fresh();
-        if(!move[0].classList.contains("sech")&&!u.classList.contains("note"))
-          page.appendChild(mk("cont",repEsc(sec)+" · "+repEsc(T.cont)));
-        move.forEach(x=>page.appendChild(x));
-      }
+    if(!full(u))continue;
+    if(page.children.length>2){fresh();page.appendChild(u);}
+    if(full(u))u.classList.add("tight");
+    if(full(u))u.classList.add("tighter");
+    if(!full(u))continue;
+    /* longer than a whole page even so: it fills this one and goes on at the
+       top of the next */
+    const more=u.cloneNode(false);
+    while(full(u)){
+      const g=u.lastElementChild;
+      if(!g.classList.contains("grid"))break;
+      if(!more.firstElementChild||more.firstElementChild.from!==g){
+        const c=g.cloneNode(false);c.from=g;more.prepend(c);}
+      more.firstElementChild.prepend(g.lastElementChild);
+      if(!g.children.length){g.remove();
+        if(u.lastElementChild.classList.contains("sub2"))more.prepend(u.lastElementChild);}
     }
-    if(u.dataset.sec)sec=u.dataset.sec;
+    if(!more.firstElementChild)continue;
+    more.prepend(mk("cont",repEsc(u.dataset.sec)+" · "+repEsc(T.cont)));
+    src.prepend(more);
   }
   src.remove();
   const ps=Array.from(doc.querySelectorAll(".page"));

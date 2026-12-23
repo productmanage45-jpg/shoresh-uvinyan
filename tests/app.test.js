@@ -426,7 +426,8 @@ for (const lang of ['yi', 'en']) {
           const r = e.getBoundingClientRect();
           if (r.bottom > foot || r.left < b.left || r.right > b.right) over.push(i + 1);
         });
-        if ([...p.children].at(-2).classList.contains('k')) over.push('heading left alone on page ' + (i + 1));
+        /* a section that is not whole must be one that fills a page by itself */
+        if (p.querySelector('.cont') && o.pages[i - 1].querySelectorAll('.sec').length > 1) over.push('section split onto page ' + (i + 1));
       });
       const items = o.doc.querySelectorAll('.pour .need').length;
       const out = { pages: o.pages.length, over, items, want: reportRows().needs.filter(x => x.cat !== 'cells').length };
