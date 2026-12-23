@@ -269,7 +269,7 @@ function studentCard(){
   pin.onkeydown=e=>{if(e.key==="Enter")try1();};
   const r=el("div","welrow");r.style.marginTop="8px";
   const go=el("button","btn",yi?"אַריין":"Go in");go.type="button";go.onclick=try1;
-  r.appendChild(pin);r.appendChild(go);c.appendChild(r);c.appendChild(msg);
+  r.appendChild(pwEye(pin));r.appendChild(go);c.appendChild(r);c.appendChild(msg);
   const back=el("button","welguest",yi?"דאָס בין איך נישט":"That's not me");back.type="button";
   back.onclick=()=>{stuPick=null;stuMsg="";render();};c.appendChild(back);
   setTimeout(()=>{try{pin.focus();}catch(e){}},60);
@@ -311,12 +311,16 @@ function viewWelcome(){
     nc.appendChild(el("div","welh",AUTH.accounts?(yi?"מלמדים, טוטאָרן און אַדמינס":"Teachers, tutors and admins"):(yi?"דער מלמד לייגט זיך אַריין":"Tutor sign-in")));
     nc.appendChild(el("div","note",yi?"דער מלמד לייגט זיך אַריין, און דערנאָך קלייבט ער דעם תלמיד."
                                     :"The tutor signs in, then picks the student."));
+    if(AUTH.linkErr){const le=el("div","welerr",AUTH.linkErr==="otp_expired"
+        ?(yi?"דער לינק איז שוין אויסגעגאַנגען אָדער שוין גענוצט. שרייב דיין אימעיל און בעט אַ נייעם.":"That link has run out or was already used. Type your email and ask for a new one.")
+        :(yi?"דער לינק האָט נישט געאַרבעט. בעט אַ נייעם.":"That link didn't work. Ask for a new one."));
+      le.style.marginTop="8px";nc.appendChild(le);}
     const em=document.createElement("input");em.type="email";em.className="welin";em.style.width="100%";
     em.placeholder=yi?"אימעיל":"Email";em.setAttribute("autocomplete","email");
     const pw=document.createElement("input");pw.type="password";pw.className="welin";
     pw.placeholder=yi?"פאַסוואָרט":"Password";pw.setAttribute("autocomplete","current-password");
     const go=el("button","btn",yi?"אַריין":"Sign in");go.type="button";
-    const r=el("div","welrow");r.style.marginTop="8px";r.appendChild(pw);r.appendChild(go);
+    const r=el("div","welrow");r.style.marginTop="8px";r.appendChild(pwEye(pw));r.appendChild(go);
     const emw=el("div");emw.style.marginTop="12px";emw.appendChild(em);
     nc.appendChild(emw);nc.appendChild(r);
     const msg=el("div","welerr","");nc.appendChild(msg);
@@ -327,12 +331,12 @@ function viewWelcome(){
         msg.textContent=yi?"דער אימעיל אָדער פאַסוואָרט איז נישט ריכטיג.":"Email or password is not right.";}
       else location.reload();};
     pw.onkeydown=e=>{if(e.key==="Enter")go.onclick();};
-    const lk=el("button","welguest",yi?"ערשטע מאָל, אָדער פאַרגעסן דאָס פאַסוואָרט? שיק מיר אַ לינק":"First time, or forgot your password? Email me a link");
+    const lk=el("button","welguest",yi?"פאַרגעסן דאָס פאַסוואָרט, אָדער דאָס ערשטע מאָל? שיק מיר אַ לינק":"Forgot your password, or first time? Email me a link");
     lk.type="button";lk.style.marginTop="6px";
     lk.onclick=async()=>{const e2=okEmail();if(!e2)return;lk.disabled=true;const res=await AUTH.emailLink(e2);lk.disabled=false;
       msg.style.color=res&&res.error?"var(--bad)":"var(--good)";
-      msg.textContent=res&&res.error?(res.error.message||"error")
-        :(yi?"קוק אין דיין אימעיל און דריק אויף דעם לינק. דערנאָך שטעל אַריין אַ פאַסוואָרט אויף דעם בלאַט וואָס עפנט זיך.":"Check your email and tap the link. Then set a password on the page that opens.");};
+      msg.textContent=res&&res.error?linkErrText(res.error)
+        :(yi?"געשיקט! עפן דעם אימעיל און דריק אויף דעם לינק. עס וועט דיר גלייך בעטן צו קלייבן אַ נייע פאַסוואָרט.":"Sent! Open the email and tap the link. It will take you straight to choosing a new password.");};
     nc.appendChild(lk);
     if(AUTH.google){
       const g=el("button","btn ghost welgo",yi?"אַריין מיט Google":"Sign in with Google");g.type="button";
@@ -419,6 +423,8 @@ function viewWelcome(){
     tb.onclick=()=>{subView=(AUTH.configured&&AUTH.pwSet&&AUTH.pwSet()&&!classOK)?"tlogin":"teacher";render();};
     foot.appendChild(tb);
     if(AUTH.configured){
+      const ma=el("button","welguest",yi?"מיין חשבון":"My account");ma.type="button";
+      ma.onclick=()=>{subView="account";render();};foot.appendChild(ma);
       const so=el("button","welguest",(yi?"אַרויס":"Sign out")+(AUTH.email?" ("+AUTH.email+")":""));so.type="button";
       so.onclick=()=>AUTH.signOut();foot.appendChild(so);
     }else foot.appendChild(el("span","welwd",yi?"דעמאָ: אַלץ ווערט געהיט נאָר אויף דעם קאָמפיוטער":"Demo mode: saved in this browser only"));
@@ -440,7 +446,7 @@ function hubName(){
   return yi?"מיין כיתה":"My class";
 }
 let classOK=false;
-let telOpen=false;   /* the staff sign-in, opened on the first screen */
+let telOpen=!!(window.SHORESH_AUTH&&SHORESH_AUTH.linkErr);   /* the staff sign-in, opened on the first screen (at once if a link failed) */
 function viewTLogin(){
   const yi=lang==="yi";
   const w=el("div","wel");
@@ -456,7 +462,13 @@ function viewTLogin(){
     if(ok){classOK=true;subView="teacher";render();}
     else{msg.textContent=yi?"נישט ריכטיג":"Not right";pw.value="";pw.focus();}};
   pw.onkeydown=e=>{if(e.key==="Enter")go.onclick();};
-  r.appendChild(pw);r.appendChild(go);c.appendChild(r);c.appendChild(msg);
+  r.appendChild(pwEye(pw));r.appendChild(go);c.appendChild(r);c.appendChild(msg);
+  const fg=el("button","welguest",yi?"פאַרגעסן? שיק מיר אַ לינק":"Forgot it? Email me a link");fg.type="button";
+  fg.onclick=async()=>{fg.disabled=true;const res=await AUTH.emailLink(AUTH.email);fg.disabled=false;
+    msg.style.color=res&&res.error?"var(--bad)":"var(--good)";
+    msg.textContent=res&&res.error?linkErrText(res.error)
+      :(yi?"געשיקט צו "+AUTH.email+". עפן דעם אימעיל און דריק אויף דעם לינק.":"Sent to "+AUTH.email+". Open the email and tap the link.");};
+  c.appendChild(fg);
   w.appendChild(c);
   const back=el("button","welguest",yi?"צוריק":"Back");back.type="button";
   back.onclick=()=>{subView=null;render();};w.appendChild(back);
@@ -787,26 +799,15 @@ function viewTeacher(){
           :"The classes, teachers, tutors and admins - and the level each boy is on.")
       :(yi?"צולייגן תלמידים, און אויף וועלכן לעוועל יעדער האַלט."
           :"Add students and choose the level each one is on.")));
+  /* the password lives in Settings -> My account now; a teacher who
+     never set one is pointed there */
   let pwLater=null;
-  if(AUTH.configured){
+  if(AUTH.configured&&!(AUTH.pwSet&&AUTH.pwSet())){
     const pc=el("div","card welcard");
-    const has=AUTH.pwSet&&AUTH.pwSet();
-    pc.appendChild(el("div","welh",has?(yi?"טוישן מיין פאַסוואָרט":"Change my password"):(yi?"שטעל אַריין אַ פאַסוואָרט":"Set your password")));
-    if(!has)pc.appendChild(el("div","note",yi?"דערנאָך לייגסטו זיך אַריין מיט אימעיל און פאַסוואָרט, אָן אַ לינק.":"Then you sign in with email and password, no email link needed."));
-    const r1=el("div","welrow");r1.style.marginTop="8px";
-    const p1=document.createElement("input");p1.type="password";p1.className="welin";p1.placeholder=yi?"נייע פאַסוואָרט (8+)":"New password (8+)";p1.setAttribute("autocomplete","new-password");
-    const p2=document.createElement("input");p2.type="password";p2.className="welin";p2.placeholder=yi?"נאָכאַמאָל":"Again";p2.setAttribute("autocomplete","new-password");
-    const sb2=el("button","btn",yi?"היטן":"Save");sb2.type="button";
-    const m2=el("div","welerr","");
-    sb2.onclick=async()=>{const a=p1.value||"",b=p2.value||"";
-      if(a.length<8){m2.style.color="var(--bad)";m2.textContent=yi?"כאָטש 8 אותיות":"At least 8 characters";return;}
-      if(a!==b){m2.style.color="var(--bad)";m2.textContent=yi?"זיי זיינען נישט די זעלבע":"They don't match";return;}
-      sb2.disabled=true;const res=await AUTH.setPassword(a);sb2.disabled=false;
-      if(res&&res.error){m2.style.color="var(--bad)";m2.textContent=res.error.message||"error";}
-      else{p1.value=p2.value="";m2.style.color="var(--good)";m2.textContent=yi?"געהיט! פון יעצט אַריין מיט פאַסוואָרט.":"Saved! From now on, sign in with your password.";classOK=true;}};
-    r1.appendChild(p1);r1.appendChild(p2);r1.appendChild(sb2);pc.appendChild(r1);pc.appendChild(m2);
-    /* setting a password comes first; changing one is rare, so it waits at the bottom */
-    if(has)pwLater=pc;else w.appendChild(pc);
+    pc.appendChild(el("div","welh",yi?"שטעל אַריין אַ פאַסוואָרט":"Set your password"));
+    pc.appendChild(el("div","note",yi?"דערנאָך לייגסטו זיך אַריין מיט אימעיל און פאַסוואָרט, אָן אַ לינק.":"Then you sign in with email and password, no email link needed."));
+    const go=el("button","btn",yi?"צו מיין חשבון":"Go to My account");go.type="button";go.style.marginTop="8px";
+    go.onclick=()=>{subView="account";render();};pc.appendChild(go);w.appendChild(pc);
   }
   const acct=acctOn(), mine=acct?myClasses():[];
   let addCid=acct&&mine.length?(mine.find(c=>c.id===lsGet("addcls"))||mine[0]).id:null;

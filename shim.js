@@ -8,6 +8,14 @@
 (function(){
   const cfg=window.SHORESH_CONFIG||{};
   const configured=!!(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase);
+  /* Read before Supabase tidies the address: did he just come in from an
+     emailed sign-in link (first time, or a forgotten password)? Then the
+     first and only thing he may do is choose a new password. A link that
+     has run out says so here too. */
+  const urlBits=String(location.hash||"")+"&"+String(location.search||"");
+  const viaLink=/(^|[#&?])(type=(magiclink|recovery|signup|invite)|code=)/.test(urlBits);
+  const linkErr=(/[#&?]error_code=([a-z_]+)/.exec(urlBits)||[])[1]||"";
+  const PWM="shoresh_pwmust";
   const sb=configured?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
   const AUTH={configured:configured,client:sb,session:null,email:"",isTutor:!configured,ready:null};
   window.SHORESH_AUTH=AUTH;
@@ -17,6 +25,8 @@
   const stuKey=()=>{try{return localStorage.getItem(SK)||"";}catch(e){return "";}};
   const setStuKey=k=>{try{k?localStorage.setItem(SK,k):localStorage.removeItem(SK);}catch(e){}};
 
+  AUTH.linkErr=linkErr;
+  AUTH.pwMust=false;
   AUTH.ready=(async function(){
     if(!sb)return AUTH;
     try{
@@ -38,6 +48,12 @@
           if(!w.error&&w.data&&typeof w.data==="object")AUTH.accounts=true;}catch(e){}
       }
       if(AUTH.session){
+        /* came in by link: held to the new-password screen until he saves
+           one - also after a reload, so it cannot be skipped */
+        try{
+          if(viaLink)localStorage.setItem(PWM,AUTH.email);
+          AUTH.pwMust=localStorage.getItem(PWM)===AUTH.email;
+        }catch(e){AUTH.pwMust=viaLink;}
         const r=await sb.rpc("shoresh_is_tutor");
         AUTH.isTutor=!r.error&&r.data===true;
         /* Accounts (supabase-accounts.sql): who is an admin, and whether the
@@ -148,7 +164,10 @@
      forgotten password, after which they set one on the class page */
   AUTH.signInPw=async function(email,pw){
     if(!sb)return {error:{message:"not configured"}};
-    return await sb.auth.signInWithPassword({email:email,password:pw});
+    const r=await sb.auth.signInWithPassword({email:email,password:pw});
+    /* signing in with a password means he knows it: no forced change */
+    if(!r.error){try{localStorage.removeItem(PWM);}catch(e){}}
+    return r;
   };
   AUTH.pwSet=function(){
     const u=AUTH.session&&AUTH.session.user;
@@ -157,13 +176,44 @@
   AUTH.setPassword=async function(pw){
     if(!sb)return {error:{message:"not configured"}};
     const r=await sb.auth.updateUser({password:pw,data:{pw_set:true}});
-    if(!r.error){try{const {data}=await sb.auth.getSession();AUTH.session=data&&data.session||AUTH.session;}catch(e){}}
+    if(!r.error){
+      try{localStorage.removeItem(PWM);}catch(e){}
+      AUTH.pwMust=false;
+      try{const {data}=await sb.auth.getSession();AUTH.session=data&&data.session||AUTH.session;}catch(e){}}
     return r;
   };
+  /* Checks a password WITHOUT touching his sign-in. It used to ask the main
+     client, and a failed sign-in there throws the current one away - one
+     wrong try at "type your password" signed him out of everything. A
+     separate client that keeps nothing does the asking now. */
+  let vc=null;
   AUTH.verifyPw=async function(pw){
     if(!sb||!AUTH.email)return false;
-    const r=await sb.auth.signInWithPassword({email:AUTH.email,password:pw});
-    return !r.error;
+    try{
+      if(!vc)vc=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,
+        {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"shoresh_pwcheck"}});
+      const r=await vc.auth.signInWithPassword({email:AUTH.email,password:pw});
+      if(!r.error){try{await vc.auth.signOut({scope:"local"});}catch(e){}}
+      return !r.error;
+    }catch(e){return false;}
+  };
+  /* his own account: the name shown for him */
+  AUTH.myName=async function(){
+    if(!sb||!AUTH.email)return "";
+    try{const r=await sb.from("shoresh_staff").select("name").eq("email",AUTH.email.toLowerCase()).maybeSingle();
+      return r.data&&r.data.name||"";}catch(e){return "";}
+  };
+  AUTH.setMyName=async function(n){
+    if(!sb)return {error:{message:"not configured"}};
+    try{const r=await sb.rpc("shoresh_set_my_name",{n:n});return {error:r.error||null};}
+    catch(e){return {error:e};}
+  };
+  /* a boy changes his own PIN: {ok:true} or {ok:false, why, left|minutes} */
+  AUTH.stuSetPin=async function(oldPin,newPin){
+    if(!sb||!stuKey())return {ok:false,why:"error"};
+    try{const r=await sb.rpc("shoresh_stu_set_pin",{k:stuKey(),old_pin:String(oldPin||""),new_pin:String(newPin||"")});
+      if(r.error||!r.data)return {ok:false,why:"error"};return r.data;}
+    catch(e){return {ok:false,why:"error"};}
   };
   /* works with no extra set-up: Supabase e-mails a sign-in link */
   AUTH.emailLink=async function(email){
@@ -172,6 +222,7 @@
       options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
   };
   AUTH.signOut=async function(){
+    try{localStorage.removeItem(PWM);}catch(e){}
     if(sb){try{await sb.auth.signOut();}catch(e){}}
     location.reload();
   };

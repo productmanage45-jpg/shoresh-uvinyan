@@ -2660,3 +2660,32 @@ body:not(.lesson) .hostsec>:first-child{margin-top:14px}
 .rp-more{border:1px dashed var(--line);background:#fff;color:var(--accent);border-radius:9px;padding:4px 12px;font:700 .82rem/1.4 var(--f-en);cursor:pointer}
 [dir="rtl"] .rp-more{font-family:var(--f-heb)}
 .rp-empty{padding:22px;text-align:center;color:var(--muted)}
+/* ---------- password eye + My account (2026-12-23) ---------- */
+.pwwrap{position:relative;display:flex;flex:1 1 auto;min-width:0}
+.pwwrap>.welin{flex:1 1 auto;width:100%;padding-inline-end:46px}
+.pwwrap>.welin.pin{flex:1 1 auto;padding-inline-end:40px}
+.welrow>.pwwrap:has(.pin){flex:0 0 150px}
+.pweye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;
+  border:0;border-radius:10px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.pweye:hover{background:var(--accent-soft);color:var(--accent)}
+.pweye svg{width:20px;height:20px;fill:currentColor}
+.acpage{max-width:560px}
+.actop{display:flex;align-items:center;gap:12px;margin:6px 0 4px}
+.achead{margin:0;font-size:1.4rem}
+.accard{text-align:start}
+.acform{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.acfield{display:flex;flex-direction:column;gap:5px}
+.aclab{font-size:.85rem;font-weight:700;color:var(--muted)}
+.acfield .pwwrap{flex:none}
+.acrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.acrow .aclab{flex:0 0 80px}
+.acval{flex:1 1 auto;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.acsmall{padding:5px 12px;font-size:.85rem}
+.acedit{display:flex;gap:8px;margin-top:8px}
+.acsave{align-self:flex-start;margin-top:4px}
+.achint{font-size:.85rem;color:var(--muted);min-height:1.1em}
+.achint.good,.acmsg.good{color:var(--good)}
+.achint.bad,.acmsg.bad{color:var(--bad)}
+.acmsg{font-size:.92rem;font-weight:600;min-height:1.2em;margin-top:2px}
+.acnote{margin-top:8px}
+.btn.acout{display:block;margin:6px auto 0;color:var(--bad);border-color:var(--bad)}

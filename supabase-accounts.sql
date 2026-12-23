@@ -522,3 +522,42 @@ end $$;
 -- To make someone an admin by hand (for example if you are not on the list):
 -- insert into public.shoresh_staff (email, name, is_admin) values ('you@yourschool.com', 'Your name', true)
 --   on conflict (email) do update set is_admin = true;
+
+-- ---------- one's own account (Settings -> My account) ----------
+-- a teacher, tutor or admin changes the name shown for him
+create or replace function public.shoresh_set_my_name(n text) returns void
+language plpgsql security definer set search_path = public as $$
+declare v text := nullif(left(trim(coalesce(n, '')), 60), '');
+begin
+  if not shoresh_is_staff() then raise exception 'Not on the staff list.'; end if;
+  update shoresh_staff set name = v where email = shoresh_me();
+  update shoresh_class_teachers set name = v where email = shoresh_me() and v is not null;
+end $$;
+-- a boy signed in on his own device changes his own PIN, giving the old one.
+-- Wrong old PINs count toward the same 5-try lock as signing in.
+create or replace function public.shoresh_stu_set_pin(k text, old_pin text, new_pin text) returns json
+language plpgsql security definer set search_path = public as $$
+declare s shoresh_students;
+begin
+  select * into s from shoresh_students where id = shoresh_key_student(k) for update;
+  if not found then return json_build_object('ok', false, 'why', 'nostudent'); end if;
+  if coalesce(new_pin, '') !~ '^[0-9]{4}$' then return json_build_object('ok', false, 'why', 'format'); end if;
+  if s.pin_locked_until > now() then
+    return json_build_object('ok', false, 'why', 'locked',
+      'minutes', ceil(extract(epoch from s.pin_locked_until - now()) / 60)::int);
+  end if;
+  if s.pin_hash is not null and s.pin_hash <> extensions.crypt(coalesce(old_pin, ''), s.pin_hash) then
+    if s.pin_fails + 1 >= 5 then
+      update shoresh_students set pin_fails = 0, pin_locked_until = now() + interval '15 minutes' where id = s.id;
+      return json_build_object('ok', false, 'why', 'locked', 'minutes', 15);
+    end if;
+    update shoresh_students set pin_fails = s.pin_fails + 1 where id = s.id;
+    return json_build_object('ok', false, 'why', 'wrong', 'left', 5 - (s.pin_fails + 1));
+  end if;
+  update shoresh_students set pin_hash = extensions.crypt(new_pin, extensions.gen_salt('bf')),
+    pin_fails = 0, pin_locked_until = null where id = s.id;
+  return json_build_object('ok', true);
+end $$;
+revoke execute on function public.shoresh_set_my_name(text), public.shoresh_stu_set_pin(text, text, text) from public;
+grant execute on function public.shoresh_set_my_name(text) to authenticated;
+grant execute on function public.shoresh_stu_set_pin(text, text, text) to anon, authenticated;

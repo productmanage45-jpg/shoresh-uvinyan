@@ -463,6 +463,9 @@ function render_(){
   document.body.classList.toggle("insec",!(atHome&&rec)&&subView!=="place");
   host.innerHTML="";
   if(subView==="prizes"){viewPrizes();return;}
+  /* in from an emailed link: a new password first, and nothing else */
+  if(window.SHORESH_AUTH&&SHORESH_AUTH.pwMust&&authReady){viewNewPw();return;}
+  if(subView==="account"){document.body.classList.toggle("welcoming",!welcomed);viewAccount();return;}
   const welc=!welcomed&&!booting&&!lessonOn&&subView!=="place";
   document.body.classList.toggle("welcoming",welc);
   if(welc){document.body.classList.remove("insec");

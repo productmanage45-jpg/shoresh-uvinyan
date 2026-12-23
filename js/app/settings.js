@@ -161,8 +161,20 @@ function openSettings(){
     rp.appendChild(pb);box.appendChild(rp);
   }
 
-  /* signing out was only on the first screen; it belongs here too */
+  /* My account: always here for anyone signed in - name, password or PIN */
   const A=window.SHORESH_AUTH;
+  if(A&&A.configured&&(A.session||stuSession())){
+    const ra=el("div","setrow last");
+    const lb=el("span","slab",lang==="yi"?"מיין חשבון":"My account");
+    ra.appendChild(lb);
+    const ab=el("button","btn ghost",stuSession()?(lang==="yi"?"נאָמען און PIN":"Name & PIN"):(lang==="yi"?"נאָמען און פאַסוואָרט":"Name & password"));
+    ab.type="button";ab.id="setaccount";ab.style.cssText="padding:6px 14px;font-size:.9rem;margin-inline-start:10px";
+    ab.onclick=()=>{closeSettings();
+      if(G&&typeof gStop==="function"){gStop();gSel=null;}
+      lessonOn=false;subView="account";render();try{window.scrollTo({top:0});}catch(e){}};
+    ra.appendChild(ab);box.appendChild(ra);
+  }
+  /* signing out was only on the first screen; it belongs here too */
   if(A&&A.configured&&(A.session||stuSession())){
     const ro=el("div","setrow last");
     /* staff see which email they are signed in with; a boy's name is right above */
