@@ -156,8 +156,11 @@ function levelPath(sets,sel,countOf,resync,onPick,openTo){
     b.setAttribute("aria-pressed",on?"true":"false");
     if(total&&done===total){
       const v=svg("M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9z");
-      v.setAttribute("fill","currentColor");b.appendChild(v);
-    } else b.appendChild(el("span","lnum",String(st.n)));
+      v.setAttribute("class","lstar");b.appendChild(v);
+    }
+    /* the number stays on when the level turns gold: he still has to know
+       which level he is tapping */
+    b.appendChild(el("span","lnum",String(st.n)));
     b.onclick=onPick?(()=>onPick(i)):(()=>{const j=sel.indexOf(i);
       if(j>=0){if(sel.length>1)sel.splice(j,1);}else sel.push(i);
       resync();});

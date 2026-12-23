@@ -1162,7 +1162,9 @@ h2.sec::before{content:"";width:5px;height:1.02em;border-radius:999px;background
 .lnode.done{border-color:var(--medal-edge);color:var(--medal-ink);
   background:linear-gradient(150deg,var(--medal-2),var(--medal-3));
   box-shadow:0 4px 0 var(--medal-drop)}
-.lnode.done svg{width:26px;height:26px}
+/* the star sits behind the number, pale on the gold, so both are read at once */
+.lnode.done .lstar{position:absolute;inset:0;margin:auto;width:50px;height:50px;fill:var(--medal-1)}
+.lnode.done .lnum{font-size:1rem;transform:translateY(1px)}
 .lnode.on{border-color:var(--accent);background:var(--accent);background-image:none;color:#fff;
   box-shadow:0 4px 0 var(--accent-deep),0 0 0 5px var(--accent-soft)}
 .lnode.on.done{background:linear-gradient(150deg,var(--medal-2),var(--medal-3));
@@ -1348,12 +1350,20 @@ body[data-game]:not([data-game=""]) .homeback,body[data-game]:not([data-game=""]
 .gtile.hascov.locked .gcov{filter:grayscale(.9) brightness(.85)}
 .gtile.hascov .gt{padding:0 10px;color:#3B2A14}
 .gtile.hascov .gs{padding:0 12px}
-.gmascot{display:flex;align-items:center;gap:12px;margin:14px 0 2px}
-.gmascot img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid #fff;
-  box-shadow:0 4px 0 #C9955A,0 8px 18px #0003;animation:sheepbob 2.6s ease-in-out infinite;flex:none}
-.gbubble{position:relative;background:#fff;border:3px solid #C9955A;border-radius:18px;padding:10px 16px;
-  font-weight:800;color:#3B2A14;box-shadow:0 4px 0 #8B5E34}
-[dir="rtl"] .gbubble{font-family:var(--f-heb)}
+/* the games shelf: numbered steps, and the line that says what will be played */
+h2.gstep::before{content:none}
+.gstepn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:var(--accent);color:#fff;font-family:var(--f-en);font-size:1rem;font-weight:800}
+.gnow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:14px;padding:12px 16px;
+  border:2px solid var(--accent);border-radius:16px;background:var(--accent-soft);color:var(--ink);font-size:1.05rem}
+.gnowl{color:var(--accent);font-weight:700}
+.gnow b+b::before{content:"\00b7";margin-inline-end:10px;color:var(--muted)}
+@media (max-width:620px){
+  body[data-game="shelf"] .lpath{grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:9px 2px;padding-top:16px}
+  body[data-game="shelf"] .lnode{width:46px;height:46px;font-size:.95rem}
+  body[data-game="shelf"] .lnode.done .lstar{width:42px;height:42px}
+  body[data-game="shelf"] .lnode.done .lnum{font-size:.85rem}
+}
 @keyframes sheepbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
 .govsheep{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid #fff;
   box-shadow:0 4px 0 #C9955A;margin:0 auto 6px;display:block;animation:sheepbob 2.2s ease-in-out infinite}
@@ -1408,7 +1418,7 @@ body[data-game="build"] .bstrip{background:#3A2E24d9}
 body[data-game]:not([data-game=""]):not([data-game="shelf"]) .hostsec :is(.sask,.note,.gsub,.ssub,.sgoal,.pask,.chiplab){
   color:#2A1A08;text-shadow:0 0 6px #FFF8EA,0 0 3px #FFF8EA,0 0 1px #FFF8EA;font-weight:600}
 body[data-game="sort"] .sboard{background:#FFF8EAd9;border-radius:18px;padding:8px}
-@media (prefers-reduced-motion:reduce){.gmascot img,.govsheep{animation:none}}
+@media (prefers-reduced-motion:reduce){.govsheep{animation:none}}
 
 
 /* ===== the Choshen mine ===== */

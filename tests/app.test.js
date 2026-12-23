@@ -171,6 +171,26 @@ test('every game opens without an error', async () => {
   await page.context().close();
 });
 
+test('games: the levels come above the games, say what will be played, and keep their number when mastered', async () => {
+  await seed();
+  const page = await computer({ lang: 'en' });
+  await openStudent(page);
+  await page.evaluate(() => {   /* the first three word levels are mastered */
+    VSETS.slice(0, 3).forEach(st => st.words.forEach(w => { rec.skills['w_' + w.k] = { a: 4, c: 4, st: 4, m: true }; }));
+  });
+  await topTab(page, 5).click();
+  const path = await page.locator('.lpath').boundingBox(), games = await page.locator('.gpick').boundingBox();
+  assert.ok(path.y + path.height <= games.y, 'the levels are not above the games');
+  assert.match(await page.locator('.gnow').innerText(), /Level 1\b/);
+  const gold = page.locator('.lnode.done');
+  assert.deepEqual(await gold.locator('.lnum').allInnerTexts(), ['1', '2', '3']);
+  assert.equal(await gold.locator('.lstar').count(), 3);
+  await gold.nth(2).click();   /* "all up to here" */
+  assert.match(await page.locator('.gnow').innerText(), /Levels 1\u20133/);
+  noErrors(page);
+  await page.context().close();
+});
+
 test("a boy's answers are saved and still there after a reload", async () => {
   await seed();
   const page = await computer();
