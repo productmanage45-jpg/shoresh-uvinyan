@@ -1001,6 +1001,13 @@ function sectionBand(i,sub2,why){
   const wrap=el("div");wrap.appendChild(d);wrap.appendChild(pan);
   return wrap;
 }
+/* who may leave this boy's page, and where it goes: with accounts, back to the
+   staff pages (which ask for the password), else to the list of names */
+function switchLabel(){
+  return nxShown()?(rec&&rec.guest&&!SHORESH_AUTH.session?(lang==="yi"?"⇄ אַרויסגיין":"⇄ Go to the first page")
+      :(lang==="yi"?"⇄ צוריק צו די מלמדים":"⇄ Back to the staff pages"))
+    :(lang==="yi"?"⇄ אַנדער תלמיד":"⇄ Switch student");
+}
 function learnerSelect(){
   const sel=document.createElement("select");
   sel.id="learnersel";
@@ -1011,7 +1018,7 @@ function learnerSelect(){
   const o1=document.createElement("option");o1.value="__me";o1.textContent=rec?rec.name:"—";o1.selected=true;sel.appendChild(o1);
   const o2=document.createElement("option");o2.value="__out";
   o2.textContent=stuSession()?(lang==="yi"?"⇄ אַרויסגיין":"⇄ Sign out")
-    :(lang==="yi"?"⇄ אַנדער תלמיד":"⇄ Switch student");sel.appendChild(o2);
+    :switchLabel();sel.appendChild(o2);
   sel.onchange=async()=>{ if(sel.value==="__out")signOut(); };
   return sel;
 }

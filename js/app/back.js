@@ -13,6 +13,7 @@ function backDeep(){
   try{
     if(typeof setOpen!=="undefined"&&setOpen)return true;
     if(typeof ti!=="undefined"&&ti>=0)return true;
+    if(!welcomed&&nxShown())return nxDeep();
     if(!welcomed)return !!subView&&subView!=="place";
     return !(atHome&&rec&&!subView&&!lessonOn);
   }catch(e){return false;}
@@ -31,6 +32,7 @@ function backSync(){
 function backStep(){
   if(typeof setOpen!=="undefined"&&setOpen){closeSettings();return;}
   if(typeof ti!=="undefined"&&ti>=0){tourEnd();return;}
+  if(!welcomed&&nxShown()){nxBack();return;}
   if(!welcomed){subView=null;render();return;}
   if(G&&typeof gStop==="function"){gStop();gSel=null;render();return;}
   if(gSel){gSel=null;render();return;}

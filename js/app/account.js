@@ -3,8 +3,8 @@
    His call, 2026-12-23: changing a password was backwards. Now
    - every password or PIN box has an eye, to see what was typed;
    - coming in from an emailed link (first time, or a forgotten password)
-     goes straight to "choose a new password", and nothing else opens
-     until it is saved;
+     goes straight to "choose a new password" (staff.js), and nothing else
+     opens until it is saved;
    - Settings always has "My account": name, PIN or password, sign out. */
 
 const P_EYE="M12 5C6.5 5 2.7 8.6 1 12c1.7 3.4 5.5 7 11 7s9.3-3.6 11-7c-1.7-3.4-5.5-7-11-7zm0 11.5a4.5 4.5 0 110-9 4.5 4.5 0 010 9zm0-7a2.5 2.5 0 100 5 2.5 2.5 0 000-5z";
@@ -29,12 +29,6 @@ function pwEye(inp){
   w.appendChild(b);
   return w;
 }
-function pwBox(ph,auto){
-  const i=document.createElement("input");i.type="password";i.className="welin";
-  i.placeholder=ph;i.setAttribute("autocomplete",auto||"new-password");
-  i.setAttribute("aria-label",ph);
-  return i;
-}
 function pinBox(ph){
   const i=document.createElement("input");i.type="password";i.className="welin pin";
   i.inputMode="numeric";i.maxLength=4;i.autocomplete="off";i.placeholder=ph;i.setAttribute("aria-label",ph);
@@ -49,152 +43,19 @@ function acField(lbl,node){
 }
 function acMsg(m,ok,t){m.className="acmsg "+(ok?"good":"bad");m.textContent=t;}
 
-/* the new-password form, used by the forced screen and by My account.
-   needOld: ask for the current password first. done(): after it is saved. */
-function pwForm(needOld,done){
-  const yi=lang==="yi";
-  const f=el("div","acform");
-  let old=null;
-  if(needOld){
-    old=pwBox(yi?"דאָס איצטיקע פאַסוואָרט":"Current password","current-password");
-    f.appendChild(acField(yi?"איצטיקע פאַסוואָרט":"Current password",pwEye(old)));
-  }
-  const p1=pwBox(yi?"כאָטש 8 אותיות":"At least 8 characters");
-  const p2=pwBox(yi?"נאָכאַמאָל דאָס זעלבע":"Type it again");
-  f.appendChild(acField(yi?"נייע פאַסוואָרט":"New password",pwEye(p1)));
-  f.appendChild(acField(yi?"נאָכאַמאָל די נייע פאַסוואָרט":"Confirm new password",pwEye(p2)));
-  /* a live tick when the two match, so he knows before he presses Save */
-  const hint=el("div","achint","");
-  const chk=()=>{const a=p1.value,b=p2.value;
-    if(!a&&!b){hint.textContent="";hint.className="achint";return;}
-    if(a.length<8){hint.className="achint";hint.textContent=yi?("נאָך "+(8-a.length)+" אותיות"):((8-a.length)+" more characters");return;}
-    if(!b){hint.className="achint";hint.textContent="";return;}
-    if(a===b){hint.className="achint good";hint.textContent=yi?"✓ זיי זיינען די זעלבע":"✓ They match";}
-    else{hint.className="achint bad";hint.textContent=yi?"זיי זיינען נאָך נישט די זעלבע":"They don't match yet";}};
-  p1.oninput=chk;p2.oninput=chk;
-  f.appendChild(hint);
-  const sv=el("button","btn acsave",yi?"היטן די נייע פאַסוואָרט":"Save new password");sv.type="button";
-  const m=el("div","acmsg","");
-  sv.onclick=async()=>{
-    const a=p1.value||"",b=p2.value||"";
-    if(needOld&&!old.value){old.focus();acMsg(m,false,yi?"שרייב דאָס איצטיקע פאַסוואָרט.":"Type your current password.");return;}
-    if(a.length<8){p1.focus();acMsg(m,false,yi?"די נייע פאַסוואָרט דאַרף האָבן כאָטש 8 אותיות.":"The new password needs at least 8 characters.");return;}
-    if(a!==b){p2.focus();acMsg(m,false,yi?"די צוויי זיינען נישט די זעלבע.":"The two new passwords don't match.");return;}
-    sv.disabled=true;acMsg(m,true,yi?"היט…":"Saving…");
-    if(needOld){
-      const ok=await SHORESH_AUTH.verifyPw(old.value);
-      if(!ok){sv.disabled=false;old.value="";old.focus();
-        acMsg(m,false,yi?"דאָס איצטיקע פאַסוואָרט איז נישט ריכטיג.":"The current password is not right.");return;}
-    }
-    const r=await SHORESH_AUTH.setPassword(a);
-    sv.disabled=false;
-    if(r&&r.error){
-      const t=String(r.error.message||"");
-      acMsg(m,false,/different from the old/i.test(t)
-        ?(yi?"דאָס איז די זעלבע ווי די אַלטע. קלייב אַ נייע.":"That is the same as the old one. Choose a new one.")
-        :(yi?"עס האָט נישט געאַרבעט: ":"That didn't work: ")+t);
-      return;}
-    if(old)old.value="";p1.value=p2.value="";chk();
-    acMsg(m,true,yi?"✓ געהיט! פון יעצט לייגסטו זיך אַריין מיט דער נייער פאַסוואָרט.":"✓ Saved! From now on, sign in with your new password.");
-    if(done)done();
-  };
-  [p1,p2].forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter")sv.onclick();}));
-  f.appendChild(sv);f.appendChild(m);
-  f._first=old||p1;
-  return f;
-}
-
-/* He came in from an emailed link: choosing a new password is the only
-   thing on the screen until it is saved. */
-function viewNewPw(){
-  const yi=lang==="yi";
-  document.body.classList.add("welcoming");document.body.classList.remove("insec");
-  const w=el("div","wel");
-  if(typeof wLogo==="function")w.appendChild(wLogo());
-  const c=el("div","card welcard accard");
-  c.appendChild(el("div","welh",yi?"קלייב אַ נייע פאַסוואָרט":"Choose a new password"));
-  const n=el("div","note");
-  n.appendChild(document.createTextNode(yi?"דו ביסט אַריין מיט דעם לינק פאַר ":"You're signed in with the email link for "));
-  const em=el("b",null,SHORESH_AUTH.email||"");em.dir="ltr";n.appendChild(em);
-  n.appendChild(document.createTextNode(yi?". קלייב יעצט אַ נייע פאַסוואָרט — מיט איר לייגסטו זיך אַריין די קומענדיגע מאָל.":". Now choose a new password - you'll use it to sign in next time."));
-  c.appendChild(n);
-  const f=pwForm(false,()=>{
-    setTimeout(()=>{classOK=true;render();},1200);
-  });
-  c.appendChild(f);
-  w.appendChild(c);
-  const so=el("button","welguest",yi?"אַרויס":"Sign out");so.type="button";
-  so.onclick=()=>SHORESH_AUTH.signOut();w.appendChild(so);
-  host.appendChild(w);
-  setTimeout(()=>{try{f._first.focus();}catch(e){}},60);
-}
-
-/* Settings -> My account */
-let acNameEdit=false;
+/* Settings -> My account, for a boy signed in on his own. Staff have theirs
+   on the staff pages (staff.js). */
 function viewAccount(){
-  const yi=lang==="yi",A=window.SHORESH_AUTH||{};
+  const yi=lang==="yi";
   const w=el("div","wel acpage");
   const top=el("div","actop");
   const bk=el("button","btn ghost",yi?"→ צוריק":"← Back");bk.type="button";
-  bk.onclick=()=>{subView=null;acNameEdit=false;render();};
+  bk.onclick=()=>{subView=null;render();};
   top.appendChild(bk);
   top.appendChild(el("h2","achead",yi?"מיין חשבון":"My account"));
   w.appendChild(top);
 
-  if(A.configured&&A.session){
-    /* --- a teacher, tutor or admin --- */
-    const c1=el("div","card welcard accard");
-    c1.appendChild(el("div","welh",yi?"וועגן מיר":"About me"));
-    const role=A.isAdmin?(yi?"אַדמין":"Admin"):A.isTeacher?(yi?"מלמד":"Teacher"):A.isTutor?(yi?"טוטאָר":"Tutor"):"";
-    const em=el("div","acrow");
-    em.appendChild(el("span","aclab",yi?"אימעיל":"Email"));
-    const ev=el("span","acval",A.email||"");ev.dir="ltr";em.appendChild(ev);
-    c1.appendChild(em);
-    if(role){const rr=el("div","acrow");rr.appendChild(el("span","aclab",yi?"איך בין":"Role"));
-      rr.appendChild(el("span","acval",role));c1.appendChild(rr);}
-    const nr=el("div","acrow");
-    nr.appendChild(el("span","aclab",yi?"נאָמען":"Name"));
-    const nv=el("span","acval",A._myName||"…");nr.appendChild(nv);
-    const nm=el("div","acmsg","");
-    if(acNameEdit){
-      nv.textContent="";
-      const inp=document.createElement("input");inp.type="text";inp.className="welin";inp.maxLength=60;
-      inp.value=A._myName||"";inp.placeholder=yi?"ווי מען זאָל דיר רופן":"How your name should show";
-      const ok=el("button","btn",yi?"היטן":"Save");ok.type="button";
-      const no=el("button","btn ghost",yi?"נישט":"Cancel");no.type="button";
-      ok.onclick=async()=>{const v=(inp.value||"").trim();if(!v){inp.focus();return;}
-        ok.disabled=true;const r=await A.setMyName(v);ok.disabled=false;
-        if(r&&r.error){acMsg(nm,false,(yi?"עס האָט נישט געאַרבעט: ":"That didn't work: ")+(r.error.message||""));return;}
-        A._myName=v;acNameEdit=false;if(typeof ACCT!=="undefined")ACCT=null;render();};
-      no.onclick=()=>{acNameEdit=false;render();};
-      inp.onkeydown=e=>{if(e.key==="Enter")ok.onclick();if(e.key==="Escape")no.onclick();};
-      const er=el("div","acedit");er.appendChild(inp);er.appendChild(ok);er.appendChild(no);
-      c1.appendChild(nr);c1.appendChild(er);
-      setTimeout(()=>{try{inp.focus();inp.select();}catch(e){}},40);
-    }else{
-      const eb=el("button","btn ghost acsmall",yi?"טוישן":"Change");eb.type="button";
-      eb.onclick=()=>{acNameEdit=true;render();};nr.appendChild(eb);
-      c1.appendChild(nr);
-    }
-    c1.appendChild(nm);
-    c1.appendChild(el("div","note acnote",yi?"דעם אימעיל קען נאָר אַן אַדמין טוישן.":"Only an admin can change the email."));
-    w.appendChild(c1);
-    if(A._myName===undefined&&A.myName){A._myName="";A.myName().then(n=>{A._myName=n;if(subView==="account")render();});}
-
-    const c2=el("div","card welcard accard");
-    const has=A.pwSet&&A.pwSet();
-    c2.appendChild(el("div","welh",has?(yi?"טוישן מיין פאַסוואָרט":"Change my password"):(yi?"שטעל אַריין אַ פאַסוואָרט":"Set a password")));
-    c2.appendChild(pwForm(has,null));
-    if(has){
-      const fg=el("button","welguest",yi?"פאַרגעסן דאָס איצטיקע? שיק מיר אַ לינק":"Forgot the current one? Email me a link");fg.type="button";
-      const fm=el("div","acmsg","");
-      fg.onclick=async()=>{fg.disabled=true;const r=await A.emailLink(A.email);fg.disabled=false;
-        if(r&&r.error)acMsg(fm,false,linkErrText(r.error));
-        else acMsg(fm,true,yi?"געשיקט! עפן דעם אימעיל און דריק אויף דעם לינק — דערנאָך קלייבסטו אַ נייע פאַסוואָרט.":"Sent! Open the email and press the link - then you'll choose a new password.");};
-      c2.appendChild(fg);c2.appendChild(fm);
-    }
-    w.appendChild(c2);
-  }else if(stuSession()&&rec){
+  if(stuSession()&&rec){
     /* --- a boy signed in on his own --- */
     const c1=el("div","card welcard accard");
     c1.appendChild(el("div","welh",yi?"וועגן מיר":"About me"));
@@ -232,12 +93,9 @@ function viewAccount(){
     w.appendChild(c);
   }
 
-  if(A.configured&&(A.session||stuSession())){
+  if(stuSession()){
     const so=el("button","btn ghost acout",yi?"אַרויס":"Sign out");so.type="button";
-    so.onclick=async()=>{if(stuSession()){signOut();return;}
-      if(typeof G!=="undefined"&&G&&typeof gStop==="function")gStop();
-      if(typeof flushSave==="function"){flushSave();try{await saveChain;}catch(e){}}
-      A.signOut();};
+    so.onclick=()=>signOut();
     w.appendChild(so);
   }
   host.appendChild(w);

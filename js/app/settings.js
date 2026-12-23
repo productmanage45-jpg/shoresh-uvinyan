@@ -87,7 +87,7 @@ function openSettings(){
   /* a boy signed in on his own gets "Sign out" below instead - switching to
      another boy would skip that boy's PIN */
   if(rec&&!stuSession()){
-    const sw=el("button","btn ghost",lang==="yi"?"⇄ אַנדער תלמיד":"⇄ Switch student");sw.type="button";
+    const sw=el("button","btn ghost",switchLabel());sw.type="button";
     sw.id="setswitch";sw.style.cssText="padding:6px 14px;font-size:.9rem;margin-inline-start:10px";
     sw.onclick=()=>{closeSettings();signOut();};
     r4.appendChild(sw);
@@ -95,7 +95,8 @@ function openSettings(){
   box.appendChild(r4);
 
 
-  if(rec&&!rec.guest&&teacherOK){
+  /* with accounts, his name and taking him off are on the staff pages */
+  if(rec&&!rec.guest&&teacherOK&&!nxShown()){
     if(setMode==="ren"){
       const row=el("div","sacts");
       const inp=document.createElement("input");inp.type="text";inp.className="sinp";inp.value=rec.name;
@@ -103,11 +104,6 @@ function openSettings(){
         if(nm&&nm!==rec.name){
           if(learners.some(l=>l!==rec&&(l.name||"").trim().toLowerCase()===nm.toLowerCase())){
             inp.value=rec.name;inp.focus();mlFlash(lang==="yi"?"דער נאָמען איז שוין דאָ":"That name is already taken");return;}
-          if(typeof acctOn==="function"&&acctOn()&&SHORESH_AUTH.acct){
-            /* the sign-in list keeps its own copy of the name */
-            const r=await SHORESH_AUTH.acct.renameStudent(rec.id,nm);
-            if(r&&r.error){mlFlash(lang==="yi"?"עס האָט נישט געאַרבעט":"That didn't work");return;}
-            ACCT=null;}
           rec.name=nm;queueSave();render();}
         setMode="";openSettings();};
       inp.onkeydown=(e)=>{if(e.key==="Enter")go();if(e.key==="Escape"){setMode="";openSettings();}};
@@ -162,13 +158,14 @@ function openSettings(){
     rp.appendChild(pb);box.appendChild(rp);
   }
 
-  /* My account: always here for anyone signed in - name, password or PIN */
+  /* My account: here for a boy signed in on his own. Staff have theirs on the
+     staff pages: this may be a boy sitting at his teacher's computer. */
   const A=window.SHORESH_AUTH;
-  if(A&&A.configured&&(A.session||stuSession())){
+  if(stuSession()){
     const ra=el("div","setrow last");
     const lb=el("span","slab",lang==="yi"?"מיין חשבון":"My account");
     ra.appendChild(lb);
-    const ab=el("button","btn ghost",stuSession()?(lang==="yi"?"נאָמען און PIN":"Name & PIN"):(lang==="yi"?"נאָמען און פאַסוואָרט":"Name & password"));
+    const ab=el("button","btn ghost",lang==="yi"?"נאָמען און PIN":"Name & PIN");
     ab.type="button";ab.id="setaccount";ab.style.cssText="padding:6px 14px;font-size:.9rem;margin-inline-start:10px";
     ab.onclick=()=>{closeSettings();
       if(G&&typeof gStop==="function"){gStop();gSel=null;}

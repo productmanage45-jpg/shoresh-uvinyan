@@ -459,17 +459,19 @@ function medFlush(){
 }
 function render_(){
   buildTabs();
+  document.body.classList.remove("nx-on","nx-panel");
   /* "inside a section" = not on the home screen, where the title belongs */
   document.body.classList.toggle("insec",!(atHome&&rec)&&subView!=="place");
   host.innerHTML="";
   if(subView==="prizes"){viewPrizes();return;}
   /* in from an emailed link: a new password first, and nothing else */
-  if(window.SHORESH_AUTH&&SHORESH_AUTH.pwMust&&authReady){viewNewPw();return;}
+  if(window.SHORESH_AUTH&&SHORESH_AUTH.pwMust&&authReady){viewNx();return;}
   if(subView==="account"){document.body.classList.toggle("welcoming",!welcomed);viewAccount();return;}
-  const welc=!welcomed&&!booting&&!lessonOn&&subView!=="place";
+  const welc=!welcomed&&(!booting||nxShown())&&!lessonOn&&subView!=="place";
   document.body.classList.toggle("welcoming",welc);
   if(welc){document.body.classList.remove("insec");
-    if(subView==="teacher"&&teacherOK&&authReady&&(!AUTH.configured||!AUTH.pwSet||!AUTH.pwSet()||classOK))viewTeacher();
+    if(nxShown())viewNx();
+    else if(subView==="teacher"&&teacherOK&&authReady&&(!AUTH.configured||!AUTH.pwSet||!AUTH.pwSet()||classOK))viewTeacher();
     else if(subView==="tlogin")viewTLogin();
     else viewWelcome();
     return;}
@@ -789,7 +791,8 @@ setTimeout(()=>{ if(booting){ booting=false; render(); } },10000);
     if(me){welcomed=true;atHome=true;}
   }
   if(rec)lsSet("cur",rec.id);
-  if(booting){ booting=false; render(); }
+  /* also when it came later than the ten seconds above */
+  if(booting||(AUTH.configured&&!G)){ booting=false; render(); }
   const gone=Object.keys(absorbed);
   if(gone.length){
     const tg={}; gone.forEach(i=>tg[absorbed[i]]=1);
