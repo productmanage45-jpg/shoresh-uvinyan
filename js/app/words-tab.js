@@ -53,10 +53,12 @@ function nearWords(w,want,pool){
   return shuffle(allWords().filter(x=>x.k!==w.k));
 }
 /* the level he is working on: the first one he has not finished */
-/* MY COPY: the level the teacher put him on; he works up from there */
+/* Levels a teacher picked by hand, from before 2026-12-23. The class page no
+   longer picks levels - the test places a boy and he earns the rest -
+   but a level given then still counts, so no boy is moved down. */
 let CLASSLV={};
 /* With accounts each boy has his own sheet, levels/<id>, so a teacher only
-   ever reads and writes the sheets of his own boys. Before, it was one sheet
+   ever reads the sheets of his own boys. Before, it was one sheet
    with every boy in the school on it. */
 async function loadClassLv(){
   if(!store.db)return;
@@ -66,20 +68,6 @@ async function loadClassLv(){
     return;
   }
   try{const d=await store.db.doc("class/levels").get();if(d&&d.exists)CLASSLV=Object.assign({},d.data()||{});}catch(e){}
-}
-async function setClassLv(id,key,v){
-  CLASSLV[id]=Object.assign({},CLASSLV[id]||{});CLASSLV[id][key]=v;
-  if(!store.db)return;
-  if(acctOn()){
-    try{const d=await store.db.doc("levels/"+id).get();
-      const cur=Object.assign({},(d&&d.exists&&d.data())||{});cur[key]=v;
-      await store.db.doc("levels/"+id).set(cur);CLASSLV[id]=cur;saveFail(false);}catch(e){saveFail(true);}
-    return;
-  }
-  try{const d=await store.db.doc("class/levels").get();
-    const cur=Object.assign({},(d&&d.exists&&d.data())||{});
-    cur[id]=Object.assign({},cur[id]||{});cur[id][key]=v;
-    await store.db.doc("class/levels").set(cur);CLASSLV=cur;saveFail(false);}catch(e){saveFail(true);}
 }
 /* MY COPY: when the teacher puts a boy on a level, everything below it counts
    as known - his word count, his doors and his medals all move with it.
@@ -115,7 +103,7 @@ function lvCredit(r,dry){
   if(n&&!dry&&r.md)MEDALS.forEach(m=>{if(r.md[m.id]==="lc"&&mCur(r,m.m)<m.n)delete r.md[m.id];});
   return n;
 }
-function tlvOf(sets){const t=(rec&&CLASSLV[rec.id])||(rec&&rec.tlv);const v=t?t[unlKey(sets)]:0;
+function tlvOf(sets,r){r=r||rec;const t=r&&(CLASSLV[r.id]||r.tlv);const v=t?t[unlKey(sets)]:0;
   return Math.max(0,Math.min((typeof v==="number"?v:0),sets.length-1));}
 function myLevel(sets,idsOf){
   for(let i=tlvOf(sets);i<sets.length;i++){
@@ -161,17 +149,25 @@ function lvlProg(ids,n,prevN,total){
   if(pct===0&&prevN)lab=(lang==="yi"?"לעוועל "+prevN+" ✓ פאַרטיק · ":"Level "+prevN+" ✓ done · ")+lab;
   return {pct:pct,done:done,lab:lab};
 }
-function levelDone(sets,idsOf,i){
-  if(!rec||i<0||i>=sets.length)return false;
-  const ids=idsOf(sets[i]);
-  return ids.length>0&&ids.every(id=>rec.skills[id]&&rec.skills[id].m);
+function levelDone(sets,idsOf,i,r){
+  r=r||rec;
+  if(!r||i<0||i>=sets.length)return false;
+  const ids=idsOf(sets[i]),sk=r.skills||{};
+  return ids.length>0&&ids.every(id=>sk[id]&&sk[id].m);
+}
+/* the level a boy has reached in one section: where the test put him, and up
+   from there by what he has mastered. Only reads him, so the class page can
+   ask it about any boy on the list. */
+function levelReached(r,sets,idsOf){
+  if(!r)return 0;
+  let u=Math.max(0,Math.min(Math.max((r.unl&&r.unl[unlKey(sets)])||0,tlvOf(sets,r)),sets.length-1));
+  while(u<sets.length-1&&levelDone(sets,idsOf,u,r))u++;
+  return u;
 }
 function unlockedUpTo(sets,idsOf){
   if(!rec)return 0;
   if(!rec.unl||typeof rec.unl!=="object")rec.unl={};
-  const k=unlKey(sets);
-  let u=Math.max(0,Math.min(Math.max(rec.unl[k]||0,tlvOf(sets)),sets.length-1));
-  while(u<sets.length-1&&levelDone(sets,idsOf,u))u++;
+  const k=unlKey(sets),u=levelReached(rec,sets,idsOf);
   if(u!==(rec.unl[k]||0)){rec.unl[k]=u;queueSave();}
   return u;
 }

@@ -797,8 +797,8 @@ function viewTeacher(){
     SHORESH_AUTH.isAdmin&&acctOn()
       ?(yi?"די כיתות, די מלמדים, די טוטאָרן און די אַדמינס — און אויף וועלכן לעוועל יעדער תלמיד האַלט."
           :"The classes, teachers, tutors and admins - and the level each boy is on.")
-      :(yi?"צולייגן תלמידים, און אויף וועלכן לעוועל יעדער האַלט."
-          :"Add students and choose the level each one is on.")));
+      :(yi?"צולייגן תלמידים, און זען אויף וועלכן לעוועל יעדער האַלט."
+          :"Add students and see the level each one is on.")));
   /* the password lives in Settings -> My account now; a teacher who
      never set one is pointed there */
   let pwLater=null;
@@ -853,18 +853,22 @@ function viewTeacher(){
   const real=learners.filter(l=>!l.guest&&l.name).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   list.appendChild(el("div","welh",(yi?"תלמידים":"Students")+" ("+real.length+")"));
   if(!real.length)list.appendChild(el("div","note",yi?"נאָך קיינער נישט.":"No students yet."));
-  const lvSel=(l,sets,key)=>{
-    const sel=document.createElement("select");sel.className="tsel";
-    sets.forEach((st,i)=>{const o=document.createElement("option");o.value=i;
-      const nm=yi?st.he:st.en;
-      /* a level with a real name (the stop signs) shows it; "Level 3" alone stays alone */
-      o.textContent=tr().lvl+" "+st.n+(nm&&!String(nm).includes(String(st.n))?" · "+nm:"");sel.appendChild(o);});
-    const src=CLASSLV[l.id]||l.tlv||{};
-    const t=(typeof src[key]==="number")?src[key]:0;sel.value=String(t);
-    /* only the class's level sheet is written - never the student's whole record,
-       which may be newer on his own device */
-    sel.onchange=async()=>{l.tlv=Object.assign({},l.tlv||{});l.tlv[key]=+sel.value;await setClassLv(l.id,key,+sel.value);};
-    return sel;
+  /* where he is holding in each section: to look at, not to set. The test
+     places him and he earns his way up from there. */
+  const lvBox=l=>{
+    const b=el("div","tlvs");
+    const one=(t,sets,idsOf)=>{
+      const x=el("div","tlv");
+      x.appendChild(el("span","tlvn",t));
+      x.appendChild(el("b",null,tr().lvlOf.replace("{a}",sets[levelReached(l,sets,idsOf)].n).replace("{b}",sets.length)));
+      b.appendChild(x);};
+    one(yi?"ווערטער":"Words",VSETS,st=>st.words.map(w=>"w_"+w.k));
+    one(yi?"שרשים":"Shoroshim",SHSETS,st=>st.roots.map(r=>"r_"+r));
+    one(yi?"תחיליות און סופיות":"Prefixes & endings",ASETS,aIdsOf);
+    one(yi?"גוף און זמן":"Person & tense",GSETS,gIdsOf);
+    one(yi?"בנינים":"Binyanim",BSETS,bIdsOf);
+    if(typeof TSETS!=="undefined")one(yi?"טעמים מפסיקים":"Stop signs",TSETS,tIdsOf);
+    return b;
   };
   const rowOf=l=>{
     const r=el("div","trow tstu");
@@ -880,15 +884,11 @@ function viewTeacher(){
       if(acct)await loadAcct();render();},"welnm"));
     else top.appendChild(el("span","welnm",l.name));
     top.appendChild(el("span","welwd",wordsLearned(l)+" "+(yi?"ווערטער":"words")+" · "+medCount(l)+" "+(yi?"מעדאַלן":"medals")));
+    if(!l.placed)top.appendChild(el("span","welwd",yi?"נאָך נישט געטאָן די אַרבעט „וואו האַלט איך?”":"Has not taken the test yet"));
     r.appendChild(top);
+    r.appendChild(lvBox(l));
     const ctl=el("div","trctl");
     const lab=(t,node)=>{const x=el("label","tlab");x.appendChild(el("span",null,t));x.appendChild(node);ctl.appendChild(x);};
-    lab(yi?"ווערטער":"Words",lvSel(l,VSETS,unlKey(VSETS)));
-    lab(yi?"שרשים":"Shoroshim",lvSel(l,SHSETS,unlKey(SHSETS)));
-    lab(yi?"תחיליות און סופיות":"Prefixes & endings",lvSel(l,ASETS,unlKey(ASETS)));
-    lab(yi?"גוף און זמן":"Person & tense",lvSel(l,GSETS,unlKey(GSETS)));
-    lab(yi?"בנינים":"Binyanim",lvSel(l,BSETS,unlKey(BSETS)));
-    if(typeof TSETS!=="undefined")lab(yi?"טעמים מפסיקים":"Stop signs",lvSel(l,TSETS,unlKey(TSETS)));
     if(acct){
       const m=stuMeta(l.id),adm=SHORESH_AUTH.isAdmin;
       const cls=ACCT.classes.find(c=>m&&c.id===m.class_id);
@@ -987,8 +987,8 @@ function viewTeacher(){
           b=>x.cls.forEach(c=>b.appendChild(clsFold(c))),"fgrade"));});
     }
   }
-  list.appendChild(el("div","note",yi?"דער לעוועל איז וואו ער הויבט אָן; ווען ער קען אים, גייט ער ווייטער אַליין."
-    :"The level is where he starts; once he knows it, he moves up by himself."));
+  list.appendChild(el("div","note",yi?"די אַרבעט „וואו האַלט איך?” געפינט אויף וועלכן לעוועל ער הויבט אָן; פון דאָרט גייט ער ווייטער ווען ער קען."
+    :"The test finds the level he starts on; from there he earns his way up."));
   w.appendChild(list);
   if(acct){acctCards(w);}
   else if(AUTH.configured){
