@@ -181,8 +181,18 @@
   };
   AUTH.pwSet=function(){
     const u=AUTH.session&&AUTH.session.user;
-    return !!(u&&u.user_metadata&&u.user_metadata.pw_set);
+    return !!(u&&u.user_metadata&&u.user_metadata.pw_set)||cameByPw();
   };
+  /* pw_set is only written when a password is saved on this site. One made
+     before that, or in Supabase itself, has no such mark - but the sign-in
+     says how he came in ("amr" in its token), and whoever came in with a
+     password has one. */
+  function cameByPw(){
+    try{
+      const b=AUTH.session.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+      return (JSON.parse(atob(b)).amr||[]).some(m=>(m&&m.method||m)==="password");
+    }catch(e){return false;}
+  }
   AUTH.setPassword=async function(pw){
     if(!sb)return {error:{message:"not configured"}};
     const r=await sb.auth.updateUser({password:pw,data:{pw_set:true}});

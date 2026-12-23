@@ -6,16 +6,20 @@
 // A boy on his own is not signed in at all; his device holds only the key
 // his PIN got it, and every call goes through the database functions.
 // "test_pw", when it is there, is the password that person has set.
+// "test_how", when it is there: his password was not made on this site, so
+// his account has no mark of it, and this is how he signed in.
 window.supabase = { createClient(url, key, opts) {
   // the client that only checks a password keeps no sign-in of its own
   const checks = !!(opts && opts.auth && opts.auth.persistSession === false);
   const pw = () => localStorage.getItem('test_pw');
+  const how = () => localStorage.getItem('test_how');
   const who = () => localStorage.getItem('test_who') || '';
   const call = b => fetch('/__pg', { method: 'POST', body: JSON.stringify(Object.assign({ who: who() }, b)) })
     .then(r => r.json());
   const session = () => !who() ? null : who().startsWith('anon:')
     ? { user: { email: '', is_anonymous: true, user_metadata: {} } }
-    : { user: { email: who(), user_metadata: { pw_set: !!pw() } } };
+    : { user: { email: who(), user_metadata: { pw_set: !!pw() && !how() } },
+        access_token: 'h.' + btoa(JSON.stringify({ amr: how() ? [{ method: how(), timestamp: 1 }] : [] })) + '.s' };
   return {
     auth: {
       getSession: async () => ({ data: { session: session() } }),
