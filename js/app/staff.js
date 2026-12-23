@@ -64,9 +64,9 @@ const nxLv=x=>`<span class="n-lv">${x.at}<small> / ${x.of}</small></span>`;
 const NXV={
 load:()=>nxDoor(`<p class="n-mut">${tr().loading}</p>`,false),
 front:()=>nxDoor(`<h2>${nxT("Welcome! Who are you?","ברוך הבא! ווער ביסטו?")}</h2>
-  ${AUTH.accounts?`<button type="button" class="n-big n-kid" data-a="student"><span>${nxT("I'm a student","איך בין אַ תלמיד")}</span>${nxArrow}</button>`:""}
+  ${AUTH.noAccounts?"":`<button type="button" class="n-big n-kid" data-a="student"><span>${nxT("I'm a student","איך בין אַ תלמיד")}</span>${nxArrow}</button>`}
   <button type="button" class="n-big n-st" data-a="go" data-v="login"><span>${nxT("I'm staff","איך בין פון די מלמדים")}<small>${nxT("Teacher, tutor or admin","מלמד, טוטאָר אָדער אַדמין")}</small></span>${nxArrow}</button>
-  ${nxB("look",nxT("Just looking (nothing is saved)","נאָר קוקן (עס ווערט נישט געהיט)"),"n-quiet")}`),
+  ${nxB("look",nxT("Just looking (nothing is saved)","נאָר קוקן (עס ווערט נישט געהיט)"),"n-quiet n-look")}`),
 pickclass:()=>nxKid(nxT("Which class are you in?","אין וועלכער כיתה ביסטו?"),"front",nxSchool()||
   byGrade(NX.school).map(g=>`<div class="n-grow"><h3>${g.label}</h3><div class="n-tiles">${g.cls.map(c=>`<button type="button" class="n-tile" data-a="kcls" data-v="${nxE(c.id)}"><b>${nxN(clsParts(c.name)[0])}</b><span>${nxE((c.teachers||[]).join(", "))}</span></button>`).join("")}</div></div>`).join("")),
 pickname:()=>{const c=(NX.school||[]).find(x=>x.id===NX.cls);

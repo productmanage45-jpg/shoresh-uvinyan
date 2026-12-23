@@ -45,7 +45,10 @@
          so the first screen can offer the boys their own sign-in */
       if(!AUTH.session){
         try{const w=await sb.rpc("shoresh_whoami");
-          if(!w.error&&w.data&&typeof w.data==="object")AUTH.accounts=true;}catch(e){}
+          if(!w.error&&w.data&&typeof w.data==="object")AUTH.accounts=true;
+          /* only a database that says it has no such function has no accounts;
+             one that could not be reached may well have them */
+          else if(w.error&&(w.error.code==="PGRST202"||/could not find the function/i.test(w.error.message||"")))AUTH.noAccounts=true;}catch(e){}
       }
       if(AUTH.session){
         /* came in by link: held to the new-password screen until he saves
