@@ -483,6 +483,19 @@ test('the staff sign-in: one for everybody, with an eye on the password', { skip
   assert.deepEqual(p.errors, []);
 });
 
+test('no connection for a moment: the student button stays, and "Try again" works', { skip }, async () => {
+  const p = await fresh();
+  let down = true;
+  await p.route('**/__pg', r => down ? r.abort() : r.continue());
+  await p.reload();
+  await press(p, /^I'm a student/);
+  await p.getByText("That didn't work. Try again.").waitFor();
+  down = false;
+  await press(p, 'Try again');
+  await p.locator('.n-nm, .n-tile').first().waitFor();
+  assert.deepEqual(p.errors, []);
+});
+
 test('the first time: an emailed link', { skip }, async () => {
   const p = await fresh();
   await press(p, /^I'm staff/);
