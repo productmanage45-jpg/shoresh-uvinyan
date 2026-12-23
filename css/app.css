@@ -551,7 +551,7 @@ body.welcoming .ctrls .tabs{display:none}
 .welt{font-family:var(--f-disp);font-size:clamp(2rem,8vw,2.7rem);line-height:1.15}
 [dir="ltr"] .welt{font-family:var(--f-en);font-weight:800}
 .wels{margin-top:8px;font-size:1rem;line-height:1.55;opacity:.95}
-.welgo{width:100%;font-size:1.15rem;padding:16px 20px}
+
 .welcard{margin-top:0}
 .welh{font-weight:800;font-size:1.1rem;margin-bottom:12px}
 [dir="rtl"] .welh{font-family:var(--f-heb)}
@@ -583,16 +583,14 @@ body.welcoming .ctrls .tabs{display:none}
 .welerr{color:var(--bad);font-weight:700;font-size:.9rem;min-height:1.3em;margin-top:6px}
 .welfoot{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
 .welin.pin{flex:0 0 110px;letter-spacing:.15em;text-align:center}
-/* a boy's own sign-in */
-.stucard{border-color:var(--accent)}
-.welin.stucode{text-transform:uppercase;letter-spacing:.2em;font-weight:700;direction:ltr;text-align:center}
-.welin.stupin{flex:0 0 140px;font-size:1.6rem;letter-spacing:.4em}
-.stuname{font-size:1.5rem;font-weight:800;margin:4px 0}
+
+
+
 .wel.wide{max-width:760px}
 .trow{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .trtop{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .trctl{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-.tlab{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--muted);font-weight:700}
+
 /* where he is holding in each section: plain text, so it doesn't look tappable */
 .tlvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px 14px;margin-bottom:12px}
 .tlv{display:flex;flex-direction:column;gap:1px;min-width:0}
@@ -600,18 +598,15 @@ body.welcoming .ctrls .tabs{display:none}
 .tlv b{font-size:.98rem}
 .tpin{padding:3px 10px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
 .tpin b{font-size:1.1rem;letter-spacing:.12em}
-.tlab .welin.pin{flex:none;width:110px;padding:8px 10px;font-size:1rem}
+
 .tsel{font:inherit;font-size:.95rem;padding:8px 10px;border-radius:10px;border:2px solid var(--line);
   background:var(--panel2);color:var(--ink);min-height:44px}
 .tdel{color:var(--bad);margin-inline-start:auto}
-/* accounts: a boy's tutors and a class's teachers, as chips; the class code */
-.tchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px}
-.tchip{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent);
-  border-radius:99px;padding:4px 6px 4px 12px;font-size:.9rem;font-weight:600}
-.tchip.tlock{background:var(--bad-bg);color:var(--bad);padding:4px 12px}
-.tchip .tx{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;
-  min-width:32px;min-height:32px;border-radius:99px}
-.tchip .tx:hover{background:rgba(0,0,0,.08)}
+
+
+
+
+
 .tcode{margin-inline-start:auto;font:700 1rem/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;
   background:var(--panel2);border:2px dashed var(--line);border-radius:8px;padding:6px 10px;direction:ltr}
 .tadm{display:inline-flex;align-items:center;gap:4px;font-size:.88rem;color:var(--muted);min-height:44px}
@@ -1702,13 +1697,13 @@ html{font-size:17px}
 [dir="ltr"] .ttl{font-family:var(--f-en);font-size:.84rem}
 .ttl svg{width:14px;height:14px;fill:currentColor;flex:0 0 14px}
 .hero .ttl{background:#ffffff2e;color:#fff}
-.tlist{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+
 .tl{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;
   border:2px solid var(--line);background:var(--panel)}
 .tl.on{border-color:var(--accent);background:var(--panel2)}
 .tl.shut{opacity:.7}
-.tlnm{font-family:var(--f-heb);font-size:1.02rem;font-weight:700}
-[dir="ltr"] .tlnm{font-family:var(--f-en);font-size:.95rem}
+
+
 .tlp{margin-inline-start:auto;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .pzh{font-family:var(--f-disp);font-size:1.12rem;margin-top:22px}
 [dir="ltr"] .pzh{font-family:var(--f-en);font-weight:800;font-size:1.02rem}
@@ -2391,40 +2386,29 @@ body.welcoming #guidebtn{display:none}
   .topin>.ctrls>.lang,.topin>.ctrls>.sndbtn{order:1!important}
   .topin>.ctrls>.lang:not([hidden]),.topin>.ctrls>#homebtn{margin-inline-start:auto}
 }
-/* the class page, grouped by class */
-.tgrp{display:flex;align-items:center;gap:10px;width:100%;text-align:start;font:inherit;cursor:pointer;
-  background:var(--accent-soft);color:inherit;border:2px solid var(--line);border-radius:14px;
-  padding:10px 12px;margin-bottom:8px}
-.tgrp:hover{border-color:var(--accent)}
-.tgrp.open{border-color:var(--accent)}
-.tgarrow{color:var(--accent);font-size:1.1rem;width:1em}
-.tgname{font-weight:700}
-.tgcount{color:var(--muted);font-size:.9rem;margin-inline-start:auto}
-.tgrp .tcode{margin-inline-start:0}
-.tgbody{padding-inline-start:14px;margin-bottom:12px}
-.tfindrow{margin-bottom:12px}
-.tfind{width:100%}
-.tgrpof{color:var(--muted);font-size:.85rem;font-weight:600;margin:6px 2px 4px}
-/* grade -> class -> boy: big buttons to tap, and a way back at the top */
-.drill{display:flex;flex-direction:column;gap:10px}
-.drcrumb{display:flex;flex-wrap:wrap;gap:6px}
-.drback{font:inherit;font-size:.92rem;font-weight:600;color:var(--accent);background:var(--accent-soft);
-  border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
-.drback:hover{text-decoration:underline}
-.drh{font-weight:800;font-size:1.15rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
-.drsub{font-weight:500;font-size:.85rem;color:var(--muted)}
-.drgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.drgrid.drgrades{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
-.drbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;
-  padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);
-  font:inherit;cursor:pointer;text-align:center}
-.drbtn:hover{border-color:var(--accent)}
-.drbig{font-weight:800;font-size:1.1rem}
-.drsmall{font-size:.8rem;color:var(--muted);line-height:1.3}
-/* folds inside folds: a class sits a step in from its grade */
-.tfold .tgname{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
-.tfold.fcls>.tgrp{background:var(--panel)}
-.weltch{margin-top:4px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ---- טעמים מפסיקים ---- the trop needs a face that carries cantillation */
 /* Taamey Frank CLM - the font Sefaria prints the trop in (Culmus, Yoram Gnat;
@@ -2455,10 +2439,9 @@ button.trw:hover{border-color:var(--accent)}
 .optbtn .trw{font-family:"Taamey Frank",var(--f-heb)!important}
 /* the plain weight, as Sefaria shows it; a bold smudges the marks */
 .trline,.trw,.trbig,.trhw,.trmaq{font-weight:400!important}
-/* "Add a student": the class on its own line, then the name and Add */
-.addcls{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
-.addcls .tlabt{font-size:.85rem;font-weight:700;color:var(--muted)}
-.addclssel{width:100%;font-size:1.05rem;padding:10px 12px}
+
+
+
 /* a name with its pencil, and the box it turns into */
 .ednm{display:inline-flex;align-items:center;gap:6px;min-width:0}
 .ednmt{overflow-wrap:anywhere}
@@ -2467,33 +2450,29 @@ button.trw:hover{border-color:var(--accent)}
 .edbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 1 260px;min-width:0}
 .edbox .welin{flex:1 1 160px;font-size:1rem;padding:8px 10px}
 .edbox .btn{flex:0 0 auto;white-space:nowrap}
-/* adding a teacher, tutor or admin: email, name, button */
-.addppl{flex-wrap:wrap;margin-top:8px}
-.addppl .welin{flex:1 1 180px;font-size:.95rem;padding:8px 10px}
-.addppl .btn{flex:0 0 auto;white-space:nowrap}
-.trctl.tcol{flex-direction:column;align-items:stretch}
-.tuadd{flex-wrap:wrap;margin-top:8px}
-.tuadd .tsel{flex:1 1 200px;max-width:100%}
-.tlabt{font-size:.8rem;font-weight:700;color:var(--muted);margin-inline-end:4px}
-.tadd{padding:4px 12px;font-size:.85rem;min-height:0}
+
+
+
+
+
+
+
+
 /* a long class or boy's name wraps onto a second line instead of being cut */
 .trtop{flex-wrap:wrap}
 .ednm.welnm,.trtop>.ednm{white-space:normal;overflow:visible;flex:1 1 auto;min-width:0}
-.tchip .ednm{gap:2px}
-.tchip .edpen{padding:2px 4px;font-size:.85rem}
-/* a class's teachers: one line each, name then email (or "no email yet") */
-.tlist{display:flex;flex-direction:column;gap:6px;align-items:flex-start;width:100%}
-.tline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;
-  padding:6px 10px;border-radius:12px;background:var(--panel2)}
-.tlnm{font-weight:700}
-.tlem{color:var(--muted);font-size:.88rem;direction:ltr;unicode-bidi:isolate}
-.tlem.none{font-style:italic;direction:inherit}
-.tline .tadd{margin-inline-start:auto}
-.tbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;padding:8px;border-radius:12px;
-  border:2px solid var(--accent);background:var(--panel)}
-.tbox .welin{flex:1 1 180px;font-size:.95rem;padding:8px 10px}
-.tbox .btn{flex:0 0 auto;white-space:nowrap}
-.tbox .welerr{flex:1 1 100%}
+
+
+
+
+
+
+
+
+
+
+
+
 .trjoin{display:inline-flex;align-items:center;gap:0}
 .trmaq{font-family:"Taamey Frank",var(--f-heb);color:var(--ink);padding:0 1px}
 .trtable{display:grid;gap:6px;margin-top:10px}
@@ -2696,12 +2675,183 @@ body:not(.lesson) .hostsec>:first-child{margin-top:14px}
 .acrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
 .acrow .aclab{flex:0 0 80px}
 .acval{flex:1 1 auto;min-width:0;font-weight:600;overflow-wrap:anywhere}
-.acsmall{padding:5px 12px;font-size:.85rem}
-.acedit{display:flex;gap:8px;margin-top:8px}
+
+
 .acsave{align-self:flex-start;margin-top:4px}
-.achint{font-size:.85rem;color:var(--muted);min-height:1.1em}
-.achint.good,.acmsg.good{color:var(--good)}
-.achint.bad,.acmsg.bad{color:var(--bad)}
+
+.acmsg.good{color:var(--good)}
+.acmsg.bad{color:var(--bad)}
 .acmsg{font-size:.92rem;font-weight:600;min-height:1.2em;margin-top:2px}
 .acnote{margin-top:8px}
 .btn.acout{display:block;margin:6px auto 0;color:var(--bad);border-color:var(--bad)}
+
+/* ---------- the front page, signing in, and the staff pages (staff.js) ----------
+   Blue, teal and gold from the tree. Everything is under .nx and named n-, so
+   nothing here touches the boys' screens. */
+.nx{--n-bg:#fff;--n-ink:#0b2140;--n-mut:#53637a;--n-line:#d3dbe5;--n-tint:#e4f4f3;--n-tink:#064f54;--n-warm:#fdf1d0;--n-wink:#5e4300;
+ --n-teal:#0a7c82;--n-link:#07666b;--n-navy:#08264f;--n-bad:#a8262b;color:var(--n-ink);background:var(--n-bg);font-size:16px;line-height:1.45;min-height:100vh;min-height:100dvh;text-align:start}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nx{--n-bg:#101a2b;--n-ink:#e9eff8;--n-mut:#aab8cb;--n-line:#364760;--n-tint:#16353c;--n-tink:#b5e6e6;--n-warm:#463a16;--n-wink:#ffe3a0;--n-link:#7fd6d8;--n-bad:#ff9ea1;color-scheme:dark}}
+:root[data-theme="dark"] .nx{--n-bg:#101a2b;--n-ink:#e9eff8;--n-mut:#aab8cb;--n-line:#364760;--n-tint:#16353c;--n-tink:#b5e6e6;--n-warm:#463a16;--n-wink:#ffe3a0;--n-link:#7fd6d8;--n-bad:#ff9ea1;color-scheme:dark}
+body.nx-on .topbar{display:none}
+body.nx-on .wrap{max-width:none;padding:0}
+body.nx-on .wrap .nx{margin:0}
+body.nx-panel{overflow:hidden}
+.nx,.nx *{box-sizing:border-box}
+.nx h2,.nx h3,.nx p{margin:0;font-family:inherit;color:inherit;letter-spacing:0}
+.nx h2,.nx h3{font-weight:700}
+.nx button,.nx input,.nx select,.nx textarea{font:inherit;color:inherit}
+.nx button{cursor:pointer}
+.nx :focus-visible{outline:3px solid #e2a917;outline-offset:2px}
+.n-btn{min-height:46px;padding:0 20px;border-radius:12px;border:2px solid var(--n-teal);background:var(--n-teal);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.nx .n-btn{color:#fff;font-weight:600}
+.nx .n-btn.n-line{background:none;color:var(--n-link)}
+.nx .n-btn.n-quiet{background:none;border-color:transparent;color:var(--n-link);padding:0 10px}
+.nx .n-btn.n-bad{background:none;border-color:#c0353a;color:var(--n-bad)}
+.nx .n-btn.n-sm{min-height:44px;padding:0 14px}
+.nx .n-btn.n-quiet.n-sm{padding:0 6px}
+.n-btn:hover{filter:brightness(.95)}
+.nx input,.nx select,.nx textarea{min-height:46px;border:2px solid var(--n-line);border-radius:12px;background:var(--n-bg);padding:0 13px;width:100%;font-size:16px;margin:0}
+.nx textarea{padding:10px 13px;resize:vertical;display:block}
+.nx input:focus,.nx select:focus,.nx textarea:focus{border-color:var(--n-teal);outline:0}
+.nx input[readonly]{background:var(--n-tint)}
+.n-fld{display:block;margin-bottom:14px}
+.n-fld>span:first-child,.n-fld>label{display:block;font-weight:500;margin-bottom:5px}
+.nx small{color:var(--n-mut);font-size:14px;font-weight:400}
+.n-fld>small{display:block;margin-top:4px}
+.n-err{color:var(--n-bad);font-weight:500;min-height:24px}
+.n-err:empty{min-height:0}
+.n-ok{color:var(--n-link);font-weight:500}
+.n-mut{color:var(--n-mut)}
+.n-tag{display:inline-block;font-size:14px;font-style:normal;padding:2px 10px;border-radius:99px;background:var(--n-tint);color:var(--n-tink);overflow-wrap:anywhere}
+.n-tag.n-w{background:var(--n-warm);color:var(--n-wink)}
+/* the door: the tree on one side, the question on the other */
+.n-door{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:100vh;min-height:100dvh}
+.n-tree{background:#e4f4f3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px}
+.n-tree img{width:min(320px,86%);height:auto}
+.n-tree b{font:400 clamp(34px,5vw,56px)/1.1 "Suez One",serif;color:#08264f;margin-bottom:4px}
+.n-side{padding:28px clamp(20px,5vw,72px) 34px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;position:relative}
+.n-side h2{font-size:clamp(28px,3.4vw,40px);line-height:1.15;margin-bottom:6px}
+.nx .n-big{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:620px;border-radius:18px;text-align:start;font-weight:700}
+.nx .n-big.n-kid{background:var(--n-teal);color:#fff;border:0;min-height:132px;font-size:32px;padding:26px}
+.nx .n-big.n-st{background:none;border:2px solid currentColor;font-size:21px;padding:18px 26px}
+.n-big small{display:block;font-size:16px;margin-top:3px}
+.n-big svg{flex:none}
+.nx[dir=rtl] .n-flip{transform:scaleX(-1)}
+.nx .n-side .n-lang{position:absolute;top:14px;inset-inline-end:16px}
+.n-form{max-width:420px;width:100%}
+.nx .n-form>.n-btn{width:100%;margin-top:8px}
+.n-pw{position:relative;display:block}
+.nx .n-pw input{padding-inline-end:54px}
+.nx .n-pw button{position:absolute;inset-inline-end:3px;top:2px;width:46px;height:42px;border:0;background:none;color:var(--n-link);display:grid;place-items:center;padding:0}
+/* a boy: his class, his name, his PIN */
+.n-kidtop{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--n-teal);color:#fff;min-height:70px}
+.nx .n-kidtop button{border:0;background:#ffffff24;color:#fff;border-radius:12px;min-height:46px;padding:0 16px;font-weight:600;white-space:nowrap}
+.n-kidtop h2{font-size:clamp(20px,2.6vw,30px);flex:1;line-height:1.2}
+.n-kidtop img{width:46px;height:46px;background:#fff;border-radius:50%;padding:3px}
+.n-kbody{padding:22px clamp(16px,4vw,44px) 36px;max-width:1240px;margin:0 auto}
+.n-grow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--n-line);align-items:center}
+.n-grow:first-child{border:0}
+.n-grow h3{font-size:20px}
+.n-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.nx .n-tile{min-height:84px;border-radius:16px;border:2px solid var(--n-line);background:none;padding:12px 16px;text-align:start;overflow-wrap:anywhere}
+.nx .n-tile:hover{border-color:var(--n-teal);background:var(--n-tint)}
+.n-tile b{display:block;font-size:26px;line-height:1.15}
+.n-tile span{font-size:15px;color:var(--n-mut)}
+.nx .n-tile.n-nm{min-height:72px;font-size:20px;font-weight:600}
+.n-pinbox{max-width:360px;margin:0 auto;text-align:center}
+.n-pinbox .n-err{min-height:28px}
+.n-pinbox h3{font-size:30px}
+.n-dots{display:flex;justify-content:center;gap:12px;margin:16px 0 4px;direction:ltr}
+.n-dots i{width:52px;height:60px;border-radius:14px;border:2px solid var(--n-line);font-size:28px;font-weight:600;line-height:56px;font-style:normal}
+.n-dots i.on{border-color:var(--n-teal);background:var(--n-tint)}
+.n-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;direction:ltr;margin-bottom:16px}
+.nx .n-keys button{min-height:64px;border-radius:16px;border:2px solid var(--n-line);background:none;font-size:26px;font-weight:600;padding:0;touch-action:manipulation}
+.nx .n-keys button:active{background:var(--n-tint)}
+.nx .n-keys .n-t{font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
+/* the staff pages. The logo stays on the right and the buttons on the left in
+   both languages, so this row is always right to left. */
+.n-bar{direction:rtl;display:flex;align-items:center;gap:6px 18px;padding:0 22px;background:var(--n-navy);color:#fff;min-height:66px;flex-wrap:wrap}
+.n-lg{display:flex;align-items:center;gap:10px;font:400 22px "Suez One",serif}
+.n-lg img{width:42px;height:42px;background:#fff;border-radius:50%;padding:3px}
+.n-bar nav{display:flex;flex-wrap:wrap;gap:4px;flex:1;margin-inline-start:14px}
+.nx .n-bar button{border:0;background:none;color:#fff;min-height:46px;padding:0 14px;border-radius:10px;font-weight:500;white-space:nowrap;unicode-bidi:plaintext}
+.nx .n-bar nav button[aria-current]{background:#fff;color:#08264f}
+.n-pg{padding:24px clamp(14px,3vw,34px) 44px;max-width:1240px;margin:0 auto}
+.n-hd{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px}
+.n-hd h2{font-size:30px;line-height:1.15;flex:1 1 180px}
+.n-box{border:2px solid var(--n-line);border-radius:16px;padding:16px;margin-bottom:16px}
+.n-box>*+*{margin-top:12px}
+.n-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.nx .n-row input,.nx .n-row select{flex:1 1 150px;width:auto;min-width:0}
+.n-row .n-g{flex:1 1 170px;min-width:0}
+.n-g>*{display:block;overflow-wrap:anywhere}
+.n-tch{margin-bottom:16px}
+.n-find{margin-bottom:12px}
+.n-res{border:2px solid var(--n-line);border-radius:12px;margin:8px 0 16px;overflow:hidden}
+.nx .n-res button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--n-line);background:none;padding:8px 14px;min-height:46px;text-align:start}
+.nx .n-res button:last-child{border:0}
+.nx .n-res button:hover{background:var(--n-tint)}
+.nx .n-res p{padding:12px 14px}
+.nx .n-cc{min-height:118px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.n-cc .n-tag{margin-top:auto}
+.n-pg .n-tiles{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.n-table{border-collapse:collapse;width:100%}
+.n-table th{font-size:14px;font-weight:500;color:var(--n-mut);text-align:start;padding:8px 10px;border-bottom:2px solid var(--n-line);vertical-align:bottom}
+.n-table td{padding:4px 10px;height:56px;border-bottom:1px solid var(--n-line);text-align:start}
+.n-table td>small{display:block;margin-top:-8px;padding-bottom:4px}
+.n-table tbody tr{cursor:pointer}
+.n-table tbody tr:hover{background:var(--n-tint)}
+.nx .n-nmb{border:0;background:none;padding:0;min-height:44px;font-weight:600;font-size:17px;text-align:start}
+.n-lv{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+.n-pn{font-weight:600;letter-spacing:2px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.n-bigpin{font-size:26px;line-height:1.2}
+.nx[dir=rtl] .n-bigpin{text-align:right}
+.n-shade{position:fixed;inset:0;background:#08264f80;z-index:40}
+.n-panel{position:fixed;inset-block:0;inset-inline-end:0;width:min(440px,100%);background:var(--n-bg);z-index:41;padding:20px 24px 30px;overflow:auto;overscroll-behavior:contain}
+.nx .n-x{float:inline-end;border:0;background:var(--n-tint);width:46px;height:46px;border-radius:50%;font-size:20px;padding:0}
+.n-panel h2{font-size:28px;line-height:1.2;padding-top:4px;overflow-wrap:anywhere}
+.n-panel>h2+.n-fld{margin-top:18px;clear:both}
+.n-first{padding-inline-end:56px}
+.n-do{clear:both;margin:14px 0 6px}
+.n-sec{border-top:1px solid var(--n-line);padding:14px 0;clear:both}
+.n-sec>*+*{margin-top:10px}
+.n-lab{font-weight:500}
+.n-lvl{display:grid;grid-template-columns:minmax(0,1fr) 90px 62px;gap:4px 12px;align-items:center}
+.n-lvl i{height:8px;border-radius:9px;background:var(--n-line);overflow:hidden}
+.n-lvl i b{display:block;height:100%;background:var(--n-teal)}
+.n-chips{display:flex;flex-wrap:wrap;gap:8px}
+.n-filt{margin-bottom:14px}
+.nx .n-chip{min-height:44px;border:2px solid var(--n-line);border-radius:99px;background:none;padding:0 15px;font-weight:500}
+.nx .n-chip[aria-pressed=true]{background:var(--n-teal);border-color:var(--n-teal);color:#fff}
+.n-panel>.n-lab{margin-bottom:8px}
+.n-job{border:2px solid var(--n-line);border-radius:14px;padding:4px 14px;margin-bottom:10px}
+.n-job>label{display:flex;align-items:center;gap:10px;min-height:46px;font-weight:600}
+.nx .n-job input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--n-teal);flex:none}
+.n-job .n-chips{margin-bottom:10px}
+.nx .n-job>input{margin-bottom:10px}
+.n-say{background:var(--n-warm);color:var(--n-wink);border-radius:14px;padding:14px;white-space:pre-line;margin:12px 0;overflow-wrap:anywhere}
+/* the same three columns on every line, so what each one does starts in the
+   same place all the way down */
+.nx .n-ppl{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2fr) 140px;gap:6px 14px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--n-line);background:none;padding:11px 8px;text-align:start;min-height:64px}
+.nx .n-ppl:hover{background:var(--n-tint)}
+.nx .n-ppl:hover .n-tag:not(.n-w){background:var(--n-bg)}
+.n-who b{font-size:17px}
+.n-who small{display:block;overflow-wrap:anywhere}
+.n-jobs{display:flex;flex-wrap:wrap;gap:6px}
+.n-toast{position:fixed;bottom:18px;inset-inline:18px;margin:auto;width:fit-content;max-width:90%;background:#08264f;color:#fff;border:1px solid #ffffff40;border-radius:12px;padding:12px 18px;z-index:50}
+.n-acct{max-width:700px}
+.n-acct .n-sec{padding:18px 0}
+@media (max-width:720px){
+ .n-door{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+ .n-tree{padding:18px 20px 12px}.n-tree img{width:150px}.n-tree b{font-size:34px}
+ .n-side{justify-content:flex-start;padding-top:26px}
+ .nx .n-side .n-lang{position:static;align-self:flex-end;order:9}
+ .nx .n-big.n-kid{min-height:108px;font-size:27px}
+ .n-grow{grid-template-columns:minmax(0,1fr);gap:8px}
+ .n-tiles,.n-pg .n-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .n-bar{padding:8px 12px}.n-bar nav{order:3;flex:1 1 100%;margin:0}.nx .n-bar nav button{flex:1;padding:0 6px}.nx .n-out{margin-inline-start:auto}
+ .n-wide{display:none}
+ .nx .n-ppl{grid-template-columns:minmax(0,1fr) auto}.n-jobs{grid-column:1/-1;order:3}
+ .n-kidtop{padding:10px 12px}.n-kidtop img{display:none}
+ .n-panel{padding:16px}
+}

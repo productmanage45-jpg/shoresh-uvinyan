@@ -395,7 +395,8 @@ test('a new boy meets the "where am I holding" test over everything, can say not
   await page.evaluate(() => { flushSave(); });
   await page.waitForTimeout(800);
   await page.reload();
-  await page.locator('#tabs .tab:visible').first().waitFor();
+  await page.getByText('Moshe').first().click();
+  await page.locator('#tabs .tab:visible, .plfirst').first().waitFor();
   assert.equal(await page.locator('.plfirst').count(), 0, 'after a reload it does not force itself again');
   // but settings always has it, for a boy who skipped it by mistake
   await page.evaluate(() => { if (ti >= 0) tourEnd(); mark(['w_kol'], true); render(); });
@@ -445,7 +446,8 @@ test('the "where am I holding" test can be finished twice, then it is gone; stop
   assert.equal(await inSettings(), null);
   await page.waitForTimeout(800);
   await page.reload();
-  await page.locator('#tabs .tab:visible').first().waitFor();
+  await page.getByText('Moshe').first().click();
+  await page.locator('#tabs .tab:visible, .plfirst').first().waitFor();
   assert.equal(await page.evaluate(() => rec.pln), 2);
   assert.equal(await inSettings(), null);
   // a boy placed before finished tests were counted has one more

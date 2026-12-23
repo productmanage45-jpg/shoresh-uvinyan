@@ -132,6 +132,8 @@
     setAdmin:(email,on)=>res(T("shoresh_staff").update({is_admin:!!on}).eq("email",lc(email))),
     setTutorRole:(email,on)=>res(T("shoresh_staff").update({is_tutor:!!on}).eq("email",lc(email))),
     renameStaff:(email,name)=>res(T("shoresh_staff").update({name:name||null}).eq("email",lc(email))),
+    /* his classes and his boys follow the new email by themselves */
+    changeEmail:(was,email)=>res(T("shoresh_staff").update({email:lc(email)}).eq("email",lc(was))),
     removeStaff:email=>res(T("shoresh_staff").delete().eq("email",lc(email))),
     classes:()=>res(T("shoresh_classes").select("id,name,code").order("name")),
     addClass:name=>res(T("shoresh_classes").insert({name:name})),

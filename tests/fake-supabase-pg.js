@@ -5,23 +5,32 @@
 // Who is signed in comes from localStorage "test_who": an email for staff.
 // A boy on his own is not signed in at all; his device holds only the key
 // his PIN got it, and every call goes through the database functions.
-window.supabase = { createClient() {
+// "test_pw", when it is there, is the password that person has set.
+window.supabase = { createClient(url, key, opts) {
+  // the client that only checks a password keeps no sign-in of its own
+  const checks = !!(opts && opts.auth && opts.auth.persistSession === false);
+  const pw = () => localStorage.getItem('test_pw');
   const who = () => localStorage.getItem('test_who') || '';
   const call = b => fetch('/__pg', { method: 'POST', body: JSON.stringify(Object.assign({ who: who() }, b)) })
     .then(r => r.json());
   const session = () => !who() ? null : who().startsWith('anon:')
     ? { user: { email: '', is_anonymous: true, user_metadata: {} } }
-    : { user: { email: who(), user_metadata: { pw_set: false } } };
+    : { user: { email: who(), user_metadata: { pw_set: !!pw() } } };
   return {
     auth: {
       getSession: async () => ({ data: { session: session() } }),
-      signInWithPassword: async () => ({ data: { session: session() }, error: null }),
-      updateUser: async () => ({ error: null }),
+      signInWithPassword: async o => {
+        if (pw() && o.password !== pw()) return { data: {}, error: { message: 'Invalid login credentials' } };
+        if (!checks) localStorage.setItem('test_who', o.email);
+        return { data: { session: session() }, error: null };
+      },
+      signInWithOtp: async o => { localStorage.setItem('test_mail', o.email); return { error: null }; },
+      updateUser: async o => { if (o.password) localStorage.setItem('test_pw', o.password); return { error: null }; },
       signInAnonymously: async () => {
         localStorage.setItem('test_who', 'anon:' + crypto.randomUUID());
         return { data: { session: session() }, error: null };
       },
-      signOut: async () => { localStorage.removeItem('test_who'); return {}; }
+      signOut: async () => { if (!checks) localStorage.removeItem('test_who'); return {}; }
     },
     rpc: (name, args) => call({ op: 'rpc', name, args: args || {} }),
     from(table) {

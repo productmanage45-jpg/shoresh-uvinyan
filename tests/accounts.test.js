@@ -1,6 +1,6 @@
 // Classes, teachers and tutors, end to end: the real app in a browser, talking
 // to a real Postgres with the real rules (see fake-supabase-pg.js). An admin
-// sets up a school through the class page; then each teacher and tutor opens
+// sets up a school on the staff pages; then each teacher and tutor opens
 // the app and must see exactly his own boys, and nobody else's.
 // Needs DATABASE_URL, like db.test.js.
 const { test, before, after } = require('node:test');
@@ -31,7 +31,7 @@ before(async () => {
 });
 after(async () => { if (browser) await browser.close(); if (srv) srv.close(); if (db) await db.end(); });
 
-async function as(email) {
+async function as(email, pw) {
   const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
   const page = await ctx.newPage();
   page.errors = [];
@@ -39,17 +39,28 @@ async function as(email) {
     localStorage.setItem('sb_lang', 'en'); localStorage.setItem('sb_guided', 'true');
     localStorage.setItem('test_who', e);
   }, email);
+  if (pw) await page.addInitScript(p => localStorage.setItem('test_pw', p), pw);
   await page.route(/cdn\.jsdelivr\.net.*supabase/, r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   page.on('pageerror', e => page.errors.push(e.message));
   await page.goto(srv.url);
-  await page.getByText(/^(Classes and staff|My class|My boys)$/).first().waitFor();
+  await page.locator('.n-pg').waitFor();
   return page;
 }
-async function classPage(page) {
-  await page.getByRole('button', { name: /^(Classes and staff|My class|My boys)$/ }).click();
-  await page.getByText('Add a student').first().waitFor({ timeout: 10000 }).catch(() => {});
-  await page.waitForTimeout(400);
+const press = (p, name) => p.getByRole('button', { name, exact: typeof name === 'string' }).first().click();
+const row = (p, name) => p.locator('.n-table tbody tr', { hasText: name });
+const panel = p => p.locator('.n-panel');
+const names = p => p.locator('.n-nmb').allTextContents();
+async function openClass(p, name) {
+  await press(p, 'Classes');
+  await p.locator('.n-tile', { hasText: name }).click();
+  await p.locator('h2', { hasText: name }).waitFor();
+}
+async function openBoy(p, name) { await row(p, name).click(); await panel(p).waitFor(); }
+async function openPerson(p, name) {
+  await p.locator('.n-bar').getByRole('button', { name: 'Staff', exact: true }).click();
+  await p.locator('.n-ppl', { hasText: name }).click();
+  await panel(p).waitFor();
 }
 const q = async (t, v) => (await db.query(t, v)).rows;
 const settle = p => p.waitForTimeout(600);
@@ -66,135 +77,195 @@ async function inApp(page, opts = {}) {
   }
 }
 
-test('an admin sets up two classes, a teacher and a tutor from the class page', { skip }, async () => {
+test('an admin sets up two classes, a teacher and a tutor from the staff pages', { skip }, async () => {
   const p = await as('admin@x.org');
-  assert.equal((await p.locator('.welfoot .welguest').first().textContent()), 'Classes and staff', 'the staff page is named for who opens it');
-  await classPage(p);
-  // two classes
-  for (const n of ['א-Alef', 'א-Beis']) {
-    await p.getByPlaceholder('New class name').fill(n);
-    await p.getByRole('button', { name: 'Make' }).click();
-    await settle(p);
+  assert.match(await p.locator('.n-bar').innerText(), /Classes/, 'an admin lands on all the classes');
+  // two classes: the grade and the letter
+  for (const l of ['א', 'ב']) {
+    await press(p, 'Classes');
+    await press(p, '+ New class');
+    await p.getByLabel('Grade').selectOption('א');
+    await p.getByLabel('Letter').selectOption(l);
+    await press(p, 'Make class');
+    await p.locator('h2', { hasText: 'א-' + l }).waitFor();
   }
-  assert.deepEqual((await q('select name from shoresh_classes')).map(r => r.name).sort(), ['Class 1', 'א-Alef', 'א-Beis']);
-  // Rabbi Teacher teaches Alef: typed straight into the class
-  const classes = p.locator('.welcard', { hasText: 'Classes and teachers' });
-  const alef = classes.locator('.trow').filter({ hasText: 'א-Alef' });
-  // first only his name - the email comes later
-  await alef.getByRole('button', { name: '+ Teacher' }).click();
-  await alef.locator('.tbox').getByPlaceholder('Name').fill('Rabbi Teacher');
-  await alef.locator('.tbox').getByRole('button', { name: 'Save' }).click();
-  await settle(p);
-  assert.deepEqual(await q("select ct.name, ct.email from shoresh_class_teachers ct join shoresh_classes c on c.id = ct.class_id where c.name = 'א-Alef'"),
+  assert.deepEqual((await q('select name from shoresh_classes')).map(r => r.name).sort(), ['Class 1', 'א-א', 'א-ב']);
+  // the same class twice is refused
+  await press(p, 'Classes'); await press(p, '+ New class');
+  await p.getByLabel('Letter').selectOption('ב'); await press(p, 'Make class');
+  await p.getByText('That class is already there.').waitFor();
+  // Rabbi Teacher teaches א-א. First only his name - the email comes later
+  await openClass(p, 'א-א');
+  await press(p, 'Change teachers');
+  await press(p, '+ Someone new');
+  await panel(p).getByLabel('Name', { exact: true }).fill('Rabbi Teacher');
+  await press(p, 'Save');
+  await p.getByText('Until then this person cannot sign in').waitFor();
+  assert.deepEqual(await q("select ct.name, ct.email from shoresh_class_teachers ct join shoresh_classes c on c.id = ct.class_id where c.name = 'א-א'"),
     [{ name: 'Rabbi Teacher', email: null }], 'a teacher with a name and no email yet');
-  await alef.getByText('no email yet').waitFor();
   assert.equal((await q("select count(*)::int n from shoresh_staff where name = 'Rabbi Teacher'"))[0].n, 0, 'he cannot sign in yet');
-  // then his email, from Edit
-  await alef.getByRole('button', { name: 'Edit Rabbi Teacher' }).click();
-  await alef.locator('.tbox').getByPlaceholder(/Email/).fill('T1@x.org');
-  await alef.locator('.tbox').getByRole('button', { name: 'Save' }).click();
-  await settle(p);
-  assert.equal((await q("select count(*)::int n from shoresh_class_teachers ct join shoresh_classes c on c.id = ct.class_id where c.name = 'א-Alef' and ct.email = 't1@x.org'"))[0].n, 1);
-  // Reb Tutor, in the Tutors card
-  const tutors = p.locator('.welcard').filter({ has: p.locator('.tgrp', { hasText: 'Tutors' }) });
-  await tutors.locator('.tgrp', { hasText: 'Tutors' }).click();
-  await tutors.getByPlaceholder('email@school.org').fill('tu@x.org');
-  await tutors.getByPlaceholder('Name').fill('Reb Tutor');
-  await tutors.getByRole('button', { name: '+ Tutor' }).click();
-  await settle(p);
+  await press(p, 'Close');
+  await p.locator('.n-ppl', { hasText: 'Rabbi Teacher' }).getByText('No email yet').waitFor();
+  // then his email
+  await openPerson(p, 'Rabbi Teacher');
+  await panel(p).getByLabel(/^Email/).fill('T1@x.org');
+  await press(p, 'Save');
+  await panel(p).getByText('Send this so they can get in').waitFor();
+  assert.match(await p.locator('.n-say').innerText(), /t1@x\.org/, 'a message ready to send him');
+  assert.equal((await q("select count(*)::int n from shoresh_class_teachers ct join shoresh_classes c on c.id = ct.class_id where c.name = 'א-א' and ct.email = 't1@x.org'"))[0].n, 1);
+  await press(p, 'Close');
+  // boys: names on lines, with or without a PIN; the same name twice is said, not added
+  await openClass(p, 'א-א');
+  await press(p, '+ Add students');
+  await p.getByLabel(/Names, one on each line/).fill('Moshe');
+  await press(p, 'Add');
+  await row(p, 'Moshe').waitFor();
+  await openClass(p, 'א-ב');
+  await press(p, '+ Add students');
+  await p.getByLabel(/Names, one on each line/).fill('Levi\nExtra Boy 7788\nLevi');
+  await press(p, 'Add');
+  await p.getByText('Already in this class: Levi').waitFor();
+  assert.deepEqual(await names(p), ['Extra Boy', 'Levi']);
+  assert.match(await row(p, 'Extra Boy').innerText(), /7788/, 'the PIN typed after his name');
+  const st = await q('select s.name, c.name cls from shoresh_students s join shoresh_classes c on c.id = s.class_id order by s.name');
+  assert.deepEqual(st, [{ name: 'Extra Boy', cls: 'א-ב' }, { name: 'Levi', cls: 'א-ב' }, { name: 'Moshe', cls: 'א-א' }]);
+  assert.equal((await q("select count(*)::int n from shoresh_docs where coll = 'progress'"))[0].n, 3, 'and their records were saved');
+  // Extra Boy moves class, then is removed; it asks first
+  await openBoy(p, 'Extra Boy');
+  await panel(p).locator('#nx-mv').selectOption({ label: 'א-א' });
+  await p.locator('.n-toast', { hasText: 'Moved' }).waitFor();
+  assert.equal((await q("select c.name from shoresh_students s join shoresh_classes c on c.id = s.class_id where s.name = 'Extra Boy'"))[0].name, 'א-א');
+  await press(p, 'Remove student');
+  assert.equal((await q("select count(*)::int n from shoresh_students where name = 'Extra Boy'"))[0].n, 1, 'nothing yet');
+  await press(p, 'Yes, remove');
+  await p.locator('.n-toast', { hasText: 'Removed' }).waitFor();
+  assert.equal((await q("select count(*)::int n from shoresh_students where name = 'Extra Boy'"))[0].n, 0);
+  assert.equal((await q("select count(*)::int n from shoresh_docs where coll = 'progress'"))[0].n, 2);
+  // Reb Tutor tutors Levi: found by typing his name
+  await p.locator('.n-bar').getByRole('button', { name: 'Staff', exact: true }).click();
+  await press(p, '+ Add a person');
+  await panel(p).getByLabel('Name', { exact: true }).fill('Reb Tutor');
+  await panel(p).getByLabel('Tutors certain students').check();
+  await panel(p).getByLabel("Type a student's name").pressSequentially('lev');
+  await panel(p).locator('.n-res button', { hasText: 'Levi' }).click();
+  await press(p, 'Save');
+  await p.getByText('A tutor or admin needs an email.').waitFor();
+  assert.equal(await panel(p).getByLabel('Name', { exact: true }).inputValue(), 'Reb Tutor', 'nothing typed is lost');
+  await panel(p).getByLabel(/^Email/).fill('tu@x.org');
+  await press(p, 'Save');
+  await panel(p).getByText('Send this so they can get in').waitFor();
   assert.deepEqual((await q('select email, name, is_admin, is_tutor from shoresh_staff order by email')).map(r => [r.email, r.name, r.is_admin, r.is_tutor].join()),
     ['admin@x.org,Rabbi Admin,true,false', 't1@x.org,Rabbi Teacher,false,false', 'tu@x.org,Reb Tutor,false,true']);
-  // Moshe into Alef, Levi into Beis
-  for (const [n, c] of [['Moshe', 'א-Alef'], ['Levi', 'א-Beis']]) {
-    const add = p.locator('.welcard').filter({ hasText: 'Add a student' });
-    await add.locator('select').selectOption({ label: c });
-    await add.getByPlaceholder('Name').fill(n);
-    await add.getByRole('button', { name: 'Add' }).click();
-    await settle(p);
-  }
-  const st = await q('select s.name, c.name cls from shoresh_students s join shoresh_classes c on c.id = s.class_id order by s.name');
-  assert.deepEqual(st, [{ name: 'Levi', cls: 'א-Beis' }, { name: 'Moshe', cls: 'א-Alef' }]);
-  assert.equal((await q("select count(*)::int n from shoresh_docs where coll = 'progress'"))[0].n, 2, 'and their records were saved');
-  // Reb Tutor tutors Levi: his class, then his name, under Reb Tutor
-  await tutors.locator('.tgrp', { hasText: 'Reb Tutor' }).click();
-  await tutors.locator('.tuadd select').first().selectOption({ label: 'א-Beis' });
-  await tutors.locator('.tuadd select').nth(1).selectOption({ label: 'Levi' });
-  await settle(p);
-  await tutors.locator('.tchip', { hasText: 'Levi' }).waitFor();
-  assert.equal((await q("select count(*)::int n from shoresh_student_tutors where email = 'tu@x.org'"))[0].n, 1);
+  assert.equal((await q("select count(*)::int n from shoresh_student_tutors t join shoresh_students s on s.id = t.student_id where t.email = 'tu@x.org' and s.name = 'Levi'"))[0].n, 1);
   assert.deepEqual(p.errors, []);
 });
 
 test('the teacher sees only his class, and his boy\'s work is saved', { skip }, async () => {
   const p = await as('t1@x.org');
-  assert.equal((await p.locator('.welfoot .welguest').first().textContent()), 'My class', 'the staff page is named for who opens it');
-  const names = await p.locator('.welkid').allTextContents();
-  assert.deepEqual(names, ['Moshe']);
-  await p.locator('.welkid', { hasText: 'Moshe' }).click();
+  assert.match(await p.locator('.n-bar').innerText(), /My class/);
+  assert.deepEqual(await names(p), ['Moshe'], 'he lands on his own class');
+  const txt = await p.locator('body').innerText();
+  assert.match(txt, /Class א-א/);
+  assert.doesNotMatch(txt, /Levi/);
+  assert.equal(await p.getByRole('button', { name: 'Change teachers' }).count(), 0, 'only an admin assigns teachers');
+  assert.equal(await p.locator('.n-bar').getByRole('button', { name: /^(Staff|Classes)$/ }).count(), 0, 'and he has no Staff or Classes page');
+  await openBoy(p, 'Moshe');
+  await press(p, 'Learn with him');
   await inApp(p);
   await p.evaluate(() => { mark(['w_kol'], true); flushSave(); });
   await p.waitForTimeout(1500);
   const pts = (await q("select data->>'pts' pts from shoresh_docs d join shoresh_students s on d.path = 'progress/' || s.id where s.name = 'Moshe'"))[0].pts;
   assert.equal(pts, '10');
-  // his class page: his class and its code, no staff list, no tutor buttons
   await p.evaluate(() => signOut());
-  await classPage(p);
-  const txt = await p.locator('main, body').first().innerText();
-  assert.match(txt, /My classes/);
-  assert.match(txt, /Alef/);
-  assert.doesNotMatch(txt, /Levi/);
-  assert.doesNotMatch(txt, /Teachers, tutors and admins/);
-  assert.equal(await p.getByRole('button', { name: '+ Teacher' }).count(), 0, 'only an admin assigns teachers');
-  assert.doesNotMatch(txt, /Admins|Tutors/, 'and sees no Tutors or Admins card');
+  await row(p, 'Moshe').waitFor();
   assert.deepEqual(p.errors, []);
 });
 
-test('the tutor sees only the boy assigned to him, and cannot remove him', { skip }, async () => {
+test('the tutor sees only the boy assigned to him, and cannot change or remove him', { skip }, async () => {
   const p = await as('tu@x.org');
-  assert.equal((await p.locator('.welfoot .welguest').first().textContent()), 'My boys', 'the staff page is named for who opens it');
-  assert.deepEqual(await p.locator('.welkid').allTextContents(), ['Levi']);
-  await classPage(p);
-  const txt = await p.locator('body').innerText();
-  assert.match(txt, /no class yet/i, 'he has no class to add boys to');
-  assert.equal(await p.locator('.trow', { hasText: 'Levi' }).getByRole('button', { name: 'Remove' }).count(), 0);
+  assert.match(await p.locator('.n-bar').innerText(), /My students/);
+  assert.deepEqual(await names(p), ['Levi']);
+  assert.equal(await p.getByRole('button', { name: '+ Add students' }).count(), 0, 'he has no class to add boys to');
+  await openBoy(p, 'Levi');
+  for (const n of ['Remove student', 'Fix the name'])
+    assert.equal(await panel(p).getByRole('button', { name: n }).count(), 0, n);
+  assert.equal(await panel(p).locator('select').count(), 0, 'nor move him, nor give him a tutor');
   assert.deepEqual(p.errors, []);
 });
 
-test('an admin fixes names: a boy, a teacher, an admin; a teacher taken off his last class is gone', { skip }, async () => {
+test('an admin fixes names and an email; a person taken off the staff is gone', { skip }, async () => {
   const p = await as('admin@x.org');
-  await classPage(p);
-  // the boy: pencil, new spelling, Save
-  const row = p.locator('.tstu').filter({ hasText: 'Levi' });
-  await row.getByRole('button', { name: /Edit the name/ }).click();
-  await p.locator('.edbox input').fill('Levi Yitzchok');
-  await p.locator('.edbox').getByRole('button', { name: 'Save' }).click();
-  await settle(p);
-  assert.equal((await q("select name from shoresh_students where id = (select student_id from shoresh_student_tutors where email = 'tu@x.org')"))[0].name, 'Levi Yitzchok');
-  assert.equal((await q("select data->>'name' n from shoresh_docs where path = 'progress/' || (select student_id from shoresh_student_tutors where email = 'tu@x.org')"))[0].n,
-    'Levi Yitzchok', 'his saved record too');
-  // an admin's name
-  const admins = p.locator('.welcard').filter({ has: p.locator('.tgrp', { hasText: 'Admins' }) });
-  await admins.locator('.tgrp', { hasText: 'Admins' }).click();
-  await admins.getByRole('button', { name: /Edit the name/ }).first().click();
-  await p.locator('.edbox input').fill('Rabbi Admin Senior');
-  await p.locator('.edbox').getByRole('button', { name: 'Save' }).click();
-  await settle(p);
+  // the boy
+  await p.getByLabel('Find any student or staff member').pressSequentially('levi');
+  await p.locator('.n-res button', { hasText: 'Levi' }).click();
+  await panel(p).waitFor();
+  await press(p, 'Fix the name');
+  await panel(p).getByLabel('Name', { exact: true }).fill('Levi <b>Yitzchok</b>');
+  await panel(p).getByRole('button', { name: 'Save' }).click();
+  await panel(p).locator('h2').waitFor();
+  assert.equal(await panel(p).locator('h2').textContent(), 'Levi <b>Yitzchok</b>', 'a name is only ever text');
+  const tutored = "(select student_id from shoresh_student_tutors where email = 'tu@x.org')";
+  assert.equal((await q('select name from shoresh_students where id = ' + tutored))[0].name, 'Levi <b>Yitzchok</b>');
+  assert.equal((await q("select data->>'name' n from shoresh_docs where path = 'progress/' || " + tutored))[0].n,
+    'Levi <b>Yitzchok</b>', 'his saved record too');
+  await q("update shoresh_students set name = 'Levi' where id = " + tutored);
+  await q("update shoresh_docs set data = jsonb_set(data, '{name}', '\"Levi\"') where path = 'progress/' || " + tutored);
+  // the admin's own name, on My account
+  await press(p, 'Close');
+  await press(p, 'My account');
+  await press(p, 'Change');
+  await p.locator('.n-acct').getByLabel('Name', { exact: true }).fill('Rabbi Admin Senior');
+  await press(p, 'Save');
+  await p.locator('.n-acct').getByText('Rabbi Admin Senior').waitFor();
   assert.equal((await q("select name from shoresh_staff where email = 'admin@x.org'"))[0].name, 'Rabbi Admin Senior');
   await q("update shoresh_staff set name = 'Rabbi Admin' where email = 'admin@x.org'");
-  // a second teacher on Beis, then off again: he is gone from the staff altogether
-  const beis = p.locator('.welcard', { hasText: 'Classes and teachers' }).locator('.trow').filter({ hasText: 'א-Beis' });
-  await beis.getByRole('button', { name: '+ Teacher' }).click();
-  await beis.locator('.tbox').getByPlaceholder('Name').fill('Rabbi Two');
-  await beis.locator('.tbox').getByPlaceholder(/Email/).fill('t2@x.org');
-  await beis.locator('.tbox').getByRole('button', { name: 'Save' }).click();
-  await settle(p);
-  assert.equal((await q("select count(*)::int n from shoresh_staff where email = 't2@x.org' and name = 'Rabbi Two'"))[0].n, 1);
-  await beis.getByRole('button', { name: 'Remove Rabbi Two' }).click();
-  await settle(p);
+  // he cannot take away his own admin
+  await openPerson(p, 'admin@x.org');
+  assert.ok(await panel(p).getByLabel(/^Admin/).isDisabled());
+  assert.equal(await panel(p).getByRole('button', { name: 'Remove from staff' }).count(), 0);
+  await press(p, 'Close');
+  // a changed email keeps the tutor's boys and the teacher's class
+  for (const [was, now] of [['tu@x.org', 'tu9@x.org'], ['tu9@x.org', 'tu@x.org'], ['t1@x.org', 't9@x.org'], ['t9@x.org', 't1@x.org']]) {
+    await openPerson(p, was);
+    await panel(p).getByLabel(/^Email/).fill(now);
+    await press(p, 'Save');
+    await panel(p).getByText('Send this so they can get in').waitFor();
+    assert.equal((await q('select (select count(*) from shoresh_student_tutors where email = $1)::int + (select count(*) from shoresh_class_teachers where email = $1)::int n', [now]))[0].n, 1, now);
+    assert.equal((await q('select count(*)::int n from shoresh_staff where email = $1', [was]))[0].n, 0);
+    await press(p, 'Close');
+  }
+  // a second teacher on א-ב, then off the staff again
+  await press(p, '+ Add a person');
+  await panel(p).getByLabel('Name', { exact: true }).fill('Rabbi Two');
+  await panel(p).getByLabel(/^Email/).fill('t2@x.org');
+  await panel(p).getByLabel('Teaches a class').check();
+  await panel(p).getByRole('button', { name: 'א-ב' }).click();
+  await press(p, 'Save');
+  await panel(p).getByText('Send this so they can get in').waitFor();
+  assert.equal((await q("select count(*)::int n from shoresh_class_teachers where email = 't2@x.org' and name = 'Rabbi Two'"))[0].n, 1);
+  await press(p, 'Close');
+  // off the class, from the class page: he stays on the list, marked
+  await openClass(p, 'א-ב');
+  await press(p, 'Change teachers');
+  await p.locator('.n-box').getByRole('button', { name: 'Rabbi Two' }).click();
+  await press(p, 'Save');
+  await p.getByText('No teacher yet').waitFor();
+  assert.equal((await q("select count(*)::int n from shoresh_class_teachers where email = 't2@x.org'"))[0].n, 0);
+  await openPerson(p, 'Rabbi Two');
+  await press(p, 'Remove from staff');
+  await press(p, 'Yes, remove');
+  await p.locator('.n-toast', { hasText: 'Removed' }).waitFor();
   assert.equal((await q("select count(*)::int n from shoresh_staff where email = 't2@x.org'"))[0].n, 0);
-  await q("update shoresh_students set name = 'Levi' where name = 'Levi Yitzchok'");
-  await q("update shoresh_docs set data = jsonb_set(data, '{name}', '\"Levi\"') where data->>'name' = 'Levi Yitzchok'");
   assert.deepEqual(p.errors, []);
+});
+
+test('the staff list: what each person does starts in the same place on every line', { skip }, async () => {
+  const p = await as('admin@x.org');
+  await p.locator('.n-bar').getByRole('button', { name: 'Staff', exact: true }).click();
+  await p.locator('.n-ppl').first().waitFor();
+  const lefts = await p.locator('.n-jobs').evaluateAll(e => e.map(x => x.firstElementChild.getBoundingClientRect().left));
+  assert.ok(lefts.length >= 3);
+  assert.equal(new Set(lefts).size, 1, lefts.join());
 });
 
 test('the class page shows the level each boy has reached, and nobody can pick it', { skip }, async () => {
@@ -205,24 +276,21 @@ test('the class page shows the level each boy has reached, and nobody can pick i
   await q("update shoresh_docs set data = data || $2::jsonb where path = 'progress/' || $1",
     [id, JSON.stringify({ placed: '2026-12-01', unl: { words: 2, roots: 1 } })]);
   await q("insert into shoresh_docs (path, coll, data) values ('levels/' || $1, 'levels', '{\"binyan\":1}')", [id]);
-  const levels = async p => p.locator('.tstu', { hasText: 'Moshe' }).locator('.tlv').evaluateAll(
-    els => Object.fromEntries(els.map(e => [e.querySelector('.tlvn').textContent, e.querySelector('b').textContent.split(' of ')[0]])));
+  const levels = p => row(p, 'Moshe').locator('.n-lv').evaluateAll(e => e.map(x => x.firstChild.textContent).join());
   for (const who of ['admin@x.org', 't1@x.org']) {
     const p = await as(who);
-    await classPage(p);
-    const row = p.locator('.tstu', { hasText: 'Moshe' });
-    assert.deepEqual(await levels(p), { Words: 'Level 3', Shoroshim: 'Level 2', 'Prefixes & endings': 'Level 1',
-      'Person & tense': 'Level 1', Binyanim: 'Level 2', 'Stop signs': 'Level 1' });
-    // the only thing left to choose from a list is his class (an admin has several)
-    assert.equal(await row.locator('.tlvs select, .tlvs input, .tlvs button').count(), 0);
-    assert.deepEqual(await row.locator('select').evaluateAll(e => e.map(x => x.closest('.tlab').firstChild.textContent)),
-      who === 'admin@x.org' ? ['Class'] : []);
-    assert.equal(await row.getByRole('button', { name: /Edit the name/ }).count(), 1);
-    assert.equal(await row.locator('.welin.pin').count(), 1);
+    if (who === 'admin@x.org') await openClass(p, 'א-א');
+    assert.deepEqual(await p.locator('.n-table th').allTextContents(),
+      ['Name', 'PIN', 'Words', 'Shoroshim', 'Prefixes & endings', 'Person & tense', 'Binyanim', 'Stop signs']);
+    assert.equal(await levels(p), '3,2,1,1,2,1');
     // he masters every word of level 3: the page moves him to level 4
     await p.evaluate(sid => { const l = learners.find(x => x.id === sid); l.skills = l.skills || {};
       VSETS[2].words.forEach(w => { l.skills['w_' + w.k] = { a: 4, c: 4, st: 4, m: true }; }); render(); }, id);
-    assert.equal((await levels(p)).Words, 'Level 4');
+    assert.equal(await levels(p), '4,2,1,1,2,1');
+    // the only lists to choose from are his class and his tutor (an admin's)
+    await openBoy(p, 'Moshe');
+    assert.equal(await panel(p).locator('.n-lvl').locator('select, input, button').count(), 0);
+    assert.deepEqual(await panel(p).locator('select').evaluateAll(e => e.map(x => x.id)), who === 'admin@x.org' ? ['nx-mv', 'nx-tu'] : []);
     assert.deepEqual(p.errors, []);
     await p.context().close();
   }
@@ -237,8 +305,8 @@ test('someone signed in but not on the staff sees nothing', { skip }, async () =
   await p.route(/cdn\.jsdelivr\.net.*supabase/, r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await p.goto(srv.url);
-  await p.getByText('not on the tutor list').waitFor();
-  assert.equal(await p.locator('.welkid').count(), 0);
+  await p.getByText('not on the staff list').waitFor();
+  assert.equal(await p.locator('.n-table, .n-tile').count(), 0);
 });
 
 test('a boy from before stays hidden from a teacher on a shared computer', { skip }, async () => {
@@ -253,9 +321,10 @@ test('a boy from before stays hidden from a teacher on a shared computer', { ski
   await p.route(/cdn\.jsdelivr\.net.*supabase/, r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await p.goto(srv.url);
-  await p.getByText(/^(Classes and staff|My class|My boys)$/).first().waitFor();
+  await p.locator('.n-table').waitFor();
   await p.waitForTimeout(1200);
-  assert.deepEqual(await p.locator('.welkid').allTextContents(), ['Moshe']);
+  assert.deepEqual(await names(p), ['Moshe']);
+  assert.deepEqual(await p.evaluate(() => learners.map(l => l.name)), ['Moshe']);
   const pts = (await q("select data->>'pts' pts from shoresh_docs where path = 'progress/' || $1", [leviId]))[0].pts;
   assert.notEqual(pts, '999', 'and his old copy is not written over the real one');
 });
@@ -274,21 +343,31 @@ async function fresh() {     // a computer nobody has signed in on
   await p.goto(srv.url);
   return p;
 }
-// no code to type: he taps his class (both test classes are in grade א, the
-// only grade, so the classes show straight away), then his name
-const tapClass = async (p, name) => { await p.locator('.stucard .drbtn', { hasText: name }).click(); };
+// no code to type: he taps his class, then his name, then his PIN
+const tapClass = async (p, name) => {
+  await press(p, /^I'm a student/);
+  await p.locator('.n-tile', { hasText: name }).click();
+};
+const tapName = (p, name) => p.locator('.n-nm', { hasText: name }).click();
+const typePin = async (p, pin) => { for (const d of pin) await p.locator('.n-keys').getByRole('button', { name: d, exact: true }).click(); };
 let boy;   // the boy's computer, kept across the next tests
 
 test("the teacher sets his boy's PIN on the class page", { skip }, async () => {
   const p = await as('t1@x.org');
-  await classPage(p);
-  const row = p.locator('.trow').filter({ hasText: 'Moshe' });
-  await row.getByLabel('PIN Moshe').fill('4321');
-  await row.getByRole('button', { name: 'Set' }).click();
-  await settle(p);
+  assert.match(await row(p, 'Moshe').innerText(), /No PIN/);
+  await openBoy(p, 'Moshe');
+  await press(p, 'Set a PIN');
+  assert.equal(await panel(p).getByLabel('New PIN, 4 numbers').inputValue(), '', 'he types it by hand');
+  await panel(p).getByLabel('New PIN, 4 numbers').fill('43');
+  await press(p, 'Save');
+  await panel(p).getByText('A PIN is 4 numbers.').waitFor();
+  await panel(p).getByLabel('New PIN, 4 numbers').fill('4321');
+  await press(p, 'Save');
+  await panel(p).locator('.n-bigpin', { hasText: '4321' }).waitFor();
   assert.equal((await q("select has_pin from shoresh_students where name = 'Moshe'"))[0].has_pin, true);
-  assert.match(await row.innerText(), /PIN ✓/);
-  assert.equal(await row.locator('.tpin b').innerText(), '4321', 'and he can read it, to remind the boy');
+  await p.keyboard.press('Escape');
+  assert.equal(await panel(p).count(), 0, 'Escape closes the panel');
+  assert.match(await row(p, 'Moshe').innerText(), /4321/, 'and he can read it, to remind the boy');
   assert.deepEqual(p.errors, []);
 });
 
@@ -296,14 +375,14 @@ test('a boy signs in by tapping his class, his name, and his PIN - no code', { s
   boy = await fresh();
   await boy.getByText("I'm a student").waitFor();
   assert.equal(await boy.getByLabel('Class code').count(), 0, 'no code to remember');
-  assert.equal(await boy.locator('.welcard input[type=email]').count(), 0, 'the staff sign-in waits behind its button');
-  await tapClass(boy, 'א-Alef');
-  await boy.locator('.stucard .welkid').first().waitFor();
-  assert.deepEqual(await boy.locator('.stucard .welkid').allTextContents(), ['Moshe'], 'only the boys of that class');
-  await boy.locator('.stucard .welkid', { hasText: 'Moshe' }).click();
-  await boy.getByLabel('PIN').fill('1111');
-  await boy.getByText('Not right - try again.').waitFor();
-  await boy.getByLabel('PIN').fill('4321');
+  assert.equal(await boy.locator('input').count(), 0, 'the staff sign-in waits behind its button');
+  await tapClass(boy, 'א-א');
+  await boy.locator('.n-nm').first().waitFor();
+  assert.deepEqual(await boy.locator('.n-nm').allTextContents(), ['Moshe'], 'only the boys of that class');
+  await tapName(boy, 'Moshe');
+  await typePin(boy, '1111');
+  await boy.getByText('Not right, try again.').waitFor();
+  await boy.keyboard.type('4321');   // the keyboard works too
   await inApp(boy, { timeout: 15000 });
   await boy.waitForTimeout(800);
   assert.match(await boy.locator('.hname').innerText(), /Moshe/, 'straight to his own home screen');
@@ -332,8 +411,9 @@ test('he stays signed in, gets no teacher switch, and signing out takes him back
   await reloaded;
   await boy.getByText("I'm a student").waitFor({ timeout: 15000 });
   assert.equal(await boy.evaluate(() => localStorage.getItem('shoresh_stu_key')), null, 'this computer forgets his key');
-  await boy.locator('.stucard .welkid').first().waitFor();
-  assert.deepEqual(await boy.locator('.stucard .welkid').allTextContents(), ['Moshe'],
+  await press(boy, /^I'm a student/);
+  await boy.locator('.n-nm').first().waitFor();
+  assert.deepEqual(await boy.locator('.n-nm').allTextContents(), ['Moshe'],
     'the computer remembers his class, but he needs his PIN again');
   assert.equal(await boy.locator('.tab').count() > 0 && await boy.locator('.hname').count(), 0);
   assert.deepEqual(boy.errors, []);
@@ -341,28 +421,25 @@ test('he stays signed in, gets no teacher switch, and signing out takes him back
 
 test('5 wrong PINs lock him out until his teacher unlocks him', { skip }, async () => {
   const p = await fresh();
-  await tapClass(p, 'א-Alef');
-  await p.locator('.stucard .welkid', { hasText: 'Moshe' }).click();
-  for (const want of ['Not right - try again.', 'Not right - try again.', 'Not right. 2 tries left.', 'Not right. 1 try left.']) {
-    await p.getByLabel('PIN').fill('0000');
+  await tapClass(p, 'א-א');
+  await tapName(p, 'Moshe');
+  for (const want of ['Not right, try again.', 'Not right, try again.', 'Not right. 2 tries left.', 'Not right. 1 try left.']) {
+    await typePin(p, '0000');
     await p.getByText(want).waitFor();
-    await p.locator('.stupin:not([disabled])').waitFor();
   }
-  await p.getByLabel('PIN').fill('0000');
+  await typePin(p, '0000');
   await p.getByText('Too many wrong tries. Wait 15 minutes, or ask your teacher.').waitFor();
-  await p.locator('.stupin:not([disabled])').waitFor();
-  await p.getByLabel('PIN').fill('4321');
+  await typePin(p, '4321');
   await p.getByText('Too many wrong tries. Wait 15 minutes, or ask your teacher.').waitFor();
   assert.equal(await p.locator('.hname').count(), 0, 'even the right PIN waits');
   // his teacher unlocks him from the class page
   const t = await as('t1@x.org');
-  await classPage(t);
-  const row = t.locator('.trow').filter({ hasText: 'Moshe' });
-  await row.getByText('Locked').waitFor();
-  await row.getByRole('button', { name: 'Unlock' }).click();
-  await settle(t);
-  assert.equal(await row.getByText('Locked').count(), 0);
-  await p.getByLabel('PIN').fill('4321');
+  await row(t, 'Moshe').getByText('Locked').waitFor();
+  await openBoy(t, 'Moshe');
+  await press(t, 'Unlock now');
+  await t.locator('.n-toast', { hasText: 'Unlocked' }).waitFor();
+  assert.equal(await row(t, 'Moshe').getByText('Locked').count(), 0);
+  await typePin(p, '4321');
   await inApp(p, { timeout: 15000 });
   assert.match(await p.locator('.hname').innerText(), /Moshe/);
   assert.deepEqual(p.errors, []); assert.deepEqual(t.errors, []);
@@ -370,61 +447,132 @@ test('5 wrong PINs lock him out until his teacher unlocks him', { skip }, async 
 
 test('a boy with no PIN yet is told to ask his teacher', { skip }, async () => {
   const p = await fresh();
-  await tapClass(p, 'א-Beis');
-  await p.locator('.stucard .welkid', { hasText: 'Levi' }).click();
-  await p.getByLabel('PIN').fill('0000');
+  await tapClass(p, 'א-ב');
+  await tapName(p, 'Levi');
+  await typePin(p, '0000');
   await p.getByText("Your teacher hasn't made a PIN for you yet.").waitFor();
-  // "That's not me" goes back to the names, and "‹" to the classes
-  await p.getByRole('button', { name: "That's not me" }).click();
-  await p.locator('.stucard .welkid', { hasText: 'Levi' }).waitFor();
+  // Back goes to the names, then to the classes, then to the first screen;
+  // the phone's own Back button does the same
+  await press(p, /Back/);
+  await p.locator('.n-nm', { hasText: 'Levi' }).waitFor();
+  await p.goBack();
+  await p.locator('h2', { hasText: 'Which class' }).waitFor();
+  await p.goBack();
+  await p.getByText('Who are you?').waitFor();
   assert.deepEqual(p.errors, []);
 });
 
-test('the staff sign-in opens from its button on the first screen', { skip }, async () => {
+test('the staff sign-in: one for everybody, with an eye on the password', { skip }, async () => {
   const p = await fresh();
-  await p.getByRole('button', { name: "I'm a teacher or tutor" }).click();
-  await p.getByPlaceholder('Email').waitFor();
-  await p.getByPlaceholder('Password').waitFor();
+  await p.evaluate(() => localStorage.setItem('test_pw', 'secret12'));
+  await press(p, /^I'm staff/);
+  await p.getByLabel('Email').fill('t1@x.org');
+  const pw = p.getByLabel('Password', { exact: true });
+  await pw.fill('wrong');
+  assert.equal(await pw.getAttribute('type'), 'password');
+  await press(p, 'Show');
+  assert.equal(await pw.getAttribute('type'), 'text');
+  await press(p, 'Hide');
+  assert.equal(await pw.getAttribute('type'), 'password');
+  await press(p, 'Sign in');
+  await p.getByText('Email or password is not right.').waitFor();
+  assert.equal(await p.getByLabel('Email').inputValue(), 't1@x.org', 'nothing typed is lost');
+  await pw.fill('secret12');
+  await pw.press('Enter');
+  await row(p, 'Moshe').waitFor();
   assert.deepEqual(p.errors, []);
 });
 
-test('a big school: the class page is grouped by class, and a boy can be found by name', { skip }, async () => {
-  // 35 more boys in Beis, so the school is past the size where every class starts open
+test('the first time: an emailed link', { skip }, async () => {
+  const p = await fresh();
+  await press(p, /^I'm staff/);
+  await p.getByLabel('Email').fill('t1@x.org');
+  await press(p, /^First time here/);
+  assert.equal(await p.getByLabel(/email the school has/).inputValue(), 't1@x.org');
+  await press(p, 'Email me a link');
+  await p.getByText('Check your email').waitFor();
+  assert.equal(await p.evaluate(() => localStorage.getItem('test_mail')), 't1@x.org');
+  // the link brings him in, and the only thing on the screen is a new password
+  await p.evaluate(() => localStorage.setItem('test_who', 't1@x.org'));
+  await p.goto(srv.url + '#type=magiclink');
+  await p.reload();
+  await p.getByText('Choose a password').waitFor();
+  await p.getByLabel('New password').fill('longenough');
+  await p.getByLabel('Type it again').fill('different1');
+  await press(p, 'Save and go in');
+  await p.getByText('The two are not the same.').waitFor();
+  await p.getByLabel('Type it again').fill('longenough');
+  await press(p, 'Save and go in');
+  await row(p, 'Moshe').waitFor();
+  assert.equal(await p.evaluate(() => localStorage.getItem('test_pw')), 'longenough');
+  assert.deepEqual(p.errors, []);
+});
+
+test('coming back from a boy\'s page asks for the password, also after a reload', { skip }, async () => {
+  const p = await as('t1@x.org', 'secret12');
+  await openBoy(p, 'Moshe');   // no password up to here
+  await press(p, 'Learn with him');
+  await inApp(p);
+  await p.locator('#setbtn').click();
+  assert.equal(await p.locator('#setaccount').count(), 0, 'a boy sitting here cannot open the teacher\'s account');
+  await p.locator('#setswitch').click();
+  await p.getByLabel('Your password').waitFor();
+  assert.equal(await p.locator('.n-table').count(), 0);
+  await p.reload();
+  await p.getByLabel('Your password').waitFor();
+  await p.getByLabel('Your password').fill('nope');
+  await press(p, 'Go back');
+  await p.getByText('Not right, try again.').waitFor();
+  await p.getByLabel('Your password').fill('secret12');
+  await press(p, 'Go back');
+  await row(p, 'Moshe').waitFor();
+  await p.reload();
+  await row(p, 'Moshe').waitFor();   // and it is not asked again
+  assert.deepEqual(p.errors, []);
+});
+
+test('My account: an eye on both boxes, and the old password first', { skip }, async () => {
+  const p = await as('t1@x.org', 'secret12');
+  await press(p, 'My account');
+  await p.locator('.n-sec', { hasText: 'Password' }).getByRole('button', { name: 'Change' }).click();
+  assert.equal(await p.getByRole('button', { name: 'Show', exact: true }).count(), 2);
+  await p.getByLabel('Current password').fill('nope');
+  await p.getByLabel('New password').fill('brandnew1');
+  await press(p, 'Save new password');
+  await p.getByText('The current password is not right.').waitFor();
+  assert.equal(await p.getByLabel('New password').inputValue(), 'brandnew1');
+  await p.getByLabel('Current password').fill('secret12');
+  await press(p, 'Save new password');
+  await p.getByText('Saved. From now on').waitFor();
+  assert.equal(await p.evaluate(() => localStorage.getItem('test_pw')), 'brandnew1');
+  assert.deepEqual(p.errors, []);
+});
+
+test('a big school: the classes page stays short, and anyone is found by name', { skip }, async () => {
   await q(`insert into shoresh_students (id, name, class_id)
-    select 'big' || g, 'Boy ' || g, (select id from shoresh_classes where name = 'א-Beis') from generate_series(1, 35) g`);
+    select 'big' || g, 'Boy ' || g, (select id from shoresh_classes where name = 'א-ב') from generate_series(1, 35) g`);
   await q(`insert into shoresh_docs (path, coll, data)
     select 'progress/big' || g, 'progress', jsonb_build_object('id', 'big' || g, 'name', 'Boy ' || g) from generate_series(1, 35) g`);
   const p = await as('admin@x.org');
-  await classPage(p);
-  const groups = p.locator('.tgrp');
-  await groups.first().waitFor();
-  assert.ok(await groups.count() >= 2, 'one heading per class');
-  assert.equal(await p.locator('.tstu .ednmt', { hasText: 'Boy 7' }).count(), 0, 'closed until it is opened');
-  await groups.filter({ hasText: 'א-Beis' }).click();
-  await p.locator('.tstu .ednmt', { hasText: /^Boy 7$/ }).waitFor();
-  await groups.filter({ hasText: 'א-Beis' }).click();
-  assert.equal(await p.locator('.tstu .ednmt', { hasText: 'Boy 7' }).count(), 0, 'and closes again');
-  await p.locator('.tfind').pressSequentially('Boy 12');
-  assert.equal(await p.locator('.tfind').inputValue(), 'Boy 12', 'nothing typed is lost');
-  assert.deepEqual(await p.locator('.tstu .ednmt').allTextContents(), ['Boy 12']);
-  assert.deepEqual(p.errors, []);
-});
-
-test('a big school: "who is learning now?" asks for the class first', { skip }, async () => {
-  const p = await as('admin@x.org');
-  await p.locator('.drbtn').first().waitFor();
-  assert.equal(await p.locator('.welkid').count(), 0, 'no wall of names before a class is picked');
-  await p.locator('.drbtn', { hasText: 'א-Beis' }).click();
-  await p.locator('.welkid', { hasText: /^Boy 7$/ }).waitFor();
-  assert.equal(await p.locator('.welkid', { hasText: 'Moshe' }).count(), 0, 'only that class');
-  await p.locator('.tfind').pressSequentially('Boy 12');
-  assert.deepEqual(await p.locator('.welkid').allTextContents(), ['Boy 12'], 'or find him by name');
+  assert.equal(await p.locator('.n-table').count(), 0, 'no wall of names before a class is picked');
+  const tile = p.locator('.n-tile', { hasText: 'א-ב' });
+  assert.match(await tile.innerText(), /36 students/);
+  assert.match(await tile.innerText(), /36 without a PIN/);
+  const find = p.getByLabel('Find any student or staff member');
+  await find.pressSequentially('Boy 12');
+  assert.equal(await find.inputValue(), 'Boy 12', 'nothing typed is lost');
+  assert.equal(await p.locator('.n-res button').count(), 1);
+  await p.locator('.n-res button').click();
+  assert.equal(await panel(p).locator('h2').innerText(), 'Boy 12');
+  assert.equal((await names(p)).length, 36, 'with his class behind it');
+  assert.ok(!(await names(p)).includes('Moshe'), 'and only his class');
   assert.deepEqual(p.errors, []);
 });
 
 test('a teacher signs out from settings, from inside the app', { skip }, async () => {
   const p = await as('t1@x.org');
-  await p.locator('.welkid').first().click();
+  await openBoy(p, 'Moshe');
+  await press(p, 'Learn with him');
   await inApp(p);
   await p.locator('#setbtn').click();
   assert.match(await p.locator('#setscrim').innerText(), /t1@x\.org/, 'settings says who is signed in');
@@ -436,13 +584,12 @@ test('a teacher signs out from settings, from inside the app', { skip }, async (
   assert.deepEqual(p.errors, []);
 });
 
-test('the boys\' screen: "Admin" goes straight to the staff sign-in, and the testers\' names are never sent', { skip }, async () => {
+test('the testers\' names are never sent to a boy\'s computer', { skip }, async () => {
   const p = await fresh();
-  await p.locator('.stucard .drbtn').first().waitFor();
+  await press(p, /^I'm a student/);
+  await p.locator('.n-tile').first().waitFor();
   const school = await p.evaluate(async () => (await SHORESH_AUTH.school()).data.map(c => c.name));
   assert.ok(!school.includes('Class 1'), 'a class without a grade is not on the list a boy\'s computer gets');
-  await p.locator('.stucard .drextra', { hasText: 'Admin' }).click();
-  await p.getByPlaceholder('Email').waitFor();
-  assert.equal(await p.locator('.welkid').count(), 0, 'no names behind it');
+  assert.equal(await p.locator('.n-tile', { hasText: 'Class 1' }).count(), 0);
   assert.deepEqual(p.errors, []);
 });

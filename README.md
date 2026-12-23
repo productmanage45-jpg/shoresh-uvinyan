@@ -5,16 +5,21 @@ by letter role, shoroshim, prefixes and suffixes, binyanim, drills, games and me
 
 Originally built as a Claude artifact; this is the website version, with:
 
-- **Staff sign-in** (email and password, or an email link) through Supabase.
+- **One front page**: "I'm a student" or "I'm staff".
+- **Staff sign-in** (email and password, or an email link) through Supabase, the same for
+  everybody; each one lands on his own page.
 - **Who sees whom** is decided in the database: an *admin* sees every boy and
   manages staff, classes and tutors; a *teacher* sees the boys in his classes; a
   *tutor* sees the boys assigned to him.
-- **Boys sign in on their own** with their class code, their name and a 4-number PIN,
+- **Boys sign in on their own** by tapping their class and their name and typing a 4-number PIN,
   at school or at home, and stay signed in on that computer until they sign out.
   Admins, and a boy's own teachers and tutors, see his PIN on the class page, to remind him.
-- **The class** screen: add / remove students, fix names and PINs, see the level each one has
-  reached in every section (the test places him, and he earns the rest), and
-  (admins) make classes, add staff, assign teachers and tutors.
+- **The staff pages**: a class is one line for each boy, with his PIN and the level he has
+  reached in every section (the test places him, and he earns the rest); tapping him opens
+  everything about him. A teacher adds and removes his own students. Admins have two more
+  pages, *Classes* and *Staff*, to make classes and to say who teaches, tutors or is an admin.
+- A boy can learn at his teacher's computer; going back from his page to the staff pages
+  asks for the teacher's password.
 - Progress is saved in Supabase, so it is the same on every computer.
 
 ## Files
@@ -24,7 +29,7 @@ Originally built as a Claude artifact; this is the website version, with:
 | `index.html` | The page: its layout, and the list of files below in the order they load |
 | `css/app.css` | How everything looks |
 | `js/data/` | The word lists, shoroshim, binyanim, prefixes/endings, and the screen text in Yiddish and English |
-| `js/app/` | The app, one file per part: `core.js` (saving, scoring), one file per tab, `rewards.js` (medals, sounds), `settings.js`, `guide.js`, `placement.js`, `report.js`, `render.js` (draws the screen; starts the app), and `keys.js` (the space bar presses Check / Next) |
+| `js/app/` | The app, one file per part: `core.js` (saving, scoring), one file per tab, `staff.js` (the front page, signing in, and the staff pages), `rewards.js` (medals, sounds), `settings.js`, `guide.js`, `placement.js`, `report.js`, `render.js` (draws the screen; starts the app), and `keys.js` (the space bar presses Check / Next) |
 | `js/games/` | One file per game |
 | `chumash.json`, `teitch.json`, `teitch_en.json`, `wordkey.json` | Data the app loads |
 | `shim.js` | Connects the app to Supabase (stands in for the Claude artifact runtime) |
@@ -39,7 +44,7 @@ Originally built as a Claude artifact; this is the website version, with:
    Then add yourself as the first tutor:
    `insert into public.shoresh_tutors (email, name) values ('you@school.org', 'Your name');`
    Then, in a new query, paste `supabase-accounts.sql` and run it. Everyone on the
-   tutor list becomes an admin; untick the ones who shouldn't be, on the class page.
+   tutor list becomes an admin; untick the ones who shouldn't be, on the Staff page.
 2. **Supabase → Project Settings → API**: copy the *Project URL* and the *anon public* key
    into `config.js`.
 3. **Supabase → Authentication → URL Configuration**: set *Site URL* to the website's
