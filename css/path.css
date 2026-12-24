@@ -1,0 +1,135 @@
+/* ---------- the path: home screen, runner, practice page ----------
+   Everything here takes its colours from the tokens in app.css. Teal is what
+   he does next, gold is what he has mastered, and grey is what is ahead. */
+.ph-top{display:flex;align-items:center;gap:10px;margin:18px 0 12px}
+.ph-name{font:600 1.15rem var(--f-ui);color:var(--ink);background:none;border:0;padding:6px 2px;max-width:60%;cursor:pointer}
+.ph-med{margin-inline-start:auto;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
+.ph-place{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0 0 12px;padding:14px 18px;border:1.5px solid var(--accent);
+  border-radius:var(--r);background:var(--accent-soft);color:var(--ink);font:inherit;text-align:start;cursor:pointer;box-shadow:none;min-height:0}
+.ph-place b{font-size:1.08rem}
+.ph-place span{color:var(--muted);font-size:.95rem}
+
+.ph-now{padding:22px;margin:0}
+.ph-h{display:flex;align-items:center;gap:20px}
+.pring{position:relative;flex:none}
+.pring svg{width:100%;height:100%;display:block}
+.pring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 1.9rem var(--f-ui);color:var(--ink);font-variant-numeric:tabular-nums}
+.pr-ring .pring b{font-size:1.4rem}
+.ph-tx{min-width:0}
+.ph-lv{color:var(--muted);font-weight:500}
+.ph-tx h2{margin:2px 0 4px;font:700 1.55rem/1.2 var(--f-ui);color:var(--ink)}
+.ph-new{color:var(--ink)}
+.ph-ready{color:var(--muted);font-size:.93rem;margin-top:4px}
+.ph-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0 14px}
+.ph-step{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px;border:0;background:none;border-radius:var(--r-sm);font:500 .95rem var(--f-ui);color:var(--muted);cursor:pointer}
+.ph-step i{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--line);box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.ph-step i svg{width:18px;height:18px;fill:#fff}
+.ph-step.ok i{background:var(--accent);border-color:var(--accent)}
+.ph-step.on{color:var(--ink);font-weight:700;background:var(--accent-soft)}
+.ph-step.on i{border-color:var(--accent)}
+.btn.ph-go{width:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:15px 18px;font-size:1.2rem}
+.btn.ph-go span{font-weight:400;font-size:1rem;opacity:.92}
+.ph-skip{display:block;margin:12px auto 0;padding:6px 10px;border:0;background:none;color:var(--accent);font:500 1rem var(--f-ui);cursor:pointer}
+.ph-skip:hover{text-decoration:underline}
+.ph-carry{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.93rem;text-align:center}
+
+.ph-road{margin:16px 0 0;background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);padding:6px 20px}
+.ph-st{padding:14px 0}
+.ph-st+.ph-st{border-top:1px solid var(--line)}
+.ph-sth{display:flex;align-items:center;gap:12px}
+.ph-sth b{font-weight:600;color:var(--ink)}
+.ph-st.far .ph-sth b{color:var(--muted);font-weight:500}
+.ph-rng{margin-inline-start:auto;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph-ic{flex:none;width:26px;height:26px;border-radius:50%;box-sizing:border-box;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font:600 .85rem var(--f-ui);color:var(--muted)}
+.ph-st.on .ph-ic{border-color:var(--accent);color:var(--accent)}
+.ph-ic.ok{background:var(--accent);border-color:var(--accent)}
+.ph-ic.ok svg{width:18px;height:18px;fill:#fff}
+.ph-dots{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 0;padding-inline-start:38px}
+.ph-dot{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:none;color:var(--muted);font:600 .9rem var(--f-ui);font-variant-numeric:tabular-nums;padding:0}
+.ph-dot.ok{background:var(--accent-soft);border-color:transparent;color:var(--accent);cursor:pointer}
+.ph-dot.gold{background:var(--eitan-bg);color:var(--eitan)}
+.ph-dot.on{border-color:var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+
+/* ---- the runner ---- */
+body.running .topbar{display:none}
+body.running .wrap{padding-top:10px;padding-bottom:120px}
+.pr-bar{display:flex;align-items:center;gap:14px;max-width:680px;margin:0 auto 14px;padding:6px 0}
+.pr-x{flex:none;width:44px;height:44px;margin-inline-start:-10px;border:0;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pr-x svg{width:26px;height:26px;fill:var(--muted)}
+.pr-prog{flex:1;height:12px;border-radius:9px;background:var(--line);overflow:hidden}
+.pr-prog i{display:block;height:100%;border-radius:9px;background:var(--accent);transition:width .3s}
+.pr-n{color:var(--muted);font-weight:500;white-space:nowrap}
+.card.pq,.card.ps{max-width:680px;margin:0 auto 12px;padding:24px 22px;box-sizing:border-box}
+.pq .q{text-align:center;font:600 1.15rem/1.4 var(--f-ui);margin:0 0 12px}
+.pq .bigword,.pq-say{text-align:center}
+.pq-say{font:600 1.6rem/1.35 var(--f-ui);margin:6px 0 18px}
+.pq-say.pq-root,.pq-say.pq-he{font-family:var(--f-heb);font-size:2.3rem}
+.pq-say.pq-cell{font-family:var(--f-heb);font-size:1.5rem}
+.pq-hint{text-align:center;color:var(--muted);margin:-6px 0 12px}
+.pq-match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pq-match>div{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pq-match .optbtn{width:100%;flex:none;height:auto;min-height:58px;text-align:center;font-family:var(--f-ui);font-size:1.1rem}
+.pq-match .optbtn.pq-he{font:600 1.5rem/1.4 var(--f-heb)}
+.pq-match .optbtn[disabled]:not(.ok){opacity:1}
+.pq-match .pq-no{border-color:var(--bad)}
+.pl-h{font:700 1.5rem/1.25 var(--f-ui);margin:0 0 8px;text-align:center;color:var(--ink)}
+.pl-p{margin:0 auto 14px;text-align:center;color:var(--ink);line-height:1.55;max-width:34em}
+.pl-p.big{font-size:1.2rem;font-weight:600;margin-bottom:6px}
+.pl-k{margin:14px 0 8px;color:var(--muted);font-weight:600;text-align:center}
+.pl-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 18px}
+.pl-g.one{grid-template-columns:1fr}
+.pl-i{background:var(--panel2);border-radius:var(--r-sm);padding:14px 8px;text-align:center;min-width:0}
+.pl-g.one .pl-i{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:11px 16px;text-align:start}
+.pl-i.known{box-shadow:inset 0 0 0 2px var(--ptgold)}
+.pl-t{font:600 1.7rem/1.5 var(--f-heb);color:var(--ink)}
+.pl-g.one .pl-t{min-width:3.6em;direction:rtl;text-align:center}
+.pl-s{color:var(--muted);font-size:1.02rem;line-height:1.35}
+.pl-s.he{font-family:var(--f-heb)}
+.pl-g.one .pl-s{color:var(--ink);flex:1 1 8em}
+.pl-f{color:var(--muted);font:500 1.12rem/1.6 var(--f-heb);direction:rtl}
+.btn.pr-go{display:block;width:100%;padding:14px 18px;font-size:1.12rem;margin:16px 0 0}
+.pq>.btn.ghost{display:block;width:100%;margin:10px 0 0}
+.pr-ring{display:flex;justify-content:center;margin:10px 0 12px}
+.pr-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 8px}
+.pr-chips span{background:var(--panel2);border-radius:99px;padding:5px 14px;font:600 1.15rem/1.5 var(--f-heb);color:var(--ink)}
+.pr-join{margin:14px 0 0;padding:12px;border-radius:var(--r-sm);background:var(--eitan-bg);text-align:center;color:var(--ink)}
+
+/* ---- the possuk in a level ---- */
+.card.ps{padding:18px 16px 12px}
+.ps-l{direction:rtl;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px}
+.ps-w{text-align:center;padding:4px 8px;border-radius:var(--r-sm)}
+.ps-h{font:600 1.75rem/1.55 var(--f-heb);color:var(--ink)}
+.ps-t{font-size:.95rem;color:var(--ink);min-height:1.35em}
+.ps-w.off .ps-h,.ps-w.off .ps-t{color:var(--muted);opacity:.75}
+.ps-w.lit{background:var(--accent-soft)}
+.ps-ref{text-align:center;color:var(--muted);font-size:.85rem;margin-top:8px}
+
+/* ---- the practice page ---- */
+.pp-h{font:700 1.5rem var(--f-ui);margin:22px 0 4px;color:var(--ink)}
+.pp-p{margin:0 0 16px;color:var(--muted)}
+.pp-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pp-t{display:flex;align-items:center;gap:14px;padding:16px;border:0;border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);font:inherit;color:var(--ink);text-align:start;cursor:pointer}
+.pp-t.off{background:none;box-shadow:inset 0 0 0 1.5px var(--line);cursor:default}
+.pp-t.off b{color:var(--muted)}
+.pp-i{flex:none;width:44px;height:44px;border-radius:var(--r-sm);background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
+.pp-i svg{width:24px;height:24px;fill:var(--accent)}
+.off .pp-i{background:none}.off .pp-i svg{fill:var(--muted);opacity:.6}
+.pp-x{min-width:0}.pp-x b{display:block;font-weight:600;font-size:1.08rem}
+.pp-x small{color:var(--muted);font-size:.92rem}
+.btn.pp-back{margin:14px 0 6px;padding:8px 14px}
+@media (max-width:560px){
+  .ph-now{padding:18px 16px}.ph-h{gap:14px}.ph-h .pring{width:84px!important;height:84px!important}
+  .ph-tx h2{font-size:1.3rem}.ph-steps{gap:4px}.ph-step{font-size:.86rem}
+  .ph-road{padding:4px 14px}.ph-dots{padding-inline-start:0}
+  .pp-g{grid-template-columns:1fr}
+  .card.pq,.card.ps{padding:18px 14px}
+  .pl-g{gap:8px}.pl-t{font-size:1.45rem}.pl-g.three .pl-i{padding:10px 4px}
+  .ps-h{font-size:1.5rem}
+}
+.wrap .ph-name:focus-visible,.ph-dot:focus-visible,.ph-step:focus-visible,.pp-t:focus-visible{outline:3px solid var(--accent-glow);outline-offset:2px}
+/* on the dark page teal is light, so what is written on it is dark */
+:root{--onacc:#fff}
+:root[data-theme="dark"]:not([data-skin]){--onacc:#06282A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-skin]){--onacc:#06282A}}
+.btn:not(.ghost):not([disabled]),.ph-dot.on,.fbbtn{color:var(--onacc)}
+.brand b{color:var(--ink)}

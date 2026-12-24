@@ -160,10 +160,7 @@ function viewGames(){
   if(gSel==="family")return gameFamily();
   if(gSel==="sort")return gameSort();
   if(gSel==="climb")return (gSel=null,viewGames());   /* game removed - see below */
-  /* i27: the game moved to דער פסוק. If gSel is still on it - he launched it
-     there and then tapped over to this tab - drop it and draw the shelf, so
-     the game is never running in two rooms at once. */
-  if(gSel==="pasuk")return (gSel=null,viewGames());
+  if(gSel==="pasuk"){if(pasukOpen())return gamePasuk();gSel=null;}
   gStop();
   host.appendChild(sectionBand(5));
   if(rec){
@@ -192,7 +189,10 @@ function viewGames(){
   const TOPICS=[["words",tr().tpWords],["shoresh",tr().tpShoresh],["affix",tr().tpAffix],
                 ["verb",tr().tpVerb],["binyan",tr().tpBin]];
   if(typeof V_TROP!=="undefined")TOPICS.push(["trop",tr().tabs[V_TROP]]);
-  TOPICS.forEach(o=>{
+  /* only what has joined his path so far */
+  const joined=TOPICS.filter(o=>topicOpen(o[0]));
+  if(joined.length&&!joined.some(o=>o[0]===gTopic))gTopic=joined[0][0];
+  joined.forEach(o=>{
     const b=el("button","pbtn",o[1]);b.type="button";
     b.setAttribute("aria-pressed",gTopic===o[0]?"true":"false");
     b.onclick=()=>{gTopic=o[0];lsSet("gtopic",o[0]);render();};
@@ -298,8 +298,7 @@ function gameNow(topic){
    that is for him and the Prizes chat to shape. `gameClimb` and its strings
    are left in the file as dead code for the sweep - nothing reaches them. */
 const GFITS={
-  /* pasuk came off this list at i27 - it lives in דער פסוק now, not here */
-  words:  ["mine","catch","clock","match"],
+  words:  ["mine","catch","clock","match","pasuk"],
   shoresh:["mine","catch","clock","match","family"],
   verb:   ["mine","catch","clock","match","sort"],
   affix:  ["mine","catch","clock","match","build"],
@@ -310,6 +309,7 @@ const GFITS={
    door used to drop him on the shelf, where he picked the same tile every
    time; now it opens the one game aimed at what he keeps getting wrong. */
 const GTOPV={words:1,shoresh:2,affix:V_AFFIX,verb:3,binyan:4};
+function topicOpen(t){return !rec||t==="words"||pracOpen(t==="trop"?V_TROP:GTOPV[t]);}
 function weakTopic(){
   let best=null,n=0;
   Object.keys(GTOPV).forEach(t=>{
@@ -342,16 +342,14 @@ function gameScope(){
        1-4 and adding three range buttons was a lot of machinery for four */
     const cr=el("div","chiprow");cr.style.marginTop="12px";
     cr.appendChild(el("span","chiplab",lang==="yi"?"וועלכע קאַרטלעך?":"Which charts?"));
-    GROUPS.forEach((g,i)=>{
+    const vcap=unlockedUpTo(GSETS,gIdsOf);clampSel(vgSel,vcap);
+    GROUPS.slice(0,vcap+1).forEach((g,i)=>{
       const b=el("button","pbtn",g.he);b.type="button";
       b.setAttribute("aria-pressed",vgSel.indexOf(i)>=0?"true":"false");
       b.onclick=()=>{const j=vgSel.indexOf(i);
         if(j>=0){if(vgSel.length>1)vgSel.splice(j,1);}else vgSel.push(i);
         render();};
       cr.appendChild(b);});
-    const allc=el("button","btn ghost",lang==="yi"?"אַלע פיר":"All four");allc.type="button";
-    allc.onclick=()=>{vgSel=GROUPS.map((x,i)=>i);render();};
-    cr.appendChild(allc);
     host.appendChild(cr);
     const ids=[];vgSel.forEach(gi=>TENSES.forEach(t=>[0,1,2].forEach(pi=>
       ids.push(cellKey(GROUPS[gi].id,t.id,pi)))));
@@ -376,8 +374,10 @@ function gameScope(){
     else return trOpen().signs.map(s=>({t:TSBY[s].he,id:"t_"+s}));
     return;}
   if(gTopic==="affix"){
+    const ag=AGROUPS.slice(0,unlockedUpTo(ASETS,aIdsOf)+1),ok=afxPick.filter(id=>ag.some(g=>g.id===id));
+    afxPick.length=0;(ok.length?ok:ag.map(g=>g.id)).forEach(id=>afxPick.push(id));
     host.appendChild(pickRow(lang==="yi"?"וועלכע טיילן?":"Which parts?",
-      AGROUPS.map(g=>g.id),AGROUPS.map(g=>lang==="yi"?g.he:g.en),afxPick,
+      ag.map(g=>g.id),ag.map(g=>lang==="yi"?g.he:g.en),afxPick,
       v=>lsSet("afxpick",v)));return;}
   if(gTopic!=="words")return;
 

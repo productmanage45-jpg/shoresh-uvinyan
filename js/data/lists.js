@@ -484,6 +484,66 @@ const VWORDS=[
  {k:"sheini",t:"שֵׁנִי",yi:"צווייטער",en:"second",d:{r:"rrx",sh:null,sk:["s_none"],lh:'מִשֹּׁרֶשׁ שׁ-נ-ה. הַהֵ"א נֶעֱלֶמֶת.'}},
 
 ];
+/* ---------- the order the words are learned in ----------
+   One line is one level of the path (js/data/path.js), six words each. Short,
+   common words come first. A word with an ending comes after the endings, a
+   word with ו ההיפוך after that rule, and a word with a shoresh in the list
+   after (or together with) its shoresh. To move a word, move its key here:
+   what a boy knows is kept by the key, so nobody loses anything. */
+const WORDORDER=[
+ "lo kol al elto ki gam",
+ "im imif sham ken ad poh",
+ "yad shem am min mah mi",
+ "ben bas har esh lev dam",
+ "zeh zos eleh o na rak",
+ "ish isha ach2 av eim adam",
+ "yomw laylaw bokerw erevw shanah rosh",
+ "eretzw shamayimw mayimw regel etz even",
+ "hayom veim hu hiw aniw tovw",
+ "asherw bayis derech ach az machar",
+ "hayahw yada tzivah atah atahyou at",
+ "bo liw lecha low beinw bni",
+ "bah lahw imo imah imcha imadi",
+ "elai elecha elav eleha leimor kach",
+ "lanu imanu osam osah vehayah hem",
+ "lachem lahem imachem aleichem aleihem atem",
+ "vayomerw vayhiw vayaasw vayikraw vaydaber hinei",
+ "vayarw vayishma vayelech echad rav koh",
+ "vayikach vayiten vayishlach lamah davar kumw",
+ "vayavo vayashov vayiven lifnei lefanav lefanecha",
+ "vayetzei vayakom vayaamod acharei aviv ishto",
+ "ito itcha imahm achiha einav ayin",
+ "panav mimeni mimcha mimenu einai anachnu",
+ "vayeshev vayitzak vayivku aten hen anochi",
+ "vayisu vayimtza tachas ohel ir makomw",
+ "kesef zahav sadeh lechem nefesh mateh",
+ "melech eved shalom meod odw kodesh",
+ "chodesh shemesh orw choshechw olam ruachw",
+ "tzon bakar shor seh par parah",
+ "ayil keves sus chamor kelev gdi",
+ "katon gadol chadash malei ra rov",
+ "elef meah eser kolw osw eis",
+ "vayachanu machaneh vayisa vayalen yeshalem shalem",
+ "mes mosw yumas vayarotz yachdav adamah",
+ "ani2 ger adon amah koach peh",
+ "yabashahw anan pri zera eisev basar",
+ "liros lishtos leechol lishmor lases ochel",
+ "besochw mitoch chutz karov rachok saviv",
+ "lezikaron zecher lemaan baavur bilti alken",
+ "cherev bechor chayim bris mishpachah anashim",
+ "chalav dvash zavas gvul eidah kahal",
+ "avodah melachah cheit pesach shaar chatzer",
+ "naar naarah oyev roeh reieihu kamohu",
+ "tamid leolam terem meat ulai madua",
+ "shemen nechoshes beged amud tzava negef",
+ "hineni kulanu shneihem levado meeis hataf",
+ "maher raav beer matar eimek hayeor",
+ "orech chitah kerem nachash dag afar",
+ "banos avos gamal gmalim iver oznei",
+ "reishis sheini baruch chazakah kaved reikam",
+].join(" ").split(" ");
+(function(){const at={};WORDORDER.forEach((k,i)=>{at[k]=i;});
+  VWORDS.sort((a,b)=>at[a.k]-at[b.k]);})();
 const LEVEL_COUNT=50;
 const VSETS=[];
 (function(){
@@ -974,21 +1034,23 @@ AFFIX.forEach((a,i)=>{a.id=AFXMERGE[a.k]||("af_"+a.k);
   SKILLS.push({id:a.id,cat:"affix",he:a.t+" — "+a.yi,en:a.t+" — "+a.en});});
 
 /* ---------------- the shoroshim, in levels ---------------- */
+/* the easy ones first: a shoresh whose word in the list is simply its three
+   letters (ידע, ברא, עמד) comes before one that hides behind other letters */
 const SHSETS=[
- {id:"R1",n:1,he:"לעוועל 1",en:"Level 1",roots:["ה-י-ה","ע-שׂ-ה","א-מ-ר","ר-א-ה","נ-ת-ן"]},
- {id:"R2",n:2,he:"לעוועל 2",en:"Level 2",roots:["ל-ק-ח","י-ד-ע","ב-ר-א","ק-ר-א","ה-ל-ך"]},
- {id:"R3",n:3,he:"לעוועל 3",en:"Level 3",roots:["י-צ-א","י-שׁ-ב","ק-ו-ם","שׁ-מ-ע","שׁ-מ-ר"]},
- {id:"R4",n:4,he:"לעוועל 4",en:"Level 4",roots:["א-כ-ל","שׁ-ת-ה","ב-ו-א","שׁ-ו-ב","מ-ו-ת"]},
- {id:"R5",n:5,he:"לעוועל 5",en:"Level 5",roots:["ב-כ-ה","ב-נ-ה","נ-ס-ע","ע-מ-ד","מ-צ-א"]},
- {id:"R6",n:6,he:"לעוועל 6",en:"Level 6",roots:["שׁ-ל-ח","ד-ב-ר","ב-ר-ך","כ-ל-ה","שׁ-ב-ת"]},
- {id:"R7",n:7,he:"לעוועל 7",en:"Level 7",roots:["ק-ד-שׁ","ב-ד-ל","מ-שׁ-ל","ר-ד-ה","פ-ר-ה"]},
- {id:"R8",n:8,he:"לעוועל 8",en:"Level 8",roots:["ר-ב-ה","מ-ל-א","נ-שׂ-א","ל-ו-ן","ח-נ-ה"]},
- {id:"R9",n:9,he:"לעוועל 9",en:"Level 9",roots:["צ-ו-ה","שׁ-ל-ם","ע-ב-ר","ח-שׁ-ך","י-ב-שׁ"]},
- {id:"R10",n:10,he:"לעוועל 10",en:"Level 10",roots:["י-ר-א","ז-ר-ע","צ-ל-ם","ר-מ-שׂ","א-ה-ב"]},
- {id:"R11",n:11,he:"לעוועל 11",en:"Level 11",roots:["ח-י-ה","י-כ-ל","ר-א-שׁ","שׁ-ל-שׁ","ר-ב-ע"]},
- {id:"R12",n:12,he:"לעוועל 12",en:"Level 12",roots:["ח-מ-שׁ","שׁ-ב-ע","י-ו-ם","א-ח-ר","ע-י-ר"]},
- {id:"R13",n:13,he:"לעוועל 13",en:"Level 13",roots:["ג-ד-ל","ז-כ-ר","ע-ב-ד","מ-כ-ר","ע-ל-ה"]},
- {id:"R14",n:14,he:"לעוועל 14",en:"Level 14",roots:["ק-ר-ב","שׂ-י-ם","י-ר-ד","י-ל-ד","שׁ-א-ל"]}
+ {id:"R1",n:1,he:"לעוועל 1",en:"Level 1",roots:["ה-י-ה","ע-שׂ-ה","י-ד-ע","ב-ר-א","ק-ר-א"]},
+ {id:"R2",n:2,he:"לעוועל 2",en:"Level 2",roots:["ק-ו-ם","שׁ-מ-ע","ע-מ-ד","שׁ-ל-ח","ד-ב-ר"]},
+ {id:"R3",n:3,he:"לעוועל 3",en:"Level 3",roots:["ב-ר-ך","שׁ-ב-ת","צ-ו-ה","ח-שׁ-ך","ז-ר-ע"]},
+ {id:"R4",n:4,he:"לעוועל 4",en:"Level 4",roots:["ר-מ-שׂ","א-ה-ב","ר-א-שׁ","ח-מ-שׁ","שׁ-ב-ע"]},
+ {id:"R5",n:5,he:"לעוועל 5",en:"Level 5",roots:["א-ח-ר","ע-י-ר","ע-ל-ה","שׂ-י-ם","שׁ-א-ל"]},
+ {id:"R6",n:6,he:"לעוועל 6",en:"Level 6",roots:["א-מ-ר","ר-א-ה","נ-ת-ן","ל-ק-ח","ה-ל-ך"]},
+ {id:"R7",n:7,he:"לעוועל 7",en:"Level 7",roots:["י-צ-א","י-שׁ-ב","שׁ-מ-ר","א-כ-ל","שׁ-ת-ה"]},
+ {id:"R8",n:8,he:"לעוועל 8",en:"Level 8",roots:["ב-ו-א","שׁ-ו-ב","מ-ו-ת","ב-כ-ה","ב-נ-ה"]},
+ {id:"R9",n:9,he:"לעוועל 9",en:"Level 9",roots:["נ-ס-ע","מ-צ-א","כ-ל-ה","ק-ד-שׁ","ב-ד-ל"]},
+ {id:"R10",n:10,he:"לעוועל 10",en:"Level 10",roots:["מ-שׁ-ל","ר-ד-ה","פ-ר-ה","ר-ב-ה","מ-ל-א"]},
+ {id:"R11",n:11,he:"לעוועל 11",en:"Level 11",roots:["נ-שׂ-א","ל-ו-ן","ח-נ-ה","שׁ-ל-ם","ע-ב-ר"]},
+ {id:"R12",n:12,he:"לעוועל 12",en:"Level 12",roots:["י-ב-שׁ","י-ר-א","צ-ל-ם","ח-י-ה","י-כ-ל"]},
+ {id:"R13",n:13,he:"לעוועל 13",en:"Level 13",roots:["שׁ-ל-שׁ","ר-ב-ע","י-ו-ם","ג-ד-ל","ז-כ-ר"]},
+ {id:"R14",n:14,he:"לעוועל 14",en:"Level 14",roots:["ע-ב-ד","מ-כ-ר","ק-ר-ב","י-ר-ד","י-ל-ד"]}
 ];
 /* what each shoresh itself means, so a level shows more than three letters */
 const ROOTMEAN={

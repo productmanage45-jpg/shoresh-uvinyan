@@ -69,44 +69,8 @@ async function loadClassLv(){
   }
   try{const d=await store.db.doc("class/levels").get();if(d&&d.exists)CLASSLV=Object.assign({},d.data()||{});}catch(e){}
 }
-/* MY COPY: when the teacher puts a boy on a level, everything below it counts
-   as known - his word count, his doors and his medals all move with it.
-   Moses, 2026-12-16: "when a level is updated, the kid's word knowledge should
-   also automatically be updated." Credited items are marked lc so they are not
-   pulled into review as if he had just learned them. */
-function lvSetsAll(){return [[VSETS,st=>st.words.map(w=>"w_"+w.k)],[SHSETS,st=>st.roots.map(r=>"r_"+r)],[ASETS,aIdsOf]];}
-function lvCredit(r,dry){
-  if(!r||r.guest)return 0;
-  const t=CLASSLV[r.id]||r.tlv||{};
-  let n=0;
-  lvSetsAll().forEach(([sets,idsOf])=>{
-    const T0=t[unlKey(sets)], T=(typeof T0==="number"&&T0>0)?T0:0;
-    /* Moses: "whatever level the person is put at, the words are the same."
-       Credit follows the level both ways - put him lower and the words that
-       were only credited (never earned by him) above the new level come off. */
-    for(let i=T;i<sets.length;i++)idsOf(sets[i]).forEach(id=>{
-      const sk=r.skills&&r.skills[id];
-      if(!sk||!sk.lc)return;
-      n++; if(dry)return;
-      sk.m=false;sk.st=0;delete sk.lc;delete sk.rv;
-    });
-    for(let i=0;i<Math.min(T,sets.length);i++)idsOf(sets[i]).forEach(id=>{
-      const sk=r.skills&&r.skills[id];
-      if(sk&&sk.m)return;
-      n++; if(dry)return;
-      if(!r.skills)r.skills={};
-      const s2=r.skills[id]||(r.skills[id]={a:0,c:0,st:0,m:false});
-      s2.m=true;s2.st=Math.max(s2.st||0,4);s2.lc=1;s2.em=1;
-    });
-  });
-  /* medals that only the credit won come off with it */
-  if(n&&!dry&&r.md)MEDALS.forEach(m=>{if(r.md[m.id]==="lc"&&mCur(r,m.m)<m.n)delete r.md[m.id];});
-  return n;
-}
-function tlvOf(sets,r){r=r||rec;const t=r&&(CLASSLV[r.id]||r.tlv);const v=t?t[unlKey(sets)]:0;
-  return Math.max(0,Math.min((typeof v==="number"?v:0),sets.length-1));}
 function myLevel(sets,idsOf){
-  for(let i=tlvOf(sets);i<sets.length;i++){
+  for(let i=0;i<sets.length;i++){
     const ids=idsOf(sets[i]);
     if(ids.some(id=>!(rec&&rec.skills[id]&&rec.skills[id].m)))return i;
   }
@@ -155,22 +119,10 @@ function levelDone(sets,idsOf,i,r){
   const ids=idsOf(sets[i]),sk=r.skills||{};
   return ids.length>0&&ids.every(id=>sk[id]&&sk[id].m);
 }
-/* the level a boy has reached in one section: where the test put him, and up
-   from there by what he has mastered. Only reads him, so the class page can
-   ask it about any boy on the list. */
-function levelReached(r,sets,idsOf){
-  if(!r)return 0;
-  let u=Math.max(0,Math.min(Math.max((r.unl&&r.unl[unlKey(sets)])||0,tlvOf(sets,r)),sets.length-1));
-  while(u<sets.length-1&&levelDone(sets,idsOf,u,r))u++;
-  return u;
-}
-function unlockedUpTo(sets,idsOf){
-  if(!rec)return 0;
-  if(!rec.unl||typeof rec.unl!=="object")rec.unl={};
-  const k=unlKey(sets),u=levelReached(rec,sets,idsOf);
-  if(u!==(rec.unl[k]||0)){rec.unl[k]=u;queueSave();}
-  return u;
-}
+/* how far one section is open to a boy: as far as his path has come, and as
+   far as he had already worked in it by himself before (pathOpen, path.js) */
+function levelReached(r,sets,idsOf){return r?Math.max(0,pathOpen(r,sets,idsOf)):0;}
+function unlockedUpTo(sets,idsOf){return levelReached(rec,sets,idsOf);}
 function clampSel(sel,max){
   const out=sel.filter(i=>i<=max);
   sel.length=0;(out.length?out:[max]).forEach(i=>sel.push(i));

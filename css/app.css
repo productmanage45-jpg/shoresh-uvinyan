@@ -3,11 +3,11 @@
    Color: sky paper, white tiles, one violet accent, and four letter-role hues kept saturated
    enough to read as "the green letters" / "the orange letters" from across a desk. */
 :root{
-  --paper:#F1EEFB; --panel:#FFFFFF; --panel2:#F7F4FE;
-  --ink:#1A1733; --muted:#6B6590; --line:#E3DDF6;
-  --accent:#5B3DF5; --accent-soft:#5B3DF51C; --accent-deep:#3F27C4;
-  --accent-glow:#5B3DF53D; --dot:#5B3DF50F;
-  --hero1:#5B3DF5; --hero2:#7C3AED; --hero3:#A638D4;
+  --paper:#EEF5F5; --panel:#FFFFFF; --panel2:#F4F9F9;
+  --ink:#12292B; --muted:#526C6F; --line:#D7E5E6;
+  --accent:#0A7C82; --accent-soft:#0A7C821A; --accent-deep:#075E63;
+  --accent-glow:#0A7C823D; --dot:#0A7C820A;
+  --hero1:#0A7C82; --hero2:#0E8C93; --hero3:#1F6FB2; --ptgold:#D79A14;
   --sefer:#FFFBF0; --sefer-edge:#EADFC4;
   --root:#0E9E6E; --root-bg:#0E9E6E1F;
   --shimush:#E8622B; --shimush-bg:#E8622B1F;
@@ -32,14 +32,14 @@
   --mf-et:#C98400; --mf-et-b:#FFEFCC; --mf-et-d:#9A6400;
   --mf-bn:#7C4DD4; --mf-bn-b:#EBE1FF; --mf-bn-d:#5B33A8;
   --mf-tm:#C2410C; --mf-tm-b:#FFE4D3; --mf-tm-d:#9A3412;
-  --mf-pt:#5B3DF5; --mf-pt-b:#E3DCFF; --mf-pt-d:#3F27C4;
+  --mf-pt:#0A7C82; --mf-pt-b:#D3EDEE; --mf-pt-d:#075E63;
   --mf-pk:#0F7B8A; --mf-pk-b:#D2F1F5; --mf-pk-d:#0A5C67;
   --medal-1:#FFF8DE; --medal-2:#FFDE7A; --medal-3:#FFBE1A; --medal-edge:#E09B00;
   --medal-ink:#4A3400; --medal-sub:#7A5A00; --medal-glow:#FFC32B66; --medal-drop:#D99100;
   --medal-off-bg:#FFF7E3; --medal-off-edge:#E7C47A; --medal-off-ink:#8A7231;
   --medal-off-icon:#DCBA68; --medal-off-disc:#F6E6BC;
-  --shadow:0 2px 0 #DED6F7, 0 6px 18px #5B3DF514;
-  --shadow-lift:0 4px 0 #DED6F7, 0 14px 30px #5B3DF524;
+  --shadow:0 1px 0 #D3E2E3, 0 4px 14px #0A3C400D;
+  --shadow-lift:0 2px 0 #D3E2E3, 0 10px 24px #0A3C4018;
   /* Frank Ruhl Libre draws a kamatz straight through the descender of a final
      nun - תִּהְיֶיןָ came out with the bar crossing the stroke. Noto Serif Hebrew
      sets the mark clear of it, and reads the same on the page otherwise. */
@@ -51,11 +51,11 @@
   --pop:cubic-bezier(.34,1.56,.64,1);
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --paper:#14122B; --panel:#1E1B3C; --panel2:#272348;
-  --ink:#EDEAFF; --muted:#A49DCC; --line:#383263;
-  --accent:#A78BFA; --accent-soft:#A78BFA24; --accent-deep:#6D4FD6;
-  --accent-glow:#A78BFA3D; --dot:#A78BFA12;
-  --hero1:#4A33B8; --hero2:#5F3BC4; --hero3:#7A35A8;
+  --paper:#0C1B1D; --panel:#14282A; --panel2:#1B3336;
+  --ink:#E6F3F3; --muted:#9BB9BB; --line:#2A474A;
+  --accent:#4CC3C9; --accent-soft:#4CC3C924; --accent-deep:#0A7C82; --ptgold:#F3C256;
+  --accent-glow:#4CC3C93D; --dot:#4CC3C90A;
+  --hero1:#0A6B70; --hero2:#0C7378; --hero3:#1A5C92;
   --sefer:#1E1B14; --sefer-edge:#3B3426;
   --root:#3FD9A4; --root-bg:#3FD9A422;
   --shimush:#FF9A63; --shimush-bg:#FF9A6322;
@@ -76,21 +76,21 @@
   --mf-et:#F3C256; --mf-et-b:#3A2E12; --mf-et-d:#241C0A;
   --mf-bn:#C0A6FF; --mf-bn-b:#2B2150; --mf-bn-d:#1B1535;
   --mf-tm:#FDBA74; --mf-tm-b:#431A08; --mf-tm-d:#2A1005;
-  --mf-pt:#A78BFA; --mf-pt-b:#262046; --mf-pt-d:#17132C;
+  --mf-pt:#4CC3C9; --mf-pt-b:#12383B; --mf-pt-d:#0A2325;
   --mf-pk:#5CC7D6; --mf-pk-b:#103034; --mf-pk-d:#081E21;
   --medal-1:#8A6410; --medal-2:#C79318; --medal-3:#FFCB45; --medal-edge:#FFD469;
   --medal-ink:#FFF8E2; --medal-sub:#F2DCA6; --medal-glow:#FFC32B3D; --medal-drop:#5A4208;
   --medal-off-bg:#302A16; --medal-off-edge:#73602A; --medal-off-ink:#C6AF72;
   --medal-off-icon:#8F7A37; --medal-off-disc:#413722;
-  --shadow:0 2px 0 #0E0C20, 0 6px 18px #0008;
-  --shadow-lift:0 4px 0 #0E0C20, 0 14px 30px #0009;
+  --shadow:0 1px 0 #071213, 0 6px 18px #0008;
+  --shadow-lift:0 2px 0 #071213, 0 14px 30px #0009;
   color-scheme: dark;
 }}
 :root[data-theme="dark"]{
-  --paper:#14122B; --panel:#1E1B3C; --panel2:#272348;
-  --ink:#EDEAFF; --muted:#A49DCC; --line:#383263;
-  --accent:#A78BFA; --accent-soft:#A78BFA24; --accent-deep:#6D4FD6;
-  --accent-glow:#A78BFA3D; --dot:#A78BFA12;
+  --paper:#0C1B1D; --panel:#14282A; --panel2:#1B3336;
+  --ink:#E6F3F3; --muted:#9BB9BB; --line:#2A474A;
+  --accent:#4CC3C9; --accent-soft:#4CC3C924; --accent-deep:#0A7C82; --ptgold:#F3C256;
+  --accent-glow:#4CC3C93D; --dot:#4CC3C90A;
   --sefer:#1E1B14; --sefer-edge:#3B3426;
   --root:#3FD9A4; --root-bg:#3FD9A422;
   --shimush:#FF9A63; --shimush-bg:#FF9A6322;
@@ -110,14 +110,14 @@
   --mf-et:#F3C256; --mf-et-b:#3A2E12; --mf-et-d:#241C0A;
   --mf-bn:#C0A6FF; --mf-bn-b:#2B2150; --mf-bn-d:#1B1535;
   --mf-tm:#FDBA74; --mf-tm-b:#431A08; --mf-tm-d:#2A1005;
-  --mf-pt:#A78BFA; --mf-pt-b:#262046; --mf-pt-d:#17132C;
+  --mf-pt:#4CC3C9; --mf-pt-b:#12383B; --mf-pt-d:#0A2325;
   --mf-pk:#5CC7D6; --mf-pk-b:#103034; --mf-pk-d:#081E21;
   --medal-1:#8A6410; --medal-2:#C79318; --medal-3:#FFCB45; --medal-edge:#FFD469;
   --medal-ink:#FFF8E2; --medal-sub:#F2DCA6; --medal-glow:#FFC32B3D; --medal-drop:#5A4208;
   --medal-off-bg:#302A16; --medal-off-edge:#73602A; --medal-off-ink:#C6AF72;
   --medal-off-icon:#8F7A37; --medal-off-disc:#413722;
-  --shadow:0 2px 0 #0E0C20, 0 6px 18px #0008;
-  --shadow-lift:0 4px 0 #0E0C20, 0 14px 30px #0009;
+  --shadow:0 1px 0 #071213, 0 6px 18px #0008;
+  --shadow-lift:0 2px 0 #071213, 0 14px 30px #0009;
   color-scheme: dark;
 }
 
@@ -227,10 +227,10 @@
   border-top:2px dashed #C9BEEA}
 /* the falling word was a white pill on a white field - all but invisible */
 .fall{background:var(--panel);border-color:#C9BEEA;
-  box-shadow:0 4px 0 rgba(26,14,74,.16),0 8px 18px rgba(26,14,74,.10);
+  box-shadow:0 4px 0 rgba(10,60,64,.16),0 8px 18px rgba(10,60,64,.10);
   font-size:clamp(1rem,4.2vw,1.3rem);padding:8px 14px;z-index:2}
 .catcher{z-index:3;background:linear-gradient(180deg,var(--accent-soft),var(--accent-glow));
-  box-shadow:0 4px 0 rgba(26,14,74,.18)}
+  box-shadow:0 4px 0 rgba(10,60,64,.18)}
 .catcher.bump{animation:cbump .26s var(--pop)}
 @keyframes cbump{0%{transform:translateY(0) scaleX(1)}
   40%{transform:translateY(5px) scaleX(1.10)}
@@ -264,7 +264,7 @@
 .cstgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
 .cstile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:start;
   padding:14px 15px;border-radius:18px;border:2px solid var(--line);background:var(--panel);
-  box-shadow:0 5px 0 rgba(26,14,74,.15);cursor:pointer;min-height:84px;
+  box-shadow:0 5px 0 rgba(10,60,64,.15);cursor:pointer;min-height:84px;
   transition:transform .12s,box-shadow .12s}
 .cstile:hover:not([disabled]){transform:translateY(-2px) rotate(-.4deg)}
 .cstile:active:not([disabled]){transform:translateY(5px);box-shadow:0 0 0 rgba(0,0,0,0)}
@@ -718,7 +718,7 @@ body.welcoming .ctrls .tabs{display:none}
   font-size:clamp(1.55rem,6vw,2.1rem);background:var(--panel);cursor:pointer;
   transition:border-color .18s ease,box-shadow .18s ease,transform .18s var(--pop)}
 /* THE BOX HE IS FILLING NEXT, and it must not be mistaken for a role colour.
-   It used to be drawn in --accent (#5B3DF5), which is a hair from --extra
+   It used to be drawn in --accent (then violet), which is a hair from --extra
    (#7C4DD4), the violet of a סופית. That did no harm while every empty box
    carried its own role class - the ring sat on a box that had already said
    what it was. Now the boxes are blank, so the highlighted one is the only
@@ -1091,7 +1091,7 @@ body.welcoming .ctrls .tabs{display:none}
    letter-role hues are untouched - they are the program's own vocabulary. */
 body{background-image:radial-gradient(var(--dot) 1.1px,transparent 1.2px);
      background-size:22px 22px;background-attachment:fixed}
-.topbar{background:var(--panel);box-shadow:0 1px 0 var(--line),0 8px 22px #5B3DF50D}
+.topbar{background:var(--panel);box-shadow:0 1px 0 var(--line),0 8px 22px #0A3C400D}
 body::before{background:var(--panel)}
 .brand b{font-family:var(--f-disp);font-weight:400;font-size:1.52rem;letter-spacing:.015em}
 .brand span{font-size:.74rem;letter-spacing:.02em}
@@ -1543,7 +1543,7 @@ html{font-size:17px}
 
 /* ---------- the section band ---------- */
 .sband{display:flex;align-items:center;gap:13px;border-radius:20px;padding:14px 18px;
-  margin-top:14px;color:#fff;box-shadow:0 8px 24px #5B3DF524}
+  margin-top:14px;color:#fff;box-shadow:0 8px 24px #0A3C4018}
 /* the bright bands carry dark text - white on a kid-bright gold or lime is
    unreadable, and dulling the colour to fit white defeats the point */
 .sband.ink{color:#152033}
@@ -1963,7 +1963,7 @@ html{font-size:17px}
 /* the one he is closest to, at the top of the case */
 .mnext{display:flex;gap:13px;align-items:center;background:var(--panel);
   border:2px solid var(--mf);border-radius:18px;padding:14px;margin-top:12px;
-  box-shadow:0 2px 0 var(--line),0 8px 20px #5B3DF514}
+  box-shadow:0 2px 0 var(--line),0 8px 20px #0A3C400D}
 .mnext .mct,.mcrow .mct{flex:1 1 auto;min-width:0;text-align:start}
 .mnl{font-size:.72rem;font-weight:700;color:var(--mf);text-transform:none;margin-bottom:2px}
 .mcn{font-family:var(--f-heb);font-weight:700;font-size:1.02rem;line-height:1.3}
@@ -2229,22 +2229,22 @@ button.gtask:focus-visible{outline:2px solid var(--eitan);outline-offset:2px}
    as a faint edge rather than a key a boy pushes.
    Only motion and depth are taken. The colour code is untouched: no hue here,
    just a shared indigo-black at low alpha that works over the light panels. */
-.optbtn{box-shadow:0 5px 0 rgba(26,14,74,.17)!important;
+.optbtn{box-shadow:0 5px 0 rgba(10,60,64,.17)!important;
   transition:transform .1s var(--pop),box-shadow .1s ease,border-color .15s ease}
 .optbtn:active:not([disabled]){transform:translateY(5px);box-shadow:0 0 0 rgba(0,0,0,0)!important}
-.btn{box-shadow:0 5px 0 rgba(26,14,74,.17)}
+.btn{box-shadow:0 5px 0 rgba(10,60,64,.17)}
 .btn:active:not([disabled]){transform:translateY(5px);box-shadow:none}
-.pbtn{box-shadow:0 3px 0 rgba(26,14,74,.15);transition:transform .1s var(--pop),box-shadow .1s ease}
+.pbtn{box-shadow:0 3px 0 rgba(10,60,64,.15);transition:transform .1s var(--pop),box-shadow .1s ease}
 .pbtn:active{transform:translateY(3px);box-shadow:none}
-.bopt{box-shadow:0 5px 0 rgba(26,14,74,.17);transition:transform .1s var(--pop),box-shadow .1s ease}
+.bopt{box-shadow:0 5px 0 rgba(10,60,64,.17);transition:transform .1s var(--pop),box-shadow .1s ease}
 .bopt:active:not([disabled]){transform:translateY(5px);box-shadow:none}
-.bslot{box-shadow:0 3px 0 rgba(26,14,74,.15)}
-.gtile{box-shadow:0 5px 0 rgba(26,14,74,.17);transition:transform .14s var(--pop),box-shadow .14s ease}
-.gtile:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 10px 0 rgba(26,14,74,.15)}
-.gtile:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(26,14,74,.15)}
-.door{box-shadow:0 5px 0 rgba(26,14,74,.17);transition:transform .14s var(--pop),box-shadow .14s ease}
-.door:hover:not(.off){transform:translateY(-4px) rotate(-.4deg);box-shadow:0 10px 0 rgba(26,14,74,.15)}
-.door:active:not(.off){transform:translateY(3px);box-shadow:0 3px 0 rgba(26,14,74,.15)}
+.bslot{box-shadow:0 3px 0 rgba(10,60,64,.15)}
+.gtile{box-shadow:0 5px 0 rgba(10,60,64,.17);transition:transform .14s var(--pop),box-shadow .14s ease}
+.gtile:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 10px 0 rgba(10,60,64,.15)}
+.gtile:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(10,60,64,.15)}
+.door{box-shadow:0 5px 0 rgba(10,60,64,.17);transition:transform .14s var(--pop),box-shadow .14s ease}
+.door:hover:not(.off){transform:translateY(-4px) rotate(-.4deg);box-shadow:0 10px 0 rgba(10,60,64,.15)}
+.door:active:not(.off){transform:translateY(3px);box-shadow:0 3px 0 rgba(10,60,64,.15)}
 /* answers arrive, they do not appear */
 @keyframes optin{from{transform:scale(.82) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
 .optbtn{animation:optin .3s var(--pop) both}
@@ -2263,7 +2263,7 @@ button.gtask:focus-visible{outline:2px solid var(--eitan);outline-offset:2px}
 .sask{text-align:center;color:var(--muted);font-size:.95rem;margin-top:10px}
 .sword{font-family:var(--f-heb);font-size:clamp(1.9rem,8vw,2.9rem);font-weight:700;
   text-align:center;color:var(--ink);margin:4px auto 12px;padding:10px 22px;border-radius:18px;
-  background:var(--panel);border:3px solid var(--accent);box-shadow:0 6px 0 rgba(26,14,74,.17);
+  background:var(--panel);border:3px solid var(--accent);box-shadow:0 6px 0 rgba(10,60,64,.17);
   display:inline-block;animation:swin .34s var(--pop) both}
 .sword.gone{animation:sgone .3s ease both}
 .sword.shake{animation:shk .36s}
@@ -2287,13 +2287,13 @@ button.gtask:focus-visible{outline:2px solid var(--eitan);outline-offset:2px}
 .sword.dragging{opacity:.22;animation:none}
 .sword.sghost{position:fixed;z-index:70;margin:0;pointer-events:none;cursor:grabbing;
   animation:none;
-  box-shadow:0 12px 28px rgba(26,14,74,.30);transform:rotate(-2deg) scale(1.04)}
+  box-shadow:0 12px 28px rgba(10,60,64,.30);transform:rotate(-2deg) scale(1.04)}
 .scell.over{border-style:solid;border-color:var(--accent);background:var(--accent-soft);
   transform:translateY(-3px)}
 .scell{min-height:72px;border-radius:16px;border:3px dashed var(--line);background:var(--panel2);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   padding:6px 4px;cursor:pointer;color:var(--ink);
-  box-shadow:0 4px 0 rgba(26,14,74,.13);
+  box-shadow:0 4px 0 rgba(10,60,64,.13);
   transition:transform .12s var(--pop),box-shadow .12s ease,background .2s ease,border-color .2s ease}
 .scell:active:not(.lit){transform:translateY(4px);box-shadow:none}
 .scl{font-family:var(--f-heb);font-size:.92rem;font-weight:700;color:var(--muted);line-height:1.2}
@@ -2375,9 +2375,8 @@ button.gtask:focus-visible{outline:2px solid var(--eitan);outline-offset:2px}
 .topin .ctrls{flex:1 1 auto!important;flex-wrap:nowrap!important;justify-content:flex-start!important;min-width:0}
 .topin .ctrls .tabs{flex:1 1 auto!important;min-width:0;order:0!important;flex-basis:auto!important;margin-top:0!important}
 .topin .ctrls>.lang,.topin .ctrls>.sndbtn{flex:none}
-.topin .ctrls>.lang:not([hidden]),.topin .ctrls>#homebtn{margin-inline-start:auto}
-.topin .ctrls>.lang:not([hidden])~#homebtn{margin-inline-start:0}
-body.welcoming .topin .ctrls>#homebtn{margin-inline-start:auto}
+.topin .ctrls>.lang:not([hidden]),.topin .ctrls>#guidebtn{margin-inline-start:auto}
+body.welcoming .topin .ctrls>#fsbtn{margin-inline-start:auto}
 /* the guide walks through the tabs; on the first screen there are none yet,
    so it was ten bubbles pointing at nothing - and it then never came on its
    own once he was in, because it counted as seen */
@@ -2388,7 +2387,7 @@ body.welcoming #guidebtn{display:none}
   .topin .ctrls .tabs{order:9!important;flex-basis:100%!important;width:100%;margin-top:0!important}
   .topin>.brand{order:0;flex:0 1 auto!important;min-width:0}
   .topin>.ctrls>.lang,.topin>.ctrls>.sndbtn{order:1!important}
-  .topin>.ctrls>.lang:not([hidden]),.topin>.ctrls>#homebtn{margin-inline-start:auto}
+  .topin>.ctrls>.lang:not([hidden]),.topin>.ctrls>#guidebtn{margin-inline-start:auto}
 }
 
 
@@ -2540,7 +2539,7 @@ button.trw:hover{border-color:var(--accent)}
 /* the first time in: the "where am I holding" test over the whole program.
    No tabs, no home, no guide - only settings stays, so a teacher can still
    switch the student or the language. */
-body.placing #tabs,body.placing #homebtn,body.placing #guidebtn{display:none!important}
+body.placing #tabs,body.placing #guidebtn{display:none!important}
 .plfirst{max-width:560px;margin:8vh auto 0;text-align:center;padding:34px 28px 26px;border-radius:26px;
   box-shadow:0 18px 50px rgba(60,40,160,.16)}
 .plfirst .plic{width:84px;height:84px;margin:0 auto 14px;border-radius:26px;display:grid;place-items:center;
