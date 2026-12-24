@@ -9,15 +9,17 @@ Originally built as a Claude artifact; this is the website version, with:
 - **Staff sign-in** (email and password, or an email link) through Supabase, the same for
   everybody; each one lands on his own page.
 - **Who sees whom** is decided in the database: an *admin* sees every boy and
-  manages staff, classes and tutors; a *teacher* sees the boys in his classes; a
+  manages staff, classes and tutors; a *principal* sees and manages the boys in the
+  grades an admin gives him; a *teacher* sees the boys in his classes; a
   *tutor* sees the boys assigned to him.
 - **Boys sign in on their own** by tapping their class and their name and typing a 4-number PIN,
   at school or at home, and stay signed in on that computer until they sign out.
-  Admins, and a boy's own teachers and tutors, see his PIN on the class page, to remind him.
+  Admins, and a boy's own principal, teachers and tutors, see his PIN on the class page, to remind him.
 - **The staff pages**: a class is one line for each boy, with his PIN and the level he has
   reached in every section (the test places him, and he earns the rest); tapping him opens
   everything about him. A teacher adds and removes his own students. Admins have two more
-  pages, *Classes* and *Staff*, to make classes and to say who teaches, tutors or is an admin.
+  pages, *Classes* and *Staff*, to make classes and to say who teaches, tutors, is a principal
+  (and of which grades) or is an admin. A principal has the *Classes* page with his grades only.
 - A boy can learn at his teacher's computer; going back from his page to the staff pages
   asks for the teacher's password.
 - Progress is saved in Supabase, so it is the same on every computer.
@@ -37,6 +39,7 @@ Originally built as a Claude artifact; this is the website version, with:
 | `supabase-schema.sql` | The database's first tables |
 | `supabase-accounts.sql` | Classes, staff, tutors, and the rules for who may see which boy |
 | `supabase-show-pins.sql` | For a site set up before PINs were shown on the class page: run once |
+| `supabase-principals.sql` | For a site set up before there were principals: run once |
 
 ## Set-up (once)
 

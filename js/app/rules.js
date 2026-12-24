@@ -244,9 +244,9 @@ async function loadTutors(){
 let ACCT=null,acctErr="";
 async function loadAcct(){
   const A=SHORESH_AUTH.acct;
-  const [st,cl,ct,su,tu]=await Promise.all([A.staff(),A.classes(),A.classTeachers(),A.students(),A.tutors()]);
-  const bad=[st,cl,ct,su,tu].find(r=>r.error);
-  ACCT={staff:st.data||[],classes:cl.data||[],ct:ct.data||[],students:su.data||[],tutors:tu.data||[]};
+  const [st,cl,ct,su,tu,pr]=await Promise.all([A.staff(),A.classes(),A.classTeachers(),A.students(),A.tutors(),A.principals()]);
+  const bad=[st,cl,ct,su,tu,pr].find(r=>r.error);
+  ACCT={staff:st.data||[],classes:cl.data||[],ct:ct.data||[],students:su.data||[],tutors:tu.data||[],prin:pr.data||[],noPrin:!!pr.gone};
   if(bad)acctErr=acctMsg(bad.error);
 }
 function acctMsg(e){
@@ -261,9 +261,11 @@ function acctMe(){return String((SHORESH_AUTH&&SHORESH_AUTH.email)||"").toLowerC
 function myClasses(){
   if(!ACCT)return [];
   if(SHORESH_AUTH.isAdmin)return ACCT.classes;
-  const me=acctMe();
-  return ACCT.classes.filter(c=>ACCT.ct.some(x=>x.class_id===c.id&&x.email===me));
+  const me=acctMe(),gr=gradesOf(me);
+  return ACCT.classes.filter(c=>gr.includes(gradeOf(c.name))||ACCT.ct.some(x=>x.class_id===c.id&&x.email===me));
 }
+/* the grades this person is principal of, in order; [] for anyone else */
+function gradesOf(email){return ACCT.prin.filter(x=>x.email===email).map(x=>x.grade).sort();}
 /* looked up for every row on every redraw, so kept in a map (a school is 600+ boys) */
 let stuMap=null,stuMapOf=null;
 function stuMeta(id){

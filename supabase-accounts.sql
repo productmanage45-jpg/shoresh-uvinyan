@@ -6,6 +6,8 @@
 -- Who is who:
 --   admin   - sees every boy, and is the only one who adds staff, makes
 --             classes, and assigns teachers and tutors.
+--   principal - sees and manages the boys in every class of the grades an admin
+--             gave him; he does not change staff, classes or assignments.
 --   teacher - sees the boys in the classes he is assigned to.
 --   tutor   - sees the boys assigned to him, whatever class they are in.
 --   boy     - (step 2) taps his grade, his class and his name, types his
@@ -71,6 +73,14 @@ insert into public.shoresh_class_teachers (class_id, name)
 update public.shoresh_classes set name = split_part(name, ' · ', 1) where name like '% · %';
 
 
+-- a principal is given whole grades: the first letter of a class name (א-ב is
+-- in grade א). A new class in his grade is his by itself.
+create table if not exists public.shoresh_principals (
+  email text not null references public.shoresh_staff(email) on delete cascade on update cascade,
+  grade text not null check (grade ~ '^[א-ת]$'),
+  primary key (email, grade)
+);
+
 create table if not exists public.shoresh_students (
   id text primary key,
   name text not null,
@@ -129,9 +139,18 @@ $$;
 create or replace function public.shoresh_is_tutor() returns boolean
 language sql stable security definer set search_path = public as $$ select shoresh_is_staff(); $$;
 
+-- is this class in a grade the person asking is principal of?
+create or replace function public.shoresh_heads(cid uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from shoresh_classes c
+    join shoresh_principals p on p.grade = substring(c.name from '^\s*([א-ת])\s*[-–]')
+    where c.id = cid and p.email = shoresh_me());
+$$;
+
 create or replace function public.shoresh_teaches(cid uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select shoresh_is_admin() or exists (
+  select shoresh_is_admin() or shoresh_heads(cid) or exists (
     select 1 from shoresh_class_teachers where class_id = cid and email = shoresh_me());
 $$;
 
@@ -143,15 +162,17 @@ language sql stable security definer set search_path = public as $$
     or exists (select 1 from shoresh_students s
                join shoresh_class_teachers ct on ct.class_id = s.class_id
                where s.id = sid and ct.email = shoresh_me())
-    or exists (select 1 from shoresh_student_tutors t where t.student_id = sid and t.email = shoresh_me());
+    or exists (select 1 from shoresh_student_tutors t where t.student_id = sid and t.email = shoresh_me())
+    or exists (select 1 from shoresh_students s where s.id = sid and shoresh_heads(s.class_id));
 $$;
 
--- may he add, rename, re-PIN or remove this boy (teachers and admins, not tutors)
+-- may he add, rename, re-PIN or remove this boy (teachers, principals and admins, not tutors)
 create or replace function public.shoresh_can_manage(sid text) returns boolean
 language sql stable security definer set search_path = public as $$
   select (shoresh_is_admin() and exists (select 1 from shoresh_students where id = sid)) or exists (
     select 1 from shoresh_students s join shoresh_class_teachers ct on ct.class_id = s.class_id
-    where s.id = sid and ct.email = shoresh_me());
+    where s.id = sid and ct.email = shoresh_me())
+    or exists (select 1 from shoresh_students s where s.id = sid and shoresh_heads(s.class_id));
 $$;
 
 -- what the app needs to know about the person signed in, in one call
@@ -180,7 +201,7 @@ end $$;
 alter table public.shoresh_classes alter column code set default public.shoresh_new_code();
 
 grant execute on function public.shoresh_me(), public.shoresh_is_staff(), public.shoresh_is_admin(),
-  public.shoresh_is_tutor(), public.shoresh_teaches(uuid), public.shoresh_can_see(text),
+  public.shoresh_is_tutor(), public.shoresh_teaches(uuid), public.shoresh_heads(uuid), public.shoresh_can_see(text),
   public.shoresh_can_manage(text), public.shoresh_whoami() to anon, authenticated;
 
 -- ---------- guards ----------
@@ -197,7 +218,7 @@ drop trigger if exists shoresh_keep_an_admin on public.shoresh_staff;
 create constraint trigger shoresh_keep_an_admin after update or delete on public.shoresh_staff
   for each row execute function public.shoresh_keep_an_admin();
 
--- a teacher may only put a boy into, or move him between, his own classes
+-- a teacher or principal may only put a boy into, or move him between, his own classes
 -- (only for visitors to the website: the database owner, running a script
 -- in the SQL editor, is not held to it)
 create or replace function public.shoresh_student_class_check() returns trigger
@@ -436,6 +457,17 @@ drop policy if exists "admin unset class teachers" on public.shoresh_class_teach
 create policy "admin unset class teachers" on public.shoresh_class_teachers for delete to authenticated using (public.shoresh_is_admin());
 drop policy if exists "admin change class teachers" on public.shoresh_class_teachers;
 create policy "admin change class teachers" on public.shoresh_class_teachers for update to authenticated using (public.shoresh_is_admin()) with check (public.shoresh_is_admin());
+
+-- principals: every staff member sees who they are; admins decide
+alter table public.shoresh_principals enable row level security;
+drop policy if exists "see principals" on public.shoresh_principals;
+create policy "see principals" on public.shoresh_principals for select to authenticated using (public.shoresh_is_staff());
+drop policy if exists "admin set principals" on public.shoresh_principals;
+create policy "admin set principals" on public.shoresh_principals for insert to authenticated with check (public.shoresh_is_admin());
+drop policy if exists "admin unset principals" on public.shoresh_principals;
+create policy "admin unset principals" on public.shoresh_principals for delete to authenticated using (public.shoresh_is_admin());
+revoke all on public.shoresh_principals from anon, authenticated;
+grant select, insert, delete on public.shoresh_principals to authenticated;
 
 -- students
 drop policy if exists "see students" on public.shoresh_students;
