@@ -9,7 +9,7 @@
    The four letter colours - shoresh green, shimush orange, eisan gold, added
    violet - are not touched by any of them. A boy learns to read by those. */
 const SKINS=[
- {id:"",      he:"דער געוויינטלעכער",en:"The usual one",c:["#0A7C82","#EEF5F5","#FFFFFF"]},
+ {id:"",      he:"דער געוויינטלעכער",en:"The usual one",c:["#5B3DF5","#F1EEFB","#FFFFFF"]},
  {id:"vald",  he:"וואַלד",            en:"Forest",       c:["#0E7A52","#EAF4EE","#FFFFFF"]},
  {id:"yam",   he:"ים",                en:"Sea",          c:["#1162B8","#E8F1FB","#FFFFFF"]},
  {id:"midbar",he:"מדבר",              en:"Desert",       c:["#9A6413","#F7F0E2","#FFFDF8"]},
@@ -292,6 +292,7 @@ window.addEventListener("unhandledrejection",ev=>oops("a background task",ev.rea
 function tipBtns(){
   const set=(id,txt)=>{const b=$(id);if(!b||!txt)return;
     b.setAttribute("title",txt);b.setAttribute("aria-label",txt);};
+  set("#homebtn",tr().homeBack);
   set("#setbtn",tr().settings);
   set("#fsbtn",tr().fsLbl);
   set("#guidebtn",lang==="yi"?"מדריך":"Guide");
@@ -403,6 +404,7 @@ function medSeed(){
 function render(){
   if(!tabOpen(view))view=1;
   {const ti=document.getElementById("topin");if(ti)ti.setAttribute("dir",tr().dir);}
+  try{if(rec&&!rec.guest&&lvCredit(rec)>0){medSweep().forEach(m=>{rec.md[m.id]="lc";});queueSave();}}catch(e){}
   medSeed();
   applySkin();
   try{ render_(); gameScene(); calmOpts(); emphNot(); maybeGuide(); tipBtns(); medFlush(); if(typeof backSync==="function")backSync(); }catch(e){ oops("drawing the screen",e); throw e; }
@@ -432,6 +434,7 @@ const ART="";
 function gameScene(){try{
   let g="";
   if(typeof V_GAMES!=="undefined"&&view===V_GAMES)g=gSel||"shelf";
+  if(view===0&&gSel==="pasuk")g="pasuk";
   if(document.body.getAttribute("data-game")!==g)document.body.setAttribute("data-game",g);
 }catch(e){}}
 let calmSig="";
@@ -456,7 +459,7 @@ function medFlush(){
 }
 function render_(){
   buildTabs();
-  document.body.classList.remove("nx-on","nx-panel","running");
+  document.body.classList.remove("nx-on","nx-panel");
   /* "inside a section" = not on the home screen, where the title belongs */
   document.body.classList.toggle("insec",!(atHome&&rec)&&subView!=="place");
   host.innerHTML="";
@@ -484,7 +487,6 @@ function render_(){
   }
   document.body.classList.toggle("placing",plForce&&subView==="place");
   if(subView==="place")viewPlacement();
-  else if(subView==="run"&&rec)viewRun();
   else if(subView==="badges"&&rec)viewBadges();
   else if(subView==="report"&&rec)viewReport();
   else if(atHome&&rec)viewHome();
@@ -498,10 +500,11 @@ function render_(){
        its own clock, and i22 is already about that screen being crowded into
        the top half. The rail is on the shelf, not on the board. */
     const inGame=(function(){try{
-      return view===5&&!!gSel;
+      return (view===5&&!!gSel)||(view===0&&gSel==="pasuk");
     }catch(e){return false;}})();
-    /* one section by itself: the way back to the Practice page leads */
-    if(rec){const pb=pracBack();if(pb)host.appendChild(pb);}
+    /* FX.tabs: the row of the seven Learn sections leads the page, above
+       the medal bar, so it reads as the second line of the tabs */
+    if(FX.tabs&&!(booting&&!rec)){const lr=learnRow();if(lr)host.appendChild(lr);}
     if(fams&&!inGame){const r3=medRail(fams);if(r3)host.appendChild(r3);}
     /* i50: while the learner record is still loading, draw NO section at all.
        The first render runs synchronously, before the record exists, with the
@@ -515,7 +518,7 @@ function render_(){
        The kloolim are exempt: they need no record, which is why V_RULES is
        already carved out of the loading branch below. */
     if(!(booting&&!rec&&view!==V_RULES))
-      [viewPractice,viewVocab,viewShoresh,viewVerb,viewBinyan,viewGames,viewMastery,viewRules,viewAffix,viewTrop,viewPractice][view]();
+      [viewLearn,viewVocab,viewShoresh,viewVerb,viewBinyan,viewGames,viewMastery,viewRules,viewAffix,(typeof viewTrop==="function"?viewTrop:viewRules)][view]();
   }
   if(booting&&!rec&&view!==V_RULES){
     const w8=el("div","card");w8.style.marginTop="10px";

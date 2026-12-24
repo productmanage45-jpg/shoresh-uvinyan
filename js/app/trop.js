@@ -643,6 +643,8 @@ BANDS[V_TROP]={g:"linear-gradient(135deg,#C2410C,#F97316)",ink:0,
 BANDSUB[V_TROP]=["וואו מען שטעלט זיך אָפ אין אַ פסוק","Where to stop in a possuk"];
 T.yi.tabs[V_TROP]="טעמים מפסיקים";
 /* on the strip right after בנינים, and one of the Learn row when that is on */
+if(TABORDER.indexOf(V_TROP)<0)TABORDER.splice(TABORDER.indexOf(4)+1,0,V_TROP);
+if(LEARNV.indexOf(V_TROP)<0)LEARNV.push(V_TROP);
 T.en.tabs[V_TROP]="Stop signs";
 
 /* ---------------- the games ----------------

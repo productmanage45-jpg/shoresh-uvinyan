@@ -36,8 +36,6 @@ function backStep(){
   if(!welcomed){subView=null;render();return;}
   if(G&&typeof gStop==="function"){gStop();gSel=null;render();return;}
   if(gSel){gSel=null;render();return;}
-  if(subView==="run"){runQuit();return;}
-  if(PRACV.indexOf(view)>=0&&!atHome&&!lessonOn&&!subView){view=V_PRAC;render();return;}
   if(lessonOn){if(fromHome)goHome();else{lessonOn=false;render();}return;}
   if(subView==="report"||(subView&&!atHome&&!fromHome&&subView!=="badges")){subView=null;render();return;}
   goHome();

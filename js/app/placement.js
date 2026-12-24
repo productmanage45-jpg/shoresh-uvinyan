@@ -179,7 +179,6 @@ function plApply(){
     give(GSETS,gIdsOf,lv);
     give(BSETS,bIdsOf,lb);
     rec.placed=today();
-    pathPlace();
     queueSave();
   }
   vsSel=upto(lw);
@@ -332,10 +331,6 @@ function viewPlacementBody(){
        presses the button below */
     if(!plApplied){plApplied=true;plApply();}
     const c=el("div","card");const box=el("div","gover");
-    if(rec&&!rec.guest){
-      const w=el("div","pr-ring");w.appendChild(pathRing(pathReady(rec,pathNow(rec)),110,String(pathNow(rec)+1)));box.appendChild(w);
-      box.appendChild(el("h2","pl-h",lang==="yi"?"דו הויבסט אָן ביי לעוועל "+(pathNow(rec)+1):"You start at level "+(pathNow(rec)+1)));
-    }
     box.appendChild(el("div","lbl",tr().plStart));
     box.appendChild(el("div","note",lang==="yi"
       ?"אַלץ וואָס איז פאַר די לעוועלס ווערט שוין געציילט ווי געקענט."
@@ -347,7 +342,7 @@ function viewPlacementBody(){
         +"gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;"
         +"background:var(--panel2);margin-top:8px";
       const a=el("span",null,r.lab);a.style.cssText="font-weight:600";
-      const b=el("span",null,r.li?tr().lvl+" "+r.n:(lang==="yi"?"קומט אויפן וועג":"Comes on the path"));
+      const b=el("span",null,tr().placeRes+" "+r.n);
       b.style.cssText="color:var(--good);font-weight:700;white-space:nowrap";
       row.appendChild(a);row.appendChild(b);list.appendChild(row);});
     box.appendChild(list);
@@ -358,7 +353,8 @@ function viewPlacementBody(){
     use.onclick=()=>{
       plApply();
       fq=null;mq=null;aq=null;plQ=null;subView=null;
-      atHome=true;fromHome=false;
+      if(fromHome){atHome=true;fromHome=false;view=1;}
+      else view=1;
       render();try{window.scrollTo({top:0});}catch(e){}
     };
     const ag=el("button","btn ghost",tr().placeAgain);ag.type="button";

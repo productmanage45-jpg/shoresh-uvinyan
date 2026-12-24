@@ -353,29 +353,31 @@ test('the staff list: what each person does starts in the same place on every li
 test('the class page shows the level each boy has reached, and nobody can pick it', { skip }, async () => {
   const id = (await q("select id from shoresh_students where name = 'Moshe'"))[0].id;
   const was = (await q("select data from shoresh_docs where path = 'progress/' || $1", [id]))[0].data;
-  // one level for the whole path; where each part of it stands is in the panel
+  // the test placed him: words level 3, shoroshim level 2; a level picked by
+  // hand before (binyanim 2) still counts, so nobody is moved down
   await q("update shoresh_docs set data = data || $2::jsonb where path = 'progress/' || $1",
-    [id, JSON.stringify({ placed: '2026-12-01', skills: {}, pa: {} })]);
+    [id, JSON.stringify({ placed: '2026-12-01', unl: { words: 2, roots: 1 } })]);
+  await q("insert into shoresh_docs (path, coll, data) values ('levels/' || $1, 'levels', '{\"binyan\":1}')", [id]);
   const levels = p => row(p, 'Moshe').locator('.n-lv').evaluateAll(e => e.map(x => x.firstChild.textContent).join());
   for (const who of ['admin@x.org', 't1@x.org']) {
     const p = await as(who);
     if (who === 'admin@x.org') await openClass(p, 'א-א');
     assert.deepEqual(await p.locator('.n-table th').allTextContents(),
-      ['Name', 'PIN', 'Level', 'Now learning']);
-    assert.equal(await levels(p), '1');
-    // he masters every word of the first three levels: he is on level 4
+      ['Name', 'PIN', 'Words', 'Shoroshim', 'Prefixes & endings', 'Person & tense', 'Binyanim', 'Stop signs']);
+    assert.equal(await levels(p), '3,2,1,1,2,1');
+    // he masters every word of level 3: the page moves him to level 4
     await p.evaluate(sid => { const l = learners.find(x => x.id === sid); l.skills = l.skills || {};
-      [0, 1, 2].forEach(i => VSETS[i].words.forEach(w => { l.skills['w_' + w.k] = { a: 4, c: 4, st: 4, m: true }; })); render(); }, id);
-    assert.equal(await levels(p), '4');
+      VSETS[2].words.forEach(w => { l.skills['w_' + w.k] = { a: 4, c: 4, st: 4, m: true }; }); render(); }, id);
+    assert.equal(await levels(p), '4,2,1,1,2,1');
     // the only lists to choose from are his class and his tutor (an admin's)
     await openBoy(p, 'Moshe');
-    assert.equal(await panel(p).locator('.n-lvl .n-lv').evaluateAll(e => e.map(x => x.firstChild.textContent).join()), '4,4,1,0,0,0,0');
     assert.equal(await panel(p).locator('.n-lvl').locator('select, input, button').count(), 0);
     assert.deepEqual(await panel(p).locator('select').evaluateAll(e => e.map(x => x.id)), who === 'admin@x.org' ? ['nx-mv', 'nx-tu'] : []);
     assert.deepEqual(p.errors, []);
     await p.context().close();
   }
   await q("update shoresh_docs set data = $2 where path = 'progress/' || $1", [id, was]);
+  await q("delete from shoresh_docs where path = 'levels/' || $1", [id]);
 });
 
 test('someone signed in but not on the staff sees nothing', { skip }, async () => {
@@ -465,7 +467,7 @@ test('a boy signs in by tapping his class, his name, and his PIN - no code', { s
   await boy.keyboard.type('4321');   // the keyboard works too
   await inApp(boy, { timeout: 15000 });
   await boy.waitForTimeout(800);
-  assert.match(await boy.locator('.ph-name').innerText(), /Moshe/, 'straight to his own home screen');
+  assert.match(await boy.locator('.hname').innerText(), /Moshe/, 'straight to his own home screen');
   assert.equal(await boy.evaluate(() => learners.map(l => l.name).join()), 'Moshe', 'he has nobody else on this computer');
   // his work is saved to his account
   const before = Number((await q("select data->>'pts' p from shoresh_docs d join shoresh_students s on d.path = 'progress/' || s.id where s.name = 'Moshe'"))[0].p);
@@ -480,7 +482,7 @@ test('he stays signed in, gets no teacher switch, and signing out takes him back
   await boy.reload();
   await inApp(boy, { timeout: 15000 });
   await boy.waitForTimeout(500);
-  assert.match(await boy.locator('.ph-name').innerText(), /Moshe/, 'still signed in after a reload');
+  assert.match(await boy.locator('.hname').innerText(), /Moshe/, 'still signed in after a reload');
   await boy.evaluate(() => openSettings());
   await boy.waitForTimeout(300);
   assert.equal(await boy.locator('#setscrim #setswitch').count(), 0, 'no switching to another boy - that would skip his PIN');
@@ -495,7 +497,7 @@ test('he stays signed in, gets no teacher switch, and signing out takes him back
   await boy.locator('.n-nm').first().waitFor();
   assert.deepEqual(await boy.locator('.n-nm').allTextContents(), ['Moshe'],
     'the computer remembers his class, but he needs his PIN again');
-  assert.equal(await boy.locator('.tab').count() > 0 && await boy.locator('.ph-name').count(), 0);
+  assert.equal(await boy.locator('.tab').count() > 0 && await boy.locator('.hname').count(), 0);
   assert.deepEqual(boy.errors, []);
 });
 
@@ -511,7 +513,7 @@ test('5 wrong PINs lock him out until his teacher unlocks him', { skip }, async 
   await p.getByText('Too many wrong tries. Wait 15 minutes, or ask your teacher.').waitFor();
   await typePin(p, '4321');
   await p.getByText('Too many wrong tries. Wait 15 minutes, or ask your teacher.').waitFor();
-  assert.equal(await p.locator('.ph-name').count(), 0, 'even the right PIN waits');
+  assert.equal(await p.locator('.hname').count(), 0, 'even the right PIN waits');
   // his teacher unlocks him from the class page
   const t = await as('t1@x.org');
   await row(t, 'Moshe').getByText('Locked').waitFor();
@@ -521,7 +523,7 @@ test('5 wrong PINs lock him out until his teacher unlocks him', { skip }, async 
   assert.equal(await row(t, 'Moshe').getByText('Locked').count(), 0);
   await typePin(p, '4321');
   await inApp(p, { timeout: 15000 });
-  assert.match(await p.locator('.ph-name').innerText(), /Moshe/);
+  assert.match(await p.locator('.hname').innerText(), /Moshe/);
   assert.deepEqual(p.errors, []); assert.deepEqual(t.errors, []);
 });
 

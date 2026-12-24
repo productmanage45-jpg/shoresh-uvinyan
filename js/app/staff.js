@@ -57,12 +57,10 @@ function nxPeople(){
 }
 /* where he is holding in each section: to look at, not to set */
 function nxLevels(l){
-  /* first the path, which is the one number to look at; then each part of it */
-  const path={n:nxT("Level","לעוועל"),at:Math.min(PATHN,pathNow(l)+1),of:PATHN};
   const S=[["Words","ווערטער",VSETS,st=>st.words.map(w=>"w_"+w.k)],["Shoroshim","שרשים",SHSETS,st=>st.roots.map(r=>"r_"+r)],
-    ["Prefixes & endings","תחיליות און סופיות",ASETS,aIdsOf],["Person & tense","גוף און זמן",GSETS,gIdsOf],["Stop signs","טעמים מפסיקים",TSETS,tIdsOf],["Binyanim","בנינים",BSETS,bIdsOf]];
-  /* 0: this part has not joined his path yet */
-  return [path].concat(S.map(s=>({n:nxT(s[0],s[1]),at:pathOpen(l,s[2],s[3])+1,of:s[2].length})));
+    ["Prefixes & endings","תחיליות און סופיות",ASETS,aIdsOf],["Person & tense","גוף און זמן",GSETS,gIdsOf],["Binyanim","בנינים",BSETS,bIdsOf]];
+  if(typeof TSETS!=="undefined")S.push(["Stop signs","טעמים מפסיקים",TSETS,tIdsOf]);
+  return S.map(s=>({n:nxT(s[0],s[1]),at:s[2][levelReached(l,s[2],s[3])].n,of:s[2].length}));
 }
 const nxLv=x=>`<span class="n-lv">${x.at}<small> / ${x.of}</small></span>`;
 
@@ -160,9 +158,9 @@ function nxFind(){const q=NX.q.trim().toLowerCase();let r="";
 const nxPin=m=>nxLocked(m)?`<span class="n-tag n-w">${nxT("Locked","פאַרשלאָסן")}</span>`:m.pin_shown?`<span class="n-pn">${nxE(m.pin_shown)}</span>`
   :m.has_pin?`<span class="n-tag" title="${nxT("It will show after he next signs in","מ׳וועט עס זען ווען ער לייגט זיך אַריין נאָכאַמאָל")}">${nxT("Has a PIN","האָט אַ PIN")}</span>`:`<span class="n-tag n-w">${nxT("No PIN","קיין PIN")}</span>`;
 function nxTable(b,tut){
-  const hd=[{n:nxT("Level","לעוועל")},{n:nxT("Now learning","לערנט איצט")}];
+  const hd=nxLevels({skills:{}});
   return `<table class="n-table"><thead><tr><th>${nxT("Name","נאָמען")}</th>${tut?`<th>${nxT("Class","כיתה")}</th>`:""}<th>PIN</th>${hd.map((s,i)=>`<th class="${i?"n-wide":""}">${s.n}</th>`).join("")}</tr></thead><tbody>${b.map(m=>{const l=nxLearner(m.id);
-    return `<tr data-a="boy" data-v="${nxE(m.id)}"><td><button type="button" class="n-nmb">${nxN(m.name)}</button>${l.placed?"":`<small>${nxT("No test yet","נאָך נישט געטאָן די אַרבעט")}</small>`}</td>${tut?`<td>${nxN(nxClsName(ACCT.classes.find(c=>c.id===m.class_id)))}</td>`:""}<td>${nxPin(m)}</td><td>${nxLv(nxLevels(l)[0])}</td><td class="n-wide">${nxE(stageName(pathStage(pathNow(l))))}</td></tr>`;}).join("")}</tbody></table>`;}
+    return `<tr data-a="boy" data-v="${nxE(m.id)}"><td><button type="button" class="n-nmb">${nxN(m.name)}</button>${l.placed?"":`<small>${nxT("No test yet","נאָך נישט געטאָן די אַרבעט")}</small>`}</td>${tut?`<td>${nxN(nxClsName(ACCT.classes.find(c=>c.id===m.class_id)))}</td>`:""}<td>${nxPin(m)}</td>${nxLevels(l).map((s,i)=>`<td class="${i?"n-wide":""}">${nxLv(s)}</td>`).join("")}</tr>`;}).join("")}</tbody></table>`;}
 const nxJobs=p=>{const o=[];if(p.adm)o.push(nxT("Admin","אַדמין"));
   if(p.gr.length)o.push(nxT("Principal of ","מנהל פון ")+p.gr.map(gradeLabel).join(", "));
   if(p.ct.length)o.push(nxT("Teacher of ","מלמד פון ")+p.ct.map(x=>nxClsName(ACCT.classes.find(c=>c.id===x.class_id))).filter(Boolean).sort().join(", "));

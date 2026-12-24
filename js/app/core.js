@@ -114,7 +114,6 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
   if(!a.placed&&b.placed)a.placed=b.placed;
   a.pln=Math.max(a.pln||0,b.pln||0);
   if(!a.plskip&&b.plskip)a.plskip=b.plskip;
-  if(b.pa&&typeof b.pa.l==="number"&&!(a.pa&&a.pa.l>=b.pa.l))a.pa=b.pa;
   return a; }
 
 /* ---------- what a boy's saved record holds ----------
@@ -126,7 +125,7 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
    state to a learner, add it here (with its empty value); checkSaveKeys()
    warns in the console about anything left out. */
 const SAVE_KEYS={name:"",skills:{},pts:0,streak:0,bestStreak:0,best:{},md:{},hw:{},fp:{},
-  pin:"",tlv:{},unl:{},placed:"",pln:0,plskip:"",park:{},cst:{},skin:"",pa:{}};
+  pin:"",tlv:{},unl:{},placed:"",pln:0,plskip:"",park:{},cst:{},skin:""};
 /* on a learner but deliberately never saved */
 const LOCAL_KEYS={id:1,guest:1,updated:1};
 function pickSaved(r){
@@ -159,7 +158,7 @@ checkSaveKeys.told={};
    With no base at all (an old copy from before this existed), counts take
    the higher of the two rather than risk counting the same work twice. */
 const MERGE_ADD=/^(pts|pln|skills\.[^.]+\.(a|c))$/;
-const MERGE_MAX=/^(bestStreak|best\.[^.]+|hw\.[^.]+|pa\.l)$/;
+const MERGE_MAX=/^(bestStreak|best\.[^.]+|hw\.[^.]+)$/;
 function isPlainObj(v){return !!v&&typeof v==="object"&&!Array.isArray(v);}
 function sameVal(a,b){
   if(a===b)return true;
@@ -558,9 +557,10 @@ function pill(txt,cls){const s=el("span","chip "+(cls||""),txt);return s;}
 
 /* ---------- header ---------- */
 const tabsEl=$("#tabs");
-/* The strip across the top: my path (the home screen), practice, games, and
-   what I know. The numbers are the view indexes; -1 is the home screen. */
-const TABORDER=[-1,10,5,6];
+/* The strip is drawn in TABORDER, not in index order: a boy opens the program
+   to play and to see where he holds, so those two come first. The numbers are
+   still the view indexes, so nothing else has to move. */
+const TABORDER=[5,6,1,2,8,0,9,3,4,7];
 /* "melamed": a teacher, tutor or admin is signed in on this computer (not a
    boy on his own PIN). It used to be a switch in settings behind a code, for a
    חומש section that is gone; the staff sign-in answers the question now. Only
@@ -580,23 +580,67 @@ function mlFlash(txt){
 /* the חומש section is gone; "figure out the possuk" stands in its place
    and it is open to every boy. */
 function tabOpen(i){return true;}
-/* the sections he practises by themselves all sit under the Practice tab */
-function tabOf(v){return (typeof PRACV!=="undefined"&&(PRACV.indexOf(v)>=0||v===V_RULES||v===0))?V_PRAC:v;}
+/* FX.tabs: the seven learning sections - the Posuk, Words, Shoresh,
+   Prefixes & suffixes, Person & Tense, Binyanim and Stop signs - are one
+   "Learn" tab, so the top bar is four: Learn, Games, Mastery, Rules. Inside
+   Learn the seven sit as a second row of tabs right under the bar, each in
+   its own colour with its name, so it is plain how to move between them.
+   The Learn tab opens whichever of the seven he was in last. */
+const LEARNV=[1,2,8,0,9,3,4];
+const LEARN_BAND={g:"linear-gradient(135deg,#5B3FE0,#8B6CFF)",
+  icon:"M12 3L1 9l11 6 9-4.9V17h2V9zM5 13.2v4L12 21l7-3.8v-4L12 17z"};
+function learnLast(){const v=lsGet("lastlearn");return LEARNV.indexOf(v)>=0?v:LEARNV[0];}
 function tabList(){
   let ord=TABORDER.filter(tabOpen);
   if(FX.teacher&&!melamed)ord=ord.filter(i=>i!==6);
-  return ord.map(i=>[i<0?tr().tabPath:i===10?tr().tabPrac:tr().tabs[i],i]);
+  if(FX.tabs){
+    const cur=LEARNV.indexOf(view)>=0?view:learnLast();
+    ord=[cur].concat(ord.filter(i=>LEARNV.indexOf(i)<0));
+  }
+  return ord.map(i=>[(FX.tabs&&LEARNV.indexOf(i)>=0)?(lang==="yi"?"לערנען":"Learn"):tr().tabs[i],i]);
+}
+function learnRow(){
+  if(LEARNV.indexOf(view)<0)return null;
+  lsSet("lastlearn",view);
+  const r=el("div","learnnav");r.setAttribute("role","tablist");
+  LEARNV.filter(v=>TABORDER.indexOf(v)>=0||v===0).forEach(v=>{
+    const b=el("button","tab");b.type="button";b.setAttribute("role","tab");
+    const bd=BANDS[v];
+    if(bd){
+      b.style.setProperty("--tabg",bd.g);
+      b.style.setProperty("--tabc",bandInk(v));
+      b.style.setProperty("--tabt",bandTint(v));
+      const ti=el("span","ti");ti.appendChild(svg(bd.icon));b.appendChild(ti);
+    }
+    b.appendChild(el("span","tl",tr().tabs[v]||(v===9?(lang==="yi"?"טעמים מפסיקים":"Stop signs"):"")));
+    b.setAttribute("aria-selected",v===view?"true":"false");
+    b.onclick=()=>{if(v===view)return;
+      if(G&&typeof gStop==="function"){gStop();}
+      gSel=null;subView=null;view=v;if(typeof fpRoom!=="undefined")fpRoom=null;
+      render();try{window.scrollTo({top:0});}catch(e){}};
+    r.appendChild(b);});
+  /* on a phone the row is wider than the screen: bring the open one in */
+  setTimeout(()=>{const o=r.querySelector('[aria-selected="true"]');
+    if(o&&r.scrollWidth>r.clientWidth){try{o.scrollIntoView({inline:"center",block:"nearest"});}catch(e){}}},0);
+  return r;
 }
 function buildTabs(){
   tabsEl.innerHTML="";
   tabList().forEach(([t,i])=>{const b=el("button","tab");b.type="button";b.setAttribute("role","tab");
     /* each tab wears its own section's icon; on a phone the icons carry the
        strip on their own and only the open tab shows its name */
-    b.dataset.v=String(i);
-    const ti=el("span","ti");ti.appendChild(svg(i<0?P_PATHI:i===V_PRAC?P_PRAC:BANDS[i].icon));b.appendChild(ti);
+    const isLearn=FX.tabs&&LEARNV.indexOf(i)>=0;
+    b.dataset.v=String(i);if(isLearn)b.dataset.learn="1";
+    const bd=isLearn?LEARN_BAND:BANDS[i];
+    if(bd){
+      b.style.setProperty("--tabg",bd.g);
+      b.style.setProperty("--tabc",isLearn?"#4B32C8":bandInk(i));
+      b.style.setProperty("--tabt",isLearn?"rgba(91,63,224,.18)":bandTint(i));
+      const ti=el("span","ti");const v=svg(bd.icon);ti.appendChild(v);b.appendChild(ti);
+    }
     b.appendChild(el("span","tl",t));
     b.title=t;b.setAttribute("aria-label",t);
-    b.setAttribute("aria-selected",(i<0?(atHome&&!!rec):(!atHome&&i===tabOf(view)))?"true":"false");
+    b.setAttribute("aria-selected",(!atHome&&(i===view||(FX.tabs&&LEARNV.indexOf(i)>=0&&LEARNV.indexOf(view)>=0)))?"true":"false");
     /* A tab tap leaves whatever is running - INCLUDING a tap on the tab you
        are already on, which is how you leave a game that lives on that tab.
        The old test was `view!==i`, so tapping שפּילן while playing skipped
@@ -607,7 +651,6 @@ function buildTabs(){
        loop alive to meet the next game's state, which is the crash itself. */
     b.onclick=()=>{if(G&&typeof gStop==="function"){gStop();gSel=null;}
       else if(view!==i){gSel=null;}
-      if(i<0){goHome();return;}
       subView=null;view=i;atHome=false;fromHome=false;if(typeof fpRoom!=="undefined")fpRoom=null;render();try{window.scrollTo({top:0});}catch(e){}};tabsEl.appendChild(b);});
   $("#subtitle").textContent=tr().sub;
   const d=tr().dir;
@@ -631,8 +674,8 @@ const BANDS=[
  {g:"linear-gradient(135deg,#0E9E6E,#3BD69C)",ink:1,icon:"M11 21h2v-7h-2zM12 15C8 15 5 12.5 5 8.5c4 0 7 2.5 7 6.5zM12 13c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z"},
  {g:"linear-gradient(135deg,#CE6FEC,#DC95F4)",ink:1,icon:"M12 3a9 9 0 110 18 9 9 0 010-18zm1 4h-2v6l4.6 2.8 1-1.7-3.6-2.1z"},
  {g:"linear-gradient(135deg,#9526BA,#B03AD8)",ink:0,icon:"M3 13h8v8H3zm10 0h8v8h-8zM7.5 3h9v8h-9z"},
- {g:"linear-gradient(135deg,#0A7C82,#0E8C93)",ink:0,icon:"M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zm3.2 3.4a1.7 1.7 0 100 3.4 1.7 1.7 0 000-3.4zm7.6 0a1.7 1.7 0 100 3.4 1.7 1.7 0 000-3.4zm-3.8 3.9a1.7 1.7 0 100 3.4 1.7 1.7 0 000-3.4zm-3.8 3.9a1.7 1.7 0 100 3.4 1.7 1.7 0 000-3.4zm7.6 0a1.7 1.7 0 100 3.4 1.7 1.7 0 000-3.4z"},
- {g:"linear-gradient(135deg,#1F6FB2,#2F83C9)",ink:0,icon:"M18 4h3v3a4 4 0 01-4 4h-.4A5 5 0 0113 14v2h3v3H8v-3h3v-2a5 5 0 01-3.6-3H7a4 4 0 01-4-4V4h3V3h12z"},
+ {g:"linear-gradient(135deg,#66D317,#85F038)",ink:1,icon:"M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zm3.2 3.4a1.7 1.7 0 100 3.4 1.7 1.7 0 000-3.4zm7.6 0a1.7 1.7 0 100 3.4 1.7 1.7 0 000-3.4zm-3.8 3.9a1.7 1.7 0 100 3.4 1.7 1.7 0 000-3.4zm-3.8 3.9a1.7 1.7 0 100 3.4 1.7 1.7 0 000-3.4zm7.6 0a1.7 1.7 0 100 3.4 1.7 1.7 0 000-3.4z"},
+ {g:"linear-gradient(135deg,#0FCAF0,#45DAF7)",ink:1,icon:"M18 4h3v3a4 4 0 01-4 4h-.4A5 5 0 0113 14v2h3v3H8v-3h3v-2a5 5 0 01-3.6-3H7a4 4 0 01-4-4V4h3V3h12z"},
  {g:"linear-gradient(135deg,#0A6B80,#0C7E96)",ink:0,icon:"M9 2h6v2h2a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2h2zm-2 4v14h10V6h-2v2H9V6zm3.6 11.4l-2.8-2.8 1.4-1.4 1.4 1.4 3.6-3.6 1.4 1.4z"},
  {g:"linear-gradient(135deg,#E8622B,#FF9A63)",ink:1,icon:"M2 9.5a1 1 0 011-1h3.6v7H3a1 1 0 01-1-1zm7 -4a1 1 0 011-1h4a1 1 0 011 1v13a1 1 0 01-1 1h-4a1 1 0 01-1-1zm8.4 3H21a1 1 0 011 1v5a1 1 0 01-1 1h-3.6z"}
 ];

@@ -7,7 +7,7 @@ const CATLAB=()=>({words:tr().tpWords,roots:tr().tpShoresh,cells:tr().tpVerb,
    kinds that belong to it and wears that section's colours */
 const REPSEC=[
   {v:1,cats:["words"]},{v:2,cats:["roots"]},{v:8,cats:["affix","shimush"]},
-  {v:3,cats:["cells","grammar"]},{v:9,cats:["trop"]},{v:4,cats:["binyan"]}];
+  {v:9,cats:["trop"]},{v:3,cats:["cells","grammar"]},{v:4,cats:["binyan"]}];
 function repSecName(v){
   if(v===9)return lang==="yi"?"טעמים מפסיקים":"Stop signs";
   return ({1:tr().tpWords,2:tr().tpShoresh,8:tr().tpAffix,3:tr().tpVerb,4:tr().tpBin})[v]||tr().tabs[v];
@@ -23,8 +23,9 @@ function ladderRows(){
   add(tr().tpWords,VSETS,st=>st.words.map(w=>"w_"+w.k));L[L.length-1].v=1;
   add(tr().tpShoresh,SHSETS,st=>st.roots.map(r=>"r_"+r));L[L.length-1].v=2;
   add(tr().tpAffix,ASETS,aIdsOf);L[L.length-1].v=8;
+  if(typeof TSETS!=="undefined"&&typeof tIdsOf==="function"){
+    add(repSecName(9),TSETS,tIdsOf);L[L.length-1].v=9;}
   add(tr().tpVerb,GSETS,gIdsOf);L[L.length-1].v=3;
-  add(repSecName(9),TSETS,tIdsOf);L[L.length-1].v=9;
   add(tr().tpBin,BSETS,bIdsOf);L[L.length-1].v=4;
   return L;
 }
@@ -153,7 +154,7 @@ const REPCSS=
     "font-size:11px;color:#6B6A80}"+
   /* page 1: his name */
   ".hero{display:flex;align-items:center;gap:22px;border-radius:24px;padding:24px 28px;color:#fff;"+
-    "background:linear-gradient(135deg,#0A7C82,#0E8C93 55%,#1F6FB2)}"+
+    "background:linear-gradient(135deg,#5B3DF5,#7C3AED 55%,#A638D4)}"+
   ".logo{width:78px;height:78px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}"+
   ".logo img{width:62px;height:62px;object-fit:contain}"+
   ".who{flex:1;min-width:0}.eye{font-size:14px;font-weight:700;opacity:.9}"+

@@ -203,18 +203,12 @@ function stepsFor(k){
 /* one level per binyan, and four for the אותיות: a boy drills the one he was
    taught this week, or any mix of them */
 const BIDS=["קל","נפעל","פיעל","פועל","הפעיל","הופעל","התפעל"];
-/* Seven small groups, three or so letters each, in the order the path brings
-   them. They were four big ones, too much to meet on one level. */
 const AGROUPS=[
- {id:"A1",ks:["pre_vav","pre_hey","pre_bet","pre_lamed"],he:"תחיליות — ו ה ב ל",en:"Prefixes — ו ה ב ל"},
- {id:"A2",ks:["pre_mem","pre_kaf","pre_shin"],he:"תחיליות — מ כ שֶׁ",en:"Prefixes — מ כ שֶׁ"},
- {id:"A3",ks:["sy_yud","sy_kaf","sy_vav"],he:"סופיות — מיין, דיין, זיין",en:"Suffixes — my, your, his"},
- {id:"A4",ks:["sy_hey","sy_hu","sy_tav"],he:"סופיות — איר, אים, דו",en:"Suffixes — her, him, you"},
- {id:"A5",ks:["sr_vav","sr_mem","sr_nun"],he:"סופיות — זיי און אונז",en:"Suffixes — they and us"},
- {id:"A6",ks:["sr_kaf","sr_hey","sr_tav"],he:"סופיות — אייך און זיי",en:"Suffixes — you and them"},
- {id:"A7",ks:["e_asid"],he:'תחיליות — אותיות אית"ן',en:'Prefixes — אית"ן letters'}
+ {id:"A1",he:"תחיליות — אותיות השימוש",en:"Prefixes — שימוש letters",f:a=>a.g==="pre"&&a.c==="s"},
+ {id:"A2",he:'תחיליות — אותיות אית"ן',  en:'Prefixes — אית"ן letters',f:a=>a.g==="pre"&&a.c==="a"},
+ {id:"A3",he:"סופיות — יחיד",            en:"Suffixes — singular",    f:a=>a.g==="sy"},
+ {id:"A4",he:"סופיות — רבים",            en:"Suffixes — plural",      f:a=>a.g==="sr"}
 ];
-AGROUPS.forEach(g=>{g.f=a=>g.ks.indexOf(a.k)>=0;});
 function pickList(key,all){
   const v=lsGet(key);
   const l=Array.isArray(v)?v.filter(x=>all.indexOf(x)>=0):[];
@@ -257,7 +251,7 @@ let afxPick=pickList("afxpick",AGROUPS.map(g=>g.id));
    them onto one screen at once. They are levels now, one group at a time, the
    same ladder as the binyanim - and the learn view is a board of four tiles,
    locked ahead, instead of a wall of cards. */
-const ABAND4=[
+const ABAND=[
  {g:"linear-gradient(135deg,#E8622B,#FFA06B)",ink2:"#A63C12",ink3:"#FFCDAE",
   tint:"rgba(232,98,43,.18)",wash:"rgba(232,98,43,.13)",edge:"rgba(232,98,43,.32)",
   icon:"M4 4h7v3.4H7.4V20H4V4zm9.4 0H20v3.4h-6.6V4zm0 6.3H20v3.4h-6.6v-3.4zm0 6.3H20V20h-6.6v-3.4z"},
@@ -270,7 +264,6 @@ const ABAND4=[
  {g:"linear-gradient(135deg,#5B46C9,#9A8BF0)",ink2:"#3C2E8C",ink3:"#CFC7FA",
   tint:"rgba(91,70,201,.18)",wash:"rgba(91,70,201,.13)",edge:"rgba(91,70,201,.32)",
   icon:"M3 5h18v3H3V5zm0 5.5h18v3H3v-3zM3 16h18v3H3v-3z"}];
-const ABAND=[0,0,2,2,3,3,1].map(i=>ABAND4[i]);
 const ASETS=AGROUPS.map((g,i)=>({id:"A"+(i+1),n:i+1,gi:i,
   he:"לעוועל "+(i+1),en:"Level "+(i+1),
   /* שֶׁ is marked nd - it hardly turns up in chumash, so the drill never asks

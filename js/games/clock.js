@@ -158,7 +158,7 @@ function gameHead(title){
   /* i27 moved בוי דעם פּסוק into דער פסוק, and this button is where that shows:
      it used to say "back to the games" on a screen whose back button no longer
      goes there. It names the room it actually returns to. */
-  const back=el("button","btn ghost",tr().gBack);
+  const back=el("button","btn ghost",gSel==="pasuk"?tr().gBackP:tr().gBack);
   back.type="button";
   back.onclick=()=>{gStop();
     /* from inside a staged game, step back to the stage list rather than all

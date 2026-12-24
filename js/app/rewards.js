@@ -964,8 +964,7 @@ function fpBusy(){try{
 function medHold(){try{
   /* MY COPY: nothing pops up in the middle of a lesson; it waits for the end */
   if(lessonOn){const li=lessonInfo();if(li.on)return true;}
-  if(subView==="run"&&RUN&&(RUN.kind==="learn"||RUN.i<RUN.q.length||(RUN.kind==="poss"&&!RUN.ps)))return true;
-  return !!(G&&gSel&&view===5) || fpBusy();
+  return !!(G&&gSel&&(view===5||(view===0&&gSel==="pasuk"))) || fpBusy();
 }catch(e){return false;}}
 function medShow(md){
   if(!md)return;
@@ -1041,9 +1040,7 @@ function sessLoad(){
   return sessNew();
 }
 function sessNew(){
-  /* a task only from what has joined his path */
-  const can=TASKS.filter(x=>!x.v||!rec||x.v===1||pracOpen(x.v));
-  const t=can[Math.floor(Math.random()*can.length)];
+  const t=TASKS[Math.floor(Math.random()*TASKS.length)];
   sess={who:rec?rec.id:"",ts:Date.now(),n:0,task:t.id,tn:0,shown:false,pts:0,mast:0,md:0};
   lsSet("sess",sess);
   return sess;
@@ -1238,6 +1235,14 @@ function badgeWall(){
   return box;
 }
 
+(function(){
+  /* back to the three doors from anywhere */
+  const b=$("#homebtn");
+  const P_HOME="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z";
+  b.appendChild(svg(P_HOME));
+  b.setAttribute("title",tr().homeBack);
+  b.onclick=()=>{goHome();};
+})();
 (function(){
   const b=$("#sndbtn");
   function paint(){

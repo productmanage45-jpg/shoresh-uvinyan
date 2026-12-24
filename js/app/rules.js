@@ -116,6 +116,13 @@ function wHero(t,sub){
 }
 function wordsLearned(l){let wm=0;Object.keys(l.skills||{}).forEach(k=>{
   if(k.indexOf("w_")===0&&l.skills[k]&&l.skills[k].m)wm++;});
+  /* the words always match the level his teacher set: below it they count,
+     and above it only what he earned himself counts */
+  try{const t=CLASSLV[l.id]||l.tlv||{},T0=t[unlKey(VSETS)],T=(typeof T0==="number"&&T0>0)?T0:0;
+    VSETS.forEach((st,i)=>st.words.forEach(w=>{
+      const sk=l.skills&&l.skills["w_"+w.k];
+      if(i<T){if(!(sk&&sk.m))wm++;}
+      else if(sk&&sk.m&&sk.lc)wm--;}));}catch(e){}
   return wm;}
 /* ---------- grades, classes, boys ----------
    A class name starts with its grade: "א-ב" is in grade א. The
@@ -408,6 +415,205 @@ function viewTeacher(){
    marked words wrong that he never saw - the tabs stop it, so home does too */
 function goHome(){if(G&&typeof gStop==="function")gStop();fromHome=false;lessonOn=false;atHome=true;subView=null;gSel=null;render();try{window.scrollTo({top:0});}catch(e){}}
 const P_ARROW="M14 5l7 7-7 7-1.4-1.4 4.6-4.6H3v-2h14.2l-4.6-4.6z";
+const P_LADDER="M6 2h2v20H6zM16 2h2v20h-2zM8 5h8v2H8zM8 10h8v2H8zM8 15h8v2H8z";
+function viewHome(){
+  /* a coloured band carries the boy's name and where he holds, so the first
+     screen says something about him instead of sitting there empty */
+  const h=el("div","hero");
+  const top=el("div","htop");
+  /* His name was on this band twice: once in the picker and once in the big
+     greeting under it. The picker is a control - with one boy on the device
+     there is nobody to switch to, so it was pure repetition. It earns its
+     place the moment there is a second learner, which is the same test
+     settings already uses. His call, 2026-12-11. */
+  /* His name was still on the band twice: in the small picker AND in the big
+     greeting. The big name IS the picker now - tap it to switch student.
+     His call, 2026-12-17. */
+  h.appendChild(el("div","heyebrow",lang==="yi"?"ברוך הבא":"Welcome"));
+  if(rec){
+    const lsel=learnerSelect();lsel.style.cssText="";lsel.className="hname hnamesel";
+    lsel.setAttribute("aria-label",lang==="yi"?"תלמיד":"Student");
+    h.appendChild(lsel);
+    /* a select is as wide as its LONGEST option ("Switch student"), which
+       left a gap between the name and its arrow. Size it to the name. */
+    if(!(window.CSS&&CSS.supports&&CSS.supports("field-sizing","content")))requestAnimationFrame(()=>{try{
+      const cs=getComputedStyle(lsel),cv=document.createElement("canvas").getContext("2d");
+      cv.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;
+      const pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
+      lsel.style.width=Math.ceil(cv.measureText(rec.name).width+pad+4)+"px";}catch(e){}});
+  }else h.appendChild(el("div","hname","\u2014"));
+  /* what he is wearing. It used to be a title that opened at a points
+     number; now it is the medals themselves, which is the only collection
+     left and the one he actually goes looking at. */
+  /* the medals pill used to sit in a div of its own, directly above the row
+     that held the streak pill - two pills of the same kind on two lines. They
+     share the row now. */
+  const hrow=el("div","hstats");
+  if(rec&&!rec.guest){const tc=medChip();if(tc)hrow.appendChild(tc);}
+  if(rec){
+    /* This row carried five numbers at equal weight - mastered, in progress,
+       points, due, streak - and nothing told a boy which one he was meant to
+       care about, so none of them landed. Two were worse than noise.
+       "138 געקענט" counts every mastered SKILL, while the bar four lines below
+       counts WORDS and read "86 פון 300": two answers to one question with
+       nothing on screen saying they count different things. And "אין אַרבעט"
+       counts what he has started and not finished, so it GROWS as he works -
+       the harder he works, the bigger his unfinished pile looks, on the first
+       screen he sees.
+       The due chip went too, and not only for room: it counted isDue, which
+       means the spacing says show this again, while the review DOOR right
+       under it counts skWeak, which means he keeps getting this wrong. Two
+       different questions, both wearing the word חזרה, one above the other.
+       The door is the one that leads somewhere, so the door kept it.
+       What is left is what he is: his name, his medals, his streak, and how
+       far along the words he is. His call, 2026-12-11. */
+    if(rec.streak){
+      const c=el("span","hstat");
+      const v=svg(P_FLAME);v.setAttribute("fill","#fff");c.appendChild(v);
+      c.appendChild(document.createTextNode(rec.streak+" "+tr().stStreak));
+      hrow.appendChild(c);
+    }
+    if(hrow.childNodes.length)h.appendChild(hrow);
+    /* FX.hero: the band is only who he is - name, medals, streak. The words
+       bar here repeated the Words door right under it (one counted the
+       level, one the whole list), so each door carries its own section's
+       progress and the band carries none. His call, 2026-12-22. */
+    if(FX.hero){h.classList.add("slim");}else{
+    /* the bar is the words, because that is the spine of the whole program */
+    const all2=allWords();
+    /* MY COPY: "0 of 300" after a whole session read as broken. The bar now
+       gives credit on the way to mastering a word, and the line says how many
+       he has learned and how many he has started. */
+    let wm=0,ws=0,wsum=0;all2.forEach(w=>{const d=rec.skills["w_"+w.k];if(!d)return;
+      if(d.m){wm++;wsum+=1;}else if((d.a||0)>0){ws++;wsum+=Math.min(d.st||0,3)/4;}});
+    const bar=el("div","hbar");const fill=el("i");
+    fill.style.width=(all2.length?Math.max(wsum?1:0,Math.round(100*wsum/all2.length)):0)+"%";
+    bar.appendChild(fill);h.appendChild(bar);
+    h.appendChild(el("div","hbarlab",lang==="yi"
+      ?tr().tpWords+": "+wm+" געקענט · "+ws+" אָנגעהויבן · "+all2.length+" אין גאַנצן"
+      :tr().tpWords+": "+wm+" learned · "+ws+" started · "+all2.length+" in all"));
+    }
+  }
+  host.appendChild(h);
+  /* learnerBar returns just the confirm row while one of these is set */
+  if((renAsk||delAsk)&&rec&&!rec.guest)host.appendChild(learnerBar());
+
+  const g=el("div","doors");
+  const acts={};
+  const door=(cls,icon,col,t,sub,fn2,off,prog)=>{
+    acts[cls]={fn:fn2,t:t,pct:prog?prog.pct:0};
+    const b=el("button","door "+cls);b.type="button";
+    if(off){b.disabled=true;b.classList.add("off");}
+    const ic=el("div","di");ic.style.background=col;ic.appendChild(svg(icon));
+    b.appendChild(ic);b.appendChild(el("div","dt",t));b.appendChild(el("div","ds",splitLines(sub)));
+    /* MY COPY: how far through his level he is, right on the door */
+    if(prog){const pb=el("div","dbar");const pf=el("i");pf.style.width=prog.pct+"%";pb.appendChild(pf);
+      b.appendChild(pb);b.appendChild(el("div","dbl",prog.lab));b.classList.add("hasbar");}
+    const go=el("div","dgo");go.appendChild(document.createTextNode(tr().gGo));
+    const a=svg(P_ARROW);a.setAttribute("fill","currentColor");
+    if(lang==="yi")a.style.transform="scaleX(-1)";
+    go.appendChild(a);b.appendChild(go);
+    b.onclick=()=>{fn2();try{window.scrollTo({top:0});}catch(e){}};g.appendChild(b);
+  };
+  /* Every door used to land on a chooser, and the first two landed on the SAME
+     chooser. Each one now sets his level, builds its own queue and opens the
+     lesson, so the first thing he sees is a question. */
+  const wl=Math.min(myWordLevel(),unlockedUpTo(VSETS,st=>st.words.map(w=>"w_"+w.k))),
+        rl=Math.min(myRootLevel(),unlockedUpTo(SHSETS,st=>st.roots.map(r=>"r_"+r)));
+  /* the door used to count shaky WORDS and send him to a words-only drill */
+  let nWeak=0;
+  try{[1,2,V_AFFIX,3,4].forEach(v=>{nWeak+=revWeakIds(v).length;});}
+  catch(e){nWeak=allWords().filter(isHardWord).length;}
+  const nDue=dueTotal();
+  door("d1",P_BOOK,"linear-gradient(140deg,#C98400,#E8A317)",tr().homeLesson,
+    tr().homeLessonS+(FX.hero&&rec&&!rec.guest?"":" \u00b7 "+tr().lvl+" "+VSETS[wl].n),
+    ()=>{atHome=false;fromHome=true;view=1;vwMode="quiz";vwReview=false;
+      vsSel=[wl];buildMq(true);lessonOn=!!(mq&&mq.length);render();},false,
+    rec&&!rec.guest?lvlProg(VSETS[wl].words.map(w=>"w_"+w.k),VSETS[wl].n,
+      wl>0&&levelDone(VSETS,st=>st.words.map(w=>"w_"+w.k),wl-1)?VSETS[wl-1].n:null,VSETS.length):null);
+  door("d4",P_SPROUT,"linear-gradient(140deg,#10B866,#35DC8B)",tr().homeRoot,
+    tr().homeRootS+(FX.hero&&rec&&!rec.guest?"":" \u00b7 "+tr().lvl+" "+SHSETS[rl].n),
+    ()=>{atHome=false;fromHome=true;view=2;
+      shSel=[rl];dScope="r:all";buildQueue();fitShQueue(rl);
+      lessonOn=!!(dq&&dq.length);render();},false,
+    rec&&!rec.guest?lvlProg(SHSETS[rl].roots.map(r=>"r_"+r),SHSETS[rl].n,
+      rl>0&&levelDone(SHSETS,st=>st.roots.map(r=>"r_"+r),rl-1)?SHSETS[rl-1].n:null,SHSETS.length):null);
+  /* MY COPY: prefixes and endings get their own door, like words and shoroshim */
+  {const al=Math.min(myLevel(ASETS,aIdsOf),unlockedUpTo(ASETS,aIdsOf));
+   door("d5",ABAND[0].icon,"linear-gradient(140deg,#E8622B,#FFA06B)",
+    lang==="yi"?"מיינע תחיליות און סופיות":"My prefixes & endings",
+    (lang==="yi"?"וואָס יעדער שטיקל מיינט":"What each piece means")+(FX.hero&&rec&&!rec.guest?"":" \u00b7 "+tr().lvl+" "+ASETS[al].n),
+    ()=>{atHome=false;fromHome=true;view=V_AFFIX;aLvl=[al];lsSet("asel",aLvl);syncAfx();
+      aMode="afd";buildAq();lessonOn=!!(aq&&aq.length);render();},false,
+    rec&&!rec.guest?lvlProg(ASETS[al].ids,ASETS[al].n,
+      al>0&&levelDone(ASETS,aIdsOf,al-1)?ASETS[al-1].n:null,ASETS.length):null);}
+  door("d2",P_TROPHY,"linear-gradient(140deg,#E8622B,#F59E0B)",tr().homeReview,
+    nWeak?(tr().homeReviewS+" \u00b7 "+nWeak):tr().weakNone,
+    ()=>{atHome=false;fromHome=true;
+      if(!revStart()){view=1;vwMode="quiz";vwReview=true;buildMq(false);
+        lessonOn=!!(mq&&mq.length);render();}},!nWeak);
+  const wTop=weakTopic(), wGame=wTop?pickGame(wTop):null;
+  /* "וואו האַלט ער?" was buried in the ווערטער tab, so a boy who had just been
+     added never met it. It stands on the home screen until he has answered
+     anything at all, and then it is gone. */
+  if(rec&&!rec.guest&&!hasStarted()&&!rec.placed&&!(FX.teacher&&!melamed))
+    door("dpl",P_STAR,"linear-gradient(140deg,#7C5CFF,#B14BE0)",tr().place,
+      lang==="yi"?"געפין אויס וואו דו האַלטסט — דו דאַרפסט נישט אָנהויבן פון אָנהייב"
+                 :"Find out where you're holding - no need to start from the beginning",
+      ()=>{atHome=false;fromHome=true;plQ=null;subView="place";render();});
+  /* the Play door is gone: it did exactly what the Games tab right above it
+     does. His call, 2026-12-22. */
+  /* FX.go: one big button over the doors. It opens whichever of his three
+     lessons he is furthest behind in, so a boy who does not know where to
+     start does not have to choose. */
+  if(FX.go&&rec){
+    const pick=["d1","d4","d5"].filter(k=>acts[k])
+      .sort((a,b)=>acts[a].pct-acts[b].pct)[0];
+    if(pick){
+      const kg=el("button","btn keepgo");kg.type="button";
+      kg.style.cssText="display:block;width:100%;margin:16px 0 4px;padding:18px 16px;font-size:1.25rem;font-weight:800;border-radius:16px";
+      kg.appendChild(document.createTextNode((lang==="yi"?"גיי ווייטער ▸ ":"Keep going ▸ ")));
+      const sm=el("div",null,acts[pick].t);sm.style.cssText="font-size:.9rem;font-weight:500;opacity:.9;margin-top:4px";
+      kg.appendChild(sm);
+      kg.onclick=acts[pick].fn;
+      host.appendChild(kg);
+    }
+  }
+  host.appendChild(g);
+  if(rec){
+    /* The medals used to be a label and a row of three little discs that said
+       nothing, and the prizes were a second strip under it reading off the
+       same points number. Both are gone. What stands here now is the three he
+       is closest to, each with the number on it, because that number is the
+       thing that pulls him and it should not be one tap away. */
+    const near=medNear(rec,3);
+    const card=el("div","mcase");
+    const hd=el("div","mcaseh");
+    hd.appendChild(el("span","ml",tr().badges));
+    const cc=el("span","mcc");cc.textContent=medCount(rec)+" / "+MEDALS.length;
+    hd.appendChild(cc);
+    card.appendChild(hd);
+    if(!near.length){
+      card.appendChild(el("div","mn",lang==="yi"?"אַלע געוואונען":"All won"));
+    }else near.forEach(x=>{
+      const md=x.m,cur=Math.min(x.cur,md.n),left=md.n-cur;
+      const row=el("div","mcrow");
+      row.style.setProperty("--mf",'var(--mf-'+md.f+')');
+      row.appendChild(medDisc(md,false,42));
+      const t=el("div","mct");
+      t.appendChild(el("div","mcn",lang==="yi"?md.he:md.en));
+      t.appendChild(el("div","mcd",(lang==="yi"?md.dhe:md.den)+" · "+tr().mdMore.replace("{n}",nFmt(left))));
+      const b=el("div","mbar");const f=el("i");
+      f.style.width=Math.round(100*cur/md.n)+"%";b.appendChild(f);t.appendChild(b);
+      row.appendChild(t);
+      const n=el("div","mcnum");n.textContent=nFmt(cur)+" / "+nFmt(md.n);
+      row.appendChild(n);
+      card.appendChild(row);});
+    card.onclick=()=>{atHome=false;fromHome=false;subView="badges";render();try{window.scrollTo({top:0});}catch(e){}};
+    card.style.cursor="pointer";
+    host.appendChild(card);
+  }
+}
 /* Hebrew inside an English sentence: each run goes in its own <bdi> so the
    surrounding punctuation stays where it was typed */
 function hebIsolate(t){
