@@ -167,6 +167,59 @@ test('a PIN is read only by admins and the boy\'s own teachers and tutors', { sk
   await as('anon', async ({ fails }) => assert.ok(await fails('select pin_shown from shoresh_students')));
 });
 
+test('a principal has every boy in his grades, and nobody else', { skip }, async () => {
+  // C2 is in grade ב for this test; pr@x is principal of ב, and t1@x of nothing
+  await db.query("update shoresh_classes set name = 'ב-א' where id = $1", [C2]);
+  await as('admin@x', async ({ q }) => {
+    await q("insert into shoresh_staff (email, name) values ('pr@x', 'Principal')");
+    await q("insert into shoresh_principals values ('pr@x', 'ב')");
+  }, true);
+  await as('pr@x', async ({ q, fails }) => {
+    assert.deepEqual((await q('select id, pin_shown from shoresh_students')), [{ id: 's3', pin_shown: '1234' }], 'his boy, with the PIN');
+    assert.deepEqual(await saved(q), ['levels/s3', 'progress/s3'], 'and his work');
+    assert.deepEqual((await q('select name from shoresh_classes')).map(r => r.name), ['ב-א']);
+    assert.equal((await q("update shoresh_students set name = 'Levi K' where id = 's3' returning id")).length, 1);
+    assert.equal(await fails("select shoresh_set_pin('s3', '5555')"), null);
+    assert.equal(await fails('insert into shoresh_students (id, name, class_id) values ($1, $2, $3)', ['n5', 'New', C2]), null);
+    // another grade
+    assert.equal((await q("update shoresh_students set name = 'X' where id = 's1' returning id")).length, 0);
+    assert.match(await fails("select shoresh_set_pin('s1', '5555')") || '', /Not your student/);
+    assert.ok(await fails('update shoresh_students set class_id = $1 where id = $2', [C1, 's3']), 'nor move a boy out to it');
+    assert.ok(await fails('insert into shoresh_students (id, name, class_id) values ($1, $2, $3)', ['n6', 'New', C1]));
+    // and nothing that only an admin does
+    assert.ok(await fails("insert into shoresh_principals values ('pr@x', 'א')"), 'nor give himself a grade');
+    assert.ok(await fails("update shoresh_principals set grade = 'א'"));
+    assert.ok(await fails("insert into shoresh_staff (email) values ('friend@x')"));
+    assert.equal((await q("update shoresh_classes set name = 'א-א' returning id")).length, 0);
+    assert.ok(await fails('insert into shoresh_class_teachers (class_id, email) values ($1, $2)', [C2, 'pr@x']));
+  });
+  await as('t2@x', async ({ fails }) => assert.ok(await fails("insert into shoresh_principals values ('t2@x', 'ב')"), 'a teacher cannot make himself one'));
+  await as('nobody@x', async ({ q }) => assert.deepEqual(await q('select * from shoresh_principals'), []));
+  await as('anon', async ({ fails }) => assert.ok(await fails('select * from shoresh_principals')));
+  // the grade taken away, or the person taken off the staff: he sees nothing
+  await as('admin@x', ({ q }) => q("delete from shoresh_staff where email = 'pr@x'"), true);
+  assert.equal((await db.query('select count(*)::int n from shoresh_principals')).rows[0].n, 0);
+  await as('pr@x', async ({ q }) => assert.deepEqual(await q('select id from shoresh_students'), []));
+  await db.query("update shoresh_classes set name = 'Class 2' where id = $1", [C2]);
+});
+
+test('supabase-principals.sql, for a live site, leaves exactly what a new site gets', { skip }, async () => {
+  const look = async () => JSON.stringify([
+    (await db.query("select proname, pg_get_functiondef(p.oid) d, proacl::text from pg_proc p where pronamespace = 'public'::regnamespace order by 1, 2")).rows,
+    (await db.query("select tablename, policyname, cmd, roles::text, qual, with_check from pg_policies where schemaname = 'public' order by 1, 2")).rows,
+    (await db.query("select relname, relrowsecurity, relacl::text from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' order by 1")).rows]);
+  const fresh = await look();
+  // back to how the live site is now: no principals anywhere
+  await db.query('drop table shoresh_principals');
+  await db.query(`create or replace function shoresh_teaches(cid uuid) returns boolean language sql stable security definer set search_path = public as 'select false';
+    create or replace function shoresh_can_see(sid text) returns boolean language sql stable security definer set search_path = public as 'select false';
+    create or replace function shoresh_can_manage(sid text) returns boolean language sql stable security definer set search_path = public as 'select false';
+    drop function shoresh_heads(uuid)`);
+  await db.query(sql('supabase-principals.sql'));
+  await db.query(sql('supabase-principals.sql'));   // twice is harmless
+  assert.equal(await look(), fresh);
+});
+
 // a boy's own device is not signed in to Supabase at all: it only holds the
 // key his PIN got it
 const boy = (fn, keep) => as('anon', fn, keep);

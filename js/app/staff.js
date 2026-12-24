@@ -2,7 +2,8 @@
 /* ---------- the front page, signing in, and the staff pages ----------
    His design, approved 2026-12-23. Two buttons on the front page: a student
    goes class -> name -> PIN; everyone on the staff has one sign-in and lands
-   on his own page (admin: all the classes; teacher: his class; tutor: his
+   on his own page (admin: all the classes; principal: the classes of his
+   grades; teacher: his class; tutor: his
    boys). One line for each boy, and everything about him in a panel.
    Used whenever the site has accounts; without them (demo mode) the old list
    in rules.js is shown.
@@ -40,15 +41,18 @@ const nxClsName=c=>c?clsParts(c.name)[0]:"";
 const nxTeachers=cid=>ACCT.ct.filter(x=>x.class_id===cid).map(x=>x.name||staffName(x.email));
 const nxMyBoys=()=>{const me=acctMe(),ids=new Set(ACCT.tutors.filter(t=>t.email===me).map(t=>t.student_id));
   return ACCT.students.filter(s=>ids.has(s.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));};
+const nxIsPrin=()=>gradesOf(acctMe()).length>0;
+/* he has the page with all his classes: an admin, or a principal */
+const nxHasAll=()=>AUTH.isAdmin||nxIsPrin();
 const nxIsTutor=()=>ACCT.staff.some(s=>s.email===acctMe()&&s.is_tutor)||nxMyBoys().length>0;
 /* everybody on the staff, once each: those who can sign in, and teachers who
    are only a name so far (no email). tut is null, or the boys he tutors. */
 function nxPeople(){
   const out=ACCT.staff.map(s=>{const ct=ACCT.ct.filter(x=>x.email===s.email),bs=ACCT.tutors.filter(t=>t.email===s.email).map(t=>t.student_id);
-    return {key:s.email,n:s.name||(ct.find(x=>x.name)||{}).name||"",e:s.email,adm:!!s.is_admin,ct:ct,tut:s.is_tutor||bs.length?bs:null};});
+    return {key:s.email,n:s.name||(ct.find(x=>x.name)||{}).name||"",e:s.email,adm:!!s.is_admin,gr:gradesOf(s.email),ct:ct,tut:s.is_tutor||bs.length?bs:null};});
   const by=new Map();
   ACCT.ct.filter(x=>!x.email).forEach(x=>{const k="name:"+String(x.name||"").trim().toLowerCase();
-    if(!by.has(k))by.set(k,{key:k,n:x.name||"",e:"",adm:false,ct:[],tut:null});by.get(k).ct.push(x);});
+    if(!by.has(k))by.set(k,{key:k,n:x.name||"",e:"",adm:false,gr:[],ct:[],tut:null});by.get(k).ct.push(x);});
   return out.concat([...by.values()]).sort((a,b)=>(a.n||a.e).localeCompare(b.n||b.e));
 }
 /* where he is holding in each section: to look at, not to set */
@@ -65,7 +69,7 @@ const NXV={
 load:()=>nxDoor(`<p class="n-mut">${tr().loading}</p>`,false),
 front:()=>nxDoor(`<h2>${nxT("Welcome! Who are you?","ברוך הבא! ווער ביסטו?")}</h2>
   ${AUTH.noAccounts?"":`<button type="button" class="n-big n-kid" data-a="student"><span>${nxT("I'm a student","איך בין אַ תלמיד")}</span>${nxArrow}</button>`}
-  <button type="button" class="n-big n-st" data-a="go" data-v="login"><span>${nxT("I'm staff","איך בין פון די מלמדים")}<small>${nxT("Teacher, tutor or admin","מלמד, טוטאָר אָדער אַדמין")}</small></span>${nxArrow}</button>
+  <button type="button" class="n-big n-st" data-a="go" data-v="login"><span>${nxT("I'm staff","איך בין פון די מלמדים")}<small>${nxT("Teacher, tutor, principal or admin","מלמד, טוטאָר, מנהל אָדער אַדמין")}</small></span>${nxArrow}</button>
   ${nxB("look",nxT("Just looking (nothing is saved)","נאָר קוקן (עס ווערט נישט געהיט)"),"n-quiet n-look")}`),
 pickclass:()=>nxKid(nxT("Which class are you in?","אין וועלכער כיתה ביסטו?"),"front",nxSchool()||
   byGrade(NX.school).map(g=>`<div class="n-grow"><h3>${g.label}</h3><div class="n-tiles">${g.cls.map(c=>`<button type="button" class="n-tile" data-a="kcls" data-v="${nxE(c.id)}"><b>${nxN(clsParts(c.name)[0])}</b><span>${nxE((c.teachers||[]).join(", "))}</span></button>`).join("")}</div></div>`).join("")),
@@ -97,14 +101,14 @@ fail:()=>nxDoor(`<h2>${nxT("The class list did not load","די רשימה האָ
 lock:()=>nxDoor(`<h2>${nxT("Back to the staff pages","צוריק צו די מלמדים")}</h2><form class="n-form" data-s="unlock">${nxPw("nx-lp",nxT("Your password","דיין פאַסוואָרט"),"current-password")}${nxMsg()}${nxB("",nxT("Go back","צוריק"),"",null,"submit")}
   ${rec&&!rec.guest?nxB("stay","<span>"+nxT("Keep learning with ","ווייטער לערנען מיט ")+nxN(rec.name)+"</span>","n-line"):""}${nxB("out",nxT("Sign out","אַרויס"),"n-quiet")}</form>`),
 
-classes:()=>{const gs=byGrade(ACCT.classes),none=nxBoys("").length;
-  return nxBar("classes")+`<div class="n-pg"><div class="n-hd"><h2>${nxT("Classes","כיתות")}</h2>${nxB("edit",nxT("+ New class","+ נייע כיתה"),"",NX.edit==="nc"?"":"nc")}</div>
-  ${NX.edit==="nc"?`<div class="n-box"><div class="n-row"><select id="nx-ng" aria-label="${nxT("Grade","כיתה")}">${[...GRADE_ABC].map(g=>`<option value="${g}">${gradeLabel(g)}</option>`).join("")}</select><select id="nx-nl" aria-label="${nxT("Letter","אות")}">${[...GRADE_ABC].map(g=>`<option>${g}</option>`).join("")}</select>${nxB("mkcls",nxT("Make class","מאַכן"))}</div></div>`:""}
+classes:()=>{const adm=AUTH.isAdmin,gs=byGrade(myClasses()),none=adm?nxBoys("").length:0;
+  return nxBar("classes")+`<div class="n-pg"><div class="n-hd"><h2>${nxT("Classes","כיתות")}</h2>${adm?nxB("edit",nxT("+ New class","+ נייע כיתה"),"",NX.edit==="nc"?"":"nc"):""}</div>
+  ${adm&&NX.edit==="nc"?`<div class="n-box"><div class="n-row"><select id="nx-ng" aria-label="${nxT("Grade","כיתה")}">${[...GRADE_ABC].map(g=>`<option value="${g}">${gradeLabel(g)}</option>`).join("")}</select><select id="nx-nl" aria-label="${nxT("Letter","אות")}">${[...GRADE_ABC].map(g=>`<option>${g}</option>`).join("")}</select>${nxB("mkcls",nxT("Make class","מאַכן"))}</div></div>`:""}
   ${nxMsg()}${nxFind()}${NX.q.trim()?"":gs.map(g=>`<div class="n-grow"><h3>${g.label}</h3><div class="n-tiles">${g.cls.map(nxTile).join("")}</div></div>`).join("")+
     (none?`<div class="n-grow"><h3>${nxT("No class","אָן אַ כיתה")}</h3><div class="n-tiles"><button type="button" class="n-tile n-cc" data-a="cls" data-v=""><b>${none}</b><span>${nxT("Need a class","דאַרפן אַ כיתה")}</span></button></div></div>`:"")+
     (gs.length?"":`<p class="n-mut">${nxT("No classes yet.","נאָך קיין כיתות נישט.")}</p>`)}</div>`;},
-class:()=>{const c=ACCT.classes.find(x=>x.id===NX.cls),b=nxBoys(NX.cls),adm=AUTH.isAdmin,te=c?nxTeachers(c.id):[];
-  return nxBar(adm?"classes":"class")+`<div class="n-pg">${adm?nxB("go",nxT("‹ All classes","‹ אַלע כיתות"),"n-quiet n-sm","classes"):""}
+class:()=>{const c=ACCT.classes.find(x=>x.id===NX.cls),b=nxBoys(NX.cls),adm=AUTH.isAdmin,all=nxHasAll(),te=c?nxTeachers(c.id):[];
+  return nxBar(all?"classes":"class")+`<div class="n-pg">${all?nxB("go",nxT("‹ All classes","‹ אַלע כיתות"),"n-quiet n-sm","classes"):""}
   <div class="n-hd"><h2>${c?nxT("Class ","כיתה ")+nxN(nxClsName(c)):nxT("No class","אָן אַ כיתה")}</h2>${c?nxB("edit",nxT("+ Add students","+ צולייגן תלמידים"),"",NX.edit==="add"?"":"add"):""}</div>
   ${c?`<div class="n-row n-tch"><span>${te.length?nxT("Teachers: ","מלמדים: ")+nxE(te.join(", ")):nxT("No teacher yet","נאָך קיין מלמד נישט")}</span>${adm?nxB("teach",nxT("Change teachers","טוישן מלמדים"),"n-quiet n-sm")+nxB("edit",nxT("Rename class","טוישן דעם נאָמען"),"n-quiet n-sm",NX.edit==="cn"?"":"cn"):""}${adm&&!b.length?nxB("rmcls",nxT("Remove this class","אַראָפּנעמען די כיתה"),"n-bad n-sm"):""}</div>`:""}
   ${NX.edit==="cn"?`<div class="n-box"><div class="n-row"><input id="nx-cn" maxlength="60" value="${nxE(c.name)}" aria-label="${nxT("Class name","נאָמען פון דער כיתה")}">${nxB("svcn",nxT("Save","היטן"))}</div><small>${nxT("Start with the grade, like א-ב. Without it students don't see the class when they sign in.","הויב אָן מיט דער כיתה, ווי א-ב. אָן דעם זעען די תלמידים נישט די כיתה ווען זיי קומען אַריין.")}</small></div>`:""}
@@ -113,9 +117,9 @@ class:()=>{const c=ACCT.classes.find(x=>x.id===NX.cls),b=nxBoys(NX.cls),adm=AUTH
   ${NX.boy?"":nxMsg()}${b.length?nxTable(b,false):`<p class="n-mut">${nxT("No students yet.","נאָך קיין תלמידים נישט.")}</p>`}</div>`+nxBoyPanel();},
 myboys:()=>{const b=nxMyBoys();return nxBar("myboys")+`<div class="n-pg"><div class="n-hd"><h2>${nxT("My students","מיינע תלמידים")}</h2></div>${NX.boy?"":nxMsg()}
   ${b.length?nxTable(b,true):`<p class="n-mut">${nxT("You have no class or students yet. An admin can give you some.","דו האָסט נאָך נישט קיין כיתה אָדער תלמידים. אַן אַדמין קען דיר געבן.")}</p>`}</div>`+nxBoyPanel();},
-people:()=>{const f=NX.filt,list=nxPeople().filter(p=>f==="all"||(f==="te"&&p.ct.length)||(f==="tu"&&p.tut)||(f==="ad"&&p.adm));
+people:()=>{const f=NX.filt,list=nxPeople().filter(p=>f==="all"||(f==="te"&&p.ct.length)||(f==="tu"&&p.tut)||(f==="pr"&&p.gr.length)||(f==="ad"&&p.adm));
   return nxBar("people")+`<div class="n-pg"><div class="n-hd"><h2>${nxT("Staff","מלמדים און טוטאָרן")}</h2>${nxB("newp",nxT("+ Add a person","+ צולייגן איינעם"))}</div>
-  <div class="n-chips n-filt">${[["all",nxT("Everyone","אַלע")],["te",nxT("Teachers","מלמדים")],["tu",nxT("Tutors","טוטאָרן")],["ad",nxT("Admins","אַדמינס")]].map(x=>`<button type="button" class="n-chip" data-a="filt" data-v="${x[0]}" aria-pressed="${f===x[0]}">${x[1]}</button>`).join("")}</div>
+  <div class="n-chips n-filt">${[["all",nxT("Everyone","אַלע")],["te",nxT("Teachers","מלמדים")],["tu",nxT("Tutors","טוטאָרן")],...(ACCT.noPrin?[]:[["pr",nxT("Principals","מנהלים")]]),["ad",nxT("Admins","אַדמינס")]].map(x=>`<button type="button" class="n-chip" data-a="filt" data-v="${x[0]}" aria-pressed="${f===x[0]}">${x[1]}</button>`).join("")}</div>
   ${NX.draft?"":nxMsg()}<div class="n-people">${list.map(p=>`<button type="button" class="n-ppl" data-a="per" data-v="${nxE(p.key)}"><span class="n-who"><b>${nxN(p.n||p.e)}</b>${p.n&&p.e?`<small>${nxN(p.e)}</small>`:""}</span><span class="n-jobs">${nxJobs(p)}</span><span class="n-warn">${p.e?"":`<i class="n-tag n-w">${nxT("No email yet","נאָך קיין אימעיל")}</i>`}</span></button>`).join("")||`<p class="n-mut">${nxT("Nobody yet.","נאָך קיינער נישט.")}</p>`}</div></div>`+nxPerPanel();},
 /* not has: the site cannot tell whether there is a password, so it says nothing */
 account:()=>{const me=ACCT.staff.find(s=>s.email===acctMe())||{},e=NX.edit,has=nxHasPw();
@@ -138,16 +142,18 @@ function nxTile(c){const b=nxBoys(c.id),np=b.filter(x=>!x.has_pin).length,te=nxT
 function nxBar(on){
   const it=[];
   if(AUTH.isAdmin)it.push(["classes",nxT("Classes","כיתות")],["people",nxT("Staff","מלמדים")]);
-  else{const m=myClasses();
-    m.forEach(c=>it.push(["class",m.length>1?nxT("Class ","כיתה ")+nxN(nxClsName(c)):nxT("My class","מיין כיתה"),c.id]));
-    if(nxIsTutor()||!m.length)it.push(["myboys",nxT("My students","מיינע תלמידים")]);}
+  else{const m=myClasses(),pr=nxIsPrin();
+    if(pr)it.push(["classes",nxT("Classes","כיתות")]);
+    else m.forEach(c=>it.push(["class",m.length>1?nxT("Class ","כיתה ")+nxN(nxClsName(c)):nxT("My class","מיין כיתה"),c.id]));
+    if(nxIsTutor()||!pr&&!m.length)it.push(["myboys",nxT("My students","מיינע תלמידים")]);}
   it.push(["account",nxT("My account","מיין חשבון")]);
   return `<div class="n-bar"><span class="n-lg"><img src="logo_tree.webp" alt=""><span>שרש ובנין</span></span><nav>${it.map(x=>`<button type="button" data-a="${x[2]?"cls":"go"}" data-v="${nxE(x[2]||x[0])}"${x[0]===on&&(!x[2]||x[2]===NX.cls)?' aria-current="page"':""}>${x[1]}</button>`).join("")}</nav><button type="button" class="n-out" data-a="out">${nxT("Sign out","אַרויס")}</button></div>`;
 }
 function nxFind(){const q=NX.q.trim().toLowerCase();let r="";
-  if(q){const b=ACCT.students.filter(x=>String(x.name).toLowerCase().includes(q)),p=nxPeople().filter(x=>(x.n+" "+x.e).toLowerCase().includes(q)).slice(0,10);
+  const adm=AUTH.isAdmin,mine=new Set(myClasses().map(c=>c.id));
+  if(q){const b=ACCT.students.filter(x=>(adm||mine.has(x.class_id))&&String(x.name).toLowerCase().includes(q)),p=!adm?[]:nxPeople().filter(x=>(x.n+" "+x.e).toLowerCase().includes(q)).slice(0,10);
     r=`<div class="n-res">${b.slice(0,20).map(x=>`<button type="button" data-a="fb" data-v="${nxE(x.id)}"><b>${nxN(x.name)}</b><span class="n-mut">${nxN(nxClsName(ACCT.classes.find(c=>c.id===x.class_id)))}</span></button>`).join("")}${b.length>20?`<p class="n-mut">${nxT("And "+(b.length-20)+" more. Type more of the name.","און נאָך "+(b.length-20)+". שרייב מער פון דעם נאָמען.")}</p>`:""}${p.map(x=>`<button type="button" data-a="per" data-v="${nxE(x.key)}"><b>${nxN(x.n||x.e)}</b><span class="n-mut">${nxT("Staff","מלמדים")}</span></button>`).join("")}${b.length+p.length?"":`<p>${nxT("Nobody found.","קיינער נישט געפונען.")}</p>`}</div>`;}
-  const l=nxT("Find any student or staff member","זוך אַ תלמיד אָדער מלמד");
+  const l=adm?nxT("Find any student or staff member","זוך אַ תלמיד אָדער מלמד"):nxT("Find any student","זוך אַ תלמיד");
   return `<div class="n-find"><input type="search" id="nx-q" value="${nxE(NX.q)}" aria-label="${l}" placeholder="${l}"></div>${r}`;}
 const nxPin=m=>nxLocked(m)?`<span class="n-tag n-w">${nxT("Locked","פאַרשלאָסן")}</span>`:m.pin_shown?`<span class="n-pn">${nxE(m.pin_shown)}</span>`
   :m.has_pin?`<span class="n-tag" title="${nxT("It will show after he next signs in","מ׳וועט עס זען ווען ער לייגט זיך אַריין נאָכאַמאָל")}">${nxT("Has a PIN","האָט אַ PIN")}</span>`:`<span class="n-tag n-w">${nxT("No PIN","קיין PIN")}</span>`;
@@ -156,6 +162,7 @@ function nxTable(b,tut){
   return `<table class="n-table"><thead><tr><th>${nxT("Name","נאָמען")}</th>${tut?`<th>${nxT("Class","כיתה")}</th>`:""}<th>PIN</th>${hd.map((s,i)=>`<th class="${i?"n-wide":""}">${s.n}</th>`).join("")}</tr></thead><tbody>${b.map(m=>{const l=nxLearner(m.id);
     return `<tr data-a="boy" data-v="${nxE(m.id)}"><td><button type="button" class="n-nmb">${nxN(m.name)}</button>${l.placed?"":`<small>${nxT("No test yet","נאָך נישט געטאָן די אַרבעט")}</small>`}</td>${tut?`<td>${nxN(nxClsName(ACCT.classes.find(c=>c.id===m.class_id)))}</td>`:""}<td>${nxPin(m)}</td>${nxLevels(l).map((s,i)=>`<td class="${i?"n-wide":""}">${nxLv(s)}</td>`).join("")}</tr>`;}).join("")}</tbody></table>`;}
 const nxJobs=p=>{const o=[];if(p.adm)o.push(nxT("Admin","אַדמין"));
+  if(p.gr.length)o.push(nxT("Principal of ","מנהל פון ")+p.gr.map(gradeLabel).join(", "));
   if(p.ct.length)o.push(nxT("Teacher of ","מלמד פון ")+p.ct.map(x=>nxClsName(ACCT.classes.find(c=>c.id===x.class_id))).filter(Boolean).sort().join(", "));
   if(p.tut)o.push(nxT("Tutor of ","טוטאָר פון ")+nBoys(p.tut.length));
   return o.length?o.map(x=>`<i class="n-tag">${nxE(x)}</i>`).join(""):`<i class="n-tag n-w">${nxT("No class or students","קיין כיתה אָדער תלמידים")}</i>`;};
@@ -195,11 +202,12 @@ function nxPerPanel(){
   <p class="n-lab">${nxT("What does this person do?","וואָס טוט ער דאָ?")}</p>
   ${ch("te",nxT("Teaches a class","לערנט מיט אַ כיתה"),d.te,`<div class="n-chips">${ACCT.classes.map(c=>`<button type="button" class="n-chip" data-a="dc" data-v="${nxE(c.id)}" aria-pressed="${d.cls.includes(c.id)}">${nxN(nxClsName(c))}</button>`).join("")}</div>`)}
   ${ch("tu",nxT("Tutors certain students","טוטאָר פון געוויסע תלמידים"),d.tut,`<div class="n-chips">${(d.tut||[]).map(stuMeta).filter(Boolean).map(b=>`<button type="button" class="n-chip" aria-pressed="true" data-a="dt" data-v="${nxE(b.id)}" aria-label="${nxT("Take off ","אַראָפּנעמען ")}${nxE(b.name)}">${nxN(b.name)} ✕</button>`).join("")}</div><input id="nx-tq" type="search" value="${nxE(NX.tq)}" placeholder="${nxT("Type a student's name","שרייב אַ תלמידס נאָמען")}" aria-label="${nxT("Type a student's name","שרייב אַ תלמידס נאָמען")}">${q?`<div class="n-res">${ACCT.students.filter(b=>String(b.name).toLowerCase().includes(q)&&!d.tut.includes(b.id)).slice(0,8).map(b=>`<button type="button" data-a="dt" data-v="${nxE(b.id)}"><b>${nxN(b.name)}</b><span class="n-mut">${nxN(nxClsName(ACCT.classes.find(c=>c.id===b.class_id)))}</span></button>`).join("")||`<p>${nxT("Nobody found.","קיינער נישט געפונען.")}</p>`}</div>`:""}`)}
+  ${ACCT.noPrin?"":ch("pr",nxT("Principal: sees and manages every student in the grades you pick","מנהל: זעט און פירט אָן מיט אַלע תלמידים אין די כיתות וואָס דו קלייבסט"),d.gr,`<div class="n-chips">${[...new Set(byGrade(ACCT.classes).map(g=>g.g).filter(Boolean).concat(d.gr||[]))].sort().map(g=>`<button type="button" class="n-chip" data-a="dg" data-v="${nxE(g)}" aria-pressed="${(d.gr||[]).includes(g)}">${gradeLabel(g)}</button>`).join("")}</div>`)}
   ${ch("ad",nxT("Admin: sees and changes everything","אַדמין: זעט און טוישט אַלץ"),d.adm,"",mine)}
   ${nxMsg()}<div class="n-row">${nxB("svp",nxT("Save","היטן"))}${d.key&&!mine?(NX.edit==="rp"?nxB("rmp",nxT("Yes, remove","יאָ, אַראָפּנעמען"),"n-bad"):nxB("edit",nxT("Remove from staff","אַראָפּנעמען"),"n-quiet","rp")):""}</div>`);}
 
 /* ---------- which screen ---------- */
-function nxHome(){if(AUTH.isAdmin)return ["classes",null];const m=myClasses();return m.length?["class",m[0].id]:["myboys",null];}
+function nxHome(){if(nxHasAll())return ["classes",null];const m=myClasses();return m.length?["class",m[0].id]:["myboys",null];}
 function nxRoute(){
   if(AUTH.pwMust&&authReady)return "newpw";
   if(!authReady||booting)return "load";
@@ -213,10 +221,10 @@ function nxRoute(){
   if(store.mode!=="db"||store.failed)return "fail";
   if(lsGet("stafflock")&&nxHasPw())return "lock";
   if(!ACCT){
-    if(!NX.loading){NX.loading=true;const end=()=>{NX.loading=false;if(acctErr){NX.msg=acctErr;acctErr="";}render();};loadAcct().then(end,e=>{acctErr=acctMsg(e);ACCT=ACCT||{staff:[],classes:[],ct:[],students:[],tutors:[]};end();});}
+    if(!NX.loading){NX.loading=true;const end=()=>{NX.loading=false;if(acctErr){NX.msg=acctErr;acctErr="";}render();};loadAcct().then(end,e=>{acctErr=acctMsg(e);ACCT=ACCT||{staff:[],classes:[],ct:[],students:[],tutors:[],prin:[]};end();});}
     return "load";
   }
-  const adm=AUTH.isAdmin,ok={classes:adm,people:adm,account:true,myboys:!adm,
+  const adm=AUTH.isAdmin,ok={classes:nxHasAll(),people:adm,account:true,myboys:!adm,
     class:NX.cls===""?adm:(adm?ACCT.classes:myClasses()).some(c=>c.id===NX.cls)};
   if(!ok[NX.r]){const h=nxHome();NX.r=h[0];NX.cls=h[1];NX.boy=null;}
   return NX.r;
@@ -287,6 +295,9 @@ async function nxSavePerson(o,d){
       if(was.n!==d.n)await nxStep(A.renameStaff(em,d.n));
     }
   }
+  if(em){const hg=o?o.gr:[],ng=d.gr||[];
+    for(const g of hg)if(ng.indexOf(g)<0)await nxStep(A.setGrade(em,g,false));
+    for(const g of ng)if(hg.indexOf(g)<0)await nxStep(A.setGrade(em,g,true));}
   const rows=o?o.ct:[];
   for(const x of rows){
     if(cls.indexOf(x.class_id)<0)await nxStep(A.removeTeacher(x.id));
@@ -385,13 +396,14 @@ const NXA={
   learn:()=>nxLearn(NX.boy),rep:()=>nxLearn(NX.boy,true),
   /* --- staff --- */
   filt:v=>{NX.filt=v;render();},
-  newp:()=>{const c=NX.r==="class"?[NX.cls]:[];nxGo("people",{draft:{key:"",n:"",e:"",cls:c,te:c.length>0,tut:null,adm:false}});},
-  per:v=>{const p=nxPeople().find(x=>x.key===v);if(p)nxGo("people",{draft:{key:p.key,n:p.n,e:p.e,cls:p.ct.map(x=>x.class_id),te:p.ct.length>0,tut:p.tut?p.tut.slice():null,adm:p.adm}});},
+  newp:()=>{const c=NX.r==="class"?[NX.cls]:[];nxGo("people",{draft:{key:"",n:"",e:"",cls:c,te:c.length>0,tut:null,gr:null,adm:false}});},
+  per:v=>{const p=nxPeople().find(x=>x.key===v);if(p)nxGo("people",{draft:{key:p.key,n:p.n,e:p.e,cls:p.ct.map(x=>x.class_id),te:p.ct.length>0,tut:p.tut?p.tut.slice():null,gr:p.gr.length?p.gr.slice():null,adm:p.adm}});},
   dc:v=>{nxKeep();const d=NX.draft;d.cls=d.cls.indexOf(v)>=0?d.cls.filter(c=>c!==v):d.cls.concat(v);render();},
+  dg:v=>{nxKeep();const d=NX.draft;d.gr=d.gr.indexOf(v)>=0?d.gr.filter(g=>g!==v):d.gr.concat(v);render();},
   dt:v=>{nxKeep();const d=NX.draft;d.tut=d.tut.indexOf(v)>=0?d.tut.filter(c=>c!==v):d.tut.concat(v);NX.tq="";const i=NXROOT.querySelector("#nx-tq");if(i)i.value="";render();},
   svp:()=>{nxKeep();const d=NX.draft,o=d.key?nxPeople().find(p=>p.key===d.key):null;
-    const m=!d.n?nxT("Type a name.","שרייב אַ נאָמען."):d.e&&!okMail(d.e)?nxT("That email is not right.","דער אימעיל איז נישט ריכטיג."):!(d.te&&d.cls.length)&&!d.tut&&!d.adm?nxT("Choose what this person does.","קלייב וואָס ער טוט דאָ.")
-      :(d.tut||d.adm)&&!d.e?nxT("A tutor or admin needs an email.","אַ טוטאָר אָדער אַדמין דאַרף האָבן אַן אימעיל."):d.e&&ACCT.staff.some(s=>s.email===d.e&&s.email!==d.key)?nxT("That email is already on the list.","דער אימעיל איז שוין דאָ."):"";
+    const m=!d.n?nxT("Type a name.","שרייב אַ נאָמען."):d.e&&!okMail(d.e)?nxT("That email is not right.","דער אימעיל איז נישט ריכטיג."):d.gr&&!d.gr.length?nxT("Pick at least one grade for the principal.","קלייב כאָטש איין כיתה פאַר דעם מנהל."):!(d.te&&d.cls.length)&&!d.tut&&!d.gr&&!d.adm?nxT("Choose what this person does.","קלייב וואָס ער טוט דאָ.")
+      :(d.tut||d.gr||d.adm)&&!d.e?nxT("A tutor, principal or admin needs an email.","אַ טוטאָר, מנהל אָדער אַדמין דאַרף האָבן אַן אימעיל."):d.e&&ACCT.staff.some(s=>s.email===d.e&&s.email!==d.key)?nxT("That email is already on the list.","דער אימעיל איז שוין דאָ."):"";
     if(m)return nxErr(m);
     nxDo(()=>nxSavePerson(o,d),()=>{if(d.key&&d.key===d.e){NX.draft=null;nxSay(nxT("Saved","געהיט"));}else NX.done={n:d.n,e:d.e};});},
   rmp:()=>{const p=nxPeople().find(x=>x.key===NX.draft.key);nxDo(async()=>{for(const x of p.ct)await nxStep(AUTH.acct.removeTeacher(x.id));if(p.e)await nxStep(AUTH.acct.removeStaff(p.e));},()=>{NX.draft=null;NX.edit="";nxSay(nxT("Removed","אַראָפּגענומען"));});},
@@ -415,7 +427,7 @@ document.addEventListener("change",e=>{const i=e.target,v=i.value,d=NX.draft;if(
   if(i.id==="nx-mv"&&v){const id=NX.boy;nxDo(()=>AUTH.acct.moveStudent(id,v),()=>{if(NX.r==="class")NX.cls=v;nxSay(nxT("Moved to ","אַריבער צו ")+nxClsName(ACCT.classes.find(c=>c.id===v)));});}
   if(i.id==="nx-tu"&&v)nxDo(()=>AUTH.acct.setTutor(NX.boy,v,true));
   if(!d||!/^nx-j-/.test(i.id))return;nxKeep();
-  if(i.id==="nx-j-te")d.te=i.checked;if(i.id==="nx-j-tu")d.tut=i.checked?[]:null;if(i.id==="nx-j-ad")d.adm=i.checked;render();});
+  if(i.id==="nx-j-te")d.te=i.checked;if(i.id==="nx-j-tu")d.tut=i.checked?[]:null;if(i.id==="nx-j-pr")d.gr=i.checked?[]:null;if(i.id==="nx-j-ad")d.adm=i.checked;render();});
 document.addEventListener("keydown",e=>{if(welcomed||!NXROOT||!NXROOT.isConnected)return;const t=e.target,typing=/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
   if(e.key==="Escape"&&(NX.draft||NX.boy&&AUTH.session)){NXA.close();return;}
   if(NX.r==="pin"&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(/^\d$/.test(e.key)||e.key==="Backspace")){e.preventDefault();NXA.key(e.key==="Backspace"?"x":e.key);return;}

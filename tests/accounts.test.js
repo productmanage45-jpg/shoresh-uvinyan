@@ -149,7 +149,7 @@ test('an admin sets up two classes, a teacher and a tutor from the staff pages',
   await panel(p).getByLabel("Type a student's name").pressSequentially('lev');
   await panel(p).locator('.n-res button', { hasText: 'Levi' }).click();
   await press(p, 'Save');
-  await p.getByText('A tutor or admin needs an email.').waitFor();
+  await p.getByText('A tutor, principal or admin needs an email.').waitFor();
   assert.equal(await panel(p).getByLabel('Name', { exact: true }).inputValue(), 'Reb Tutor', 'nothing typed is lost');
   await panel(p).getByLabel(/^Email/).fill('tu@x.org');
   await press(p, 'Save');
@@ -257,6 +257,88 @@ test('an admin fixes names and an email; a person taken off the staff is gone', 
   await p.locator('.n-toast', { hasText: 'Removed' }).waitFor();
   assert.equal((await q("select count(*)::int n from shoresh_staff where email = 't2@x.org'"))[0].n, 0);
   assert.deepEqual(p.errors, []);
+});
+
+test('an admin makes a principal of a grade; he manages its boys and nothing more', { skip }, async () => {
+  await q("insert into shoresh_classes (name) values ('ב-א')");
+  await q("insert into shoresh_students (id, name, class_id) select 'beis1', 'Beis Boy', id from shoresh_classes where name = 'ב-א'");
+  await q("insert into shoresh_docs (path, coll, data) values ('progress/beis1', 'progress', '{\"id\":\"beis1\",\"name\":\"Beis Boy\"}')");
+  const a = await as('admin@x.org');
+  await a.locator('.n-bar').getByRole('button', { name: 'Staff', exact: true }).click();
+  await press(a, '+ Add a person');
+  await panel(a).getByLabel('Name', { exact: true }).fill('Rabbi Principal');
+  await panel(a).getByLabel(/^Email/).fill('pr@x.org');
+  await panel(a).getByLabel(/^Principal/).check();
+  await press(a, 'Save');
+  await a.getByText('Pick at least one grade').waitFor();
+  await panel(a).getByRole('button', { name: 'Grade 1', exact: true }).click();
+  await press(a, 'Save');
+  await panel(a).getByText('Send this so they can get in').waitFor();
+  assert.deepEqual(await q('select email, grade from shoresh_principals'), [{ email: 'pr@x.org', grade: 'א' }]);
+  await press(a, 'Close');
+  await a.locator('.n-chip', { hasText: 'Principals' }).click();
+  assert.equal(await a.locator('.n-ppl').count(), 1);
+  assert.match(await a.locator('.n-ppl').innerText(), /Principal of Grade 1/);
+
+  const p = await as('pr@x.org');
+  assert.deepEqual((await p.locator('.n-tile b').allTextContents()), ['א-א', 'א-ב'], 'every class of his grade, and only those');
+  assert.equal(await p.getByRole('button', { name: '+ New class' }).count(), 0);
+  assert.equal(await p.locator('.n-bar').getByRole('button', { name: 'Staff', exact: true }).count(), 0);
+  const find = p.getByLabel('Find any student');
+  await find.pressSequentially('b');
+  assert.equal(await p.locator('.n-res button').count(), 0, 'neither a boy of another grade nor the staff');
+  await find.fill('lev');
+  await p.locator('.n-res button', { hasText: 'Levi' }).click();
+  await panel(p).waitFor();
+  await press(p, 'Set a PIN');
+  await panel(p).getByLabel('New PIN, 4 numbers').fill('2468');
+  await press(p, 'Save');
+  await panel(p).locator('.n-bigpin', { hasText: '2468' }).waitFor();
+  await press(p, 'Fix the name');
+  await panel(p).getByLabel('Name', { exact: true }).fill('Levi K');
+  await panel(p).getByRole('button', { name: 'Save' }).click();
+  await panel(p).locator('h2', { hasText: 'Levi K' }).waitFor();
+  assert.equal((await q("select data->>'name' n from shoresh_docs d join shoresh_students s on d.path = 'progress/' || s.id where s.name = 'Levi K'"))[0].n, 'Levi K');
+  assert.deepEqual(await panel(p).locator('#nx-mv option').allTextContents(), ['א-א', 'א-ב'], 'he can move him only inside the grade');
+  await press(p, 'Close');
+  for (const n of ['Change teachers', 'Rename class']) assert.equal(await p.getByRole('button', { name: n }).count(), 0, n);
+  await press(p, '‹ All classes');
+  await p.locator('.n-tile').first().waitFor();
+  assert.deepEqual(p.errors, []);
+
+  // the second grade added, then principal taken off again
+  await openPerson(a, 'Rabbi Principal');
+  await panel(a).getByRole('button', { name: 'Grade 2', exact: true }).click();
+  await press(a, 'Save');
+  await a.locator('.n-ppl', { hasText: 'Principal of Grade 1, Grade 2' }).waitFor();
+  await p.reload();
+  await p.locator('.n-tile').nth(2).waitFor();
+  assert.deepEqual((await p.locator('.n-tile b').allTextContents()), ['א-א', 'א-ב', 'ב-א']);
+  await openPerson(a, 'Rabbi Principal');
+  await press(a, 'Remove from staff');
+  await press(a, 'Yes, remove');
+  await a.locator('.n-toast', { hasText: 'Removed' }).waitFor();
+  assert.equal((await q('select count(*)::int n from shoresh_principals'))[0].n, 0);
+  await p.reload();
+  await p.getByText('not on the staff list').waitFor();
+  assert.deepEqual(a.errors, []);
+  await q("update shoresh_docs set data = jsonb_set(data, '{name}', '\"Levi\"') where path = 'progress/' || (select id from shoresh_students where name = 'Levi K')");
+  await q("update shoresh_students set pin_hash = null, pin_shown = null where name = 'Levi'");
+  await q("delete from shoresh_students where id = 'beis1'");
+  await q("delete from shoresh_classes where name = 'ב-א'");
+});
+
+test('a site where supabase-principals.sql was not run yet works as before', { skip }, async () => {
+  await q('alter table shoresh_principals rename to shoresh_principals_away');
+  try {
+    const p = await as('admin@x.org');
+    await openPerson(p, 'Rabbi Teacher');
+    assert.equal(await panel(p).getByLabel(/^Principal/).count(), 0, 'the choice is not offered');
+    await press(p, 'Save');
+    await p.locator('.n-toast', { hasText: 'Saved' }).waitFor();
+    assert.equal(await p.locator('.n-err:not(:empty)').count(), 0);
+    assert.deepEqual(p.errors, []);
+  } finally { await q('alter table shoresh_principals_away rename to shoresh_principals'); }
 });
 
 test('the staff list: what each person does starts in the same place on every line', { skip }, async () => {

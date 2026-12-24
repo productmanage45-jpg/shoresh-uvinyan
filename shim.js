@@ -1,8 +1,8 @@
 /* Stands in for the claude.ai artifact runtime, so the same page runs as a
    plain website. Data lives in Supabase (table "shoresh_docs", one row per
    document path). Who may read or write which boy is decided in the database
-   (supabase-accounts.sql): admins see everyone, a teacher his classes, a
-   tutor the boys assigned to him.
+   (supabase-accounts.sql): admins see everyone, a principal
+   his grades, a teacher his classes, a tutor the boys assigned to him.
    With no Supabase settings in config.js the page runs in local demo mode:
    everything is kept in this browser only. */
 (function(){
@@ -159,6 +159,15 @@
     moveStudent:(id,cid)=>res(T("shoresh_students").update({class_id:cid}).eq("id",id)),
     renameStudent:(id,name)=>res(T("shoresh_students").update({name:name}).eq("id",id)),
     removeStudent:id=>res(T("shoresh_students").delete().eq("id",id)),
+    /* principals: one row for each grade a person is principal of. gone is
+       true when the database has no such list yet (supabase-principals.sql not
+       run): the staff pages then work as before, without principals */
+    principals:async()=>{const r=await res(T("shoresh_principals").select("email,grade"));
+      return r.error&&(/^(PGRST205|42P01)$/.test(r.error.code||"")||/could not find the table|does not exist/i.test(r.error.message||""))
+        ?{data:[],error:null,gone:true}:r;},
+    setGrade:(email,g,on)=>on
+      ?res(T("shoresh_principals").insert({email:lc(email),grade:g}))
+      :res(T("shoresh_principals").delete().eq("email",lc(email)).eq("grade",g)),
     tutors:()=>res(T("shoresh_student_tutors").select("student_id,email")),
     setTutor:(sid,email,on)=>on
       ?res(T("shoresh_student_tutors").insert({student_id:sid,email:lc(email)}))
