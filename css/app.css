@@ -2008,8 +2008,8 @@ html{font-size:17px}
 @keyframes mwin-in{from{opacity:0}to{opacity:1}}
 .mwin{width:100%;max-width:340px;border-radius:22px;padding:26px 20px;text-align:center;
   color:#fff;position:relative;overflow:hidden;
-  background:radial-gradient(120% 90% at 50% 0%,#6A4FD8,#3B2A8C 62%,#2E2168);
-  box-shadow:0 20px 50px #2E216855}
+  background:radial-gradient(120% 90% at 50% 0%,#12979E,#0A6B70 62%,#07494D);
+  box-shadow:0 20px 50px #07494D55}
 .mwin .burst{position:absolute;inset:0;pointer-events:none;background:
   radial-gradient(circle at 18% 22%,#FFD46959 0 7px,transparent 8px),
   radial-gradient(circle at 82% 17%,#7CF5C459 0 6px,transparent 7px),
@@ -2028,7 +2028,7 @@ html{font-size:17px}
 .mwin .mwn .t b{font-size:.82rem;font-family:var(--f-heb)}
 [dir="ltr"] .mwin .mwn .t b{font-family:var(--f-en)}
 .mwin .mwn .t div{color:#CFC7F5;font-size:.73rem;margin-top:2px}
-.mwin .mwgo{background:#fff;color:#3B2A8C;border:0;border-radius:13px;padding:11px 0;width:100%;
+.mwin .mwgo{background:#fff;color:#075E63;border:0;border-radius:13px;padding:11px 0;width:100%;
   font-weight:800;font-size:1rem;margin-top:16px;font-family:var(--f-ui);cursor:pointer}
 /* the sitting goal */
 .setrow.scol{padding-bottom:2px}

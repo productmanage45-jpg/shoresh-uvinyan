@@ -67,7 +67,10 @@ async function openStudent(page, name = 'Moshe') {
 
 /* start the words drill and answer n questions (right or wrong, it counts) */
 async function startDrill(page) {
+  await tabFor(page, 10).click();
+  await page.locator('.pp-t[data-v="1"]').click();
   await page.getByText('הויב אָן').first().click();
+  await page.locator('.btn', { hasText: 'הויב אָן' }).first().click();
   await page.locator('.optbtn').first().waitFor();
 }
 async function answer(page, n) {
@@ -96,11 +99,9 @@ async function waitForSave(page) {
   await page.waitForTimeout(1500);
   await page.evaluate(() => store.saveQ);
 }
-/* the top tab that opens section v; with one Learn tab, any learning section
-   is reached through the Learn tab */
-function topTab(page, v) {
-  return page.locator(`#tabs .tab[data-v="${v}"]` + (v === 5 || v === 6 || v === 7 ? '' : ', #tabs .tab[data-learn]')).first();
-}
+/* the top tab for section v. The sections he practises by themselves are tiles
+   on the Practice page. */
+const tabFor = (page, v) => page.locator(`#tabs .tab[data-v="${v}"]`).first();
 function noErrors(page) {
   assert.deepEqual(page.errors, [], 'the page reported errors');
   assert.deepEqual(page.warnings.filter(w => /is not saved/.test(w)), [], 'a learner field is not being saved');
@@ -152,6 +153,7 @@ for (const lang of ['yi', 'en']) {
     await seed();
     const page = await computer({ lang });
     await openStudent(page);
+    await page.evaluate(() => { rec.pa = { l: 45 }; goHome(); });
     const tabs = await page.locator('#tabs .tab').count();
     assert.ok(tabs >= 4, 'expected the tabs to be there, found ' + tabs);
     let seen = 0;
@@ -161,13 +163,14 @@ for (const lang of ['yi', 'en']) {
       const text = await page.locator('#wrap').innerText();
       assert.ok(text.trim().length > 20, `tab ${i} looks empty`);
       seen++;
-      // with one Learn tab the learning sections are a second row inside it
-      const inner = await page.locator('.learnnav .tab').count();
+      // the Practice page has a tile for every section; all of them once he is far along
+      const inner = await page.locator('.pp-t').count();
       for (let j = 0; j < inner; j++) {
-        await page.locator('.learnnav .tab').nth(j).click();
+        await page.locator('.pp-t').nth(j).click();
         await page.waitForTimeout(700);
         const t2 = await page.locator('#wrap').innerText();
         assert.ok(t2.trim().length > 20, `tab ${i}, section ${j} looks empty`);
+        await tabFor(page, 10).click();
         seen++;
       }
     }
@@ -187,13 +190,14 @@ test('every game opens without an error', async () => {
   const page = await computer();
   const toGames = async () => {
     await openStudent(page);
-    await topTab(page, 5).click();
+    await page.evaluate(() => { rec.pa = { l: 45 }; goHome(); });
+    await tabFor(page, 5).click();
     await page.locator('.pbtn').first().waitFor();
   };
   await toGames();
   const topics = await page.locator('.pbtn').count();
   let opened = 0;
-  for (let t = 0; t < Math.min(topics, 5); t++) {
+  for (let t = 0; t < Math.min(topics, 6); t++) {
     await toGames();
     await page.locator('.pbtn').nth(t).click();
     await page.waitForTimeout(300);
@@ -207,7 +211,7 @@ test('every game opens without an error', async () => {
       opened++;
     }
   }
-  assert.ok(opened >= 4, 'expected to open some games, opened ' + opened);
+  assert.ok(opened >= 20, 'expected to open some games, opened ' + opened);
   noErrors(page);
   await page.context().close();
 });
@@ -218,11 +222,12 @@ test('games: the levels come above the games, say what will be played, and keep 
   await openStudent(page);
   await page.evaluate(() => {   /* the first three word levels are mastered */
     VSETS.slice(0, 3).forEach(st => st.words.forEach(w => { rec.skills['w_' + w.k] = { a: 4, c: 4, st: 4, m: true }; }));
+    rec.pa = {}; goHome();
   });
-  await topTab(page, 5).click();
+  await tabFor(page, 5).click();
   const path = await page.locator('.lpath').boundingBox(), games = await page.locator('.gpick').boundingBox();
   assert.ok(path.y + path.height <= games.y, 'the levels are not above the games');
-  assert.match(await page.locator('.gnow').innerText(), /Level 1\b/);
+  assert.match(await page.locator('.gnow').innerText(), /Levels 1\u20134/);
   const gold = page.locator('.lnode.done');
   assert.deepEqual(await gold.locator('.lnum').allInnerTexts(), ['1', '2', '3']);
   assert.equal(await gold.locator('.lstar').count(), 3);
@@ -334,6 +339,102 @@ test('the space bar presses Check, then Next, and never skips a question', async
   await page.context().close();
 });
 
+/* ---------- the path ---------- */
+/* answer what is on the screen by the question the app is asking */
+const pathAnswer = (page, right) => page.evaluate(right => {
+  const c = RUN.cur;
+  if (c.k === 'match') {
+    c.pairs.forEach((p, i) => {
+      document.querySelectorAll('.pq-match>div')[0].children[c.left.indexOf(i)].click();
+      if (!right && i === 0) document.querySelectorAll('.pq-match>div')[1].children[c.right.indexOf(1)].click();
+      document.querySelectorAll('.pq-match>div')[1].children[c.right.indexOf(i)].click();
+    });
+    return;
+  }
+  const o = document.querySelectorAll('.card.pq .optbtn');
+  o[right ? c.want[0] : (c.want[0] + 1) % o.length].click();
+}, right);
+const pathOn = page => page.evaluate(() => { clearTimeout(runTimer); runNext(); });
+
+for (const lang of ['yi', 'en']) {
+  test(`a level goes learn, practice, possuk, Big Boss, and one miss does not repeat it (${lang})`, async () => {
+    await seed();
+    const page = await computer({ lang });
+    await openStudent(page);
+    await page.evaluate(() => { loadChumash(); loadTrop(); });
+    await page.waitForFunction(() => CH && TG && TROPD);
+    assert.equal(await page.evaluate(() => pathStep()), 'learn');
+    await page.locator('.ph-go').click();
+    await page.locator('.pr-go').click();
+    for (let n = 0; n < 80 && await page.evaluate(() => pathStep() === 'prac'); n++) {
+      if (await page.evaluate(() => !RUN.cur)) { await page.locator('.pr-go').click(); continue; }
+      await pathAnswer(page, true); await pathOn(page);
+    }
+    assert.equal(await page.evaluate(() => pathStep()), 'poss', 'practice leads to the possuk');
+    await page.evaluate(() => runStart('poss'));
+    await page.locator('.ps-w').first().waitFor();
+    assert.equal(await page.locator('.ps-w').count(), 2, 'level 1 starts with two words');
+    assert.equal(await page.locator('.ps-w.off').count(), 0, 'and he knows both');
+    while (await page.evaluate(() => RUN.i < RUN.q.length)) { await pathAnswer(page, true); await pathOn(page); }
+    assert.equal(await page.evaluate(() => pathStep()), 'boss');
+    await page.evaluate(() => runStart('boss'));
+    const total = await page.evaluate(() => RUN.q.length);
+    const missed = await page.evaluate(() => RUN.cur.ids[0]);
+    await pathAnswer(page, false); await pathOn(page);
+    for (let i = 1; i < total; i++) { await pathAnswer(page, true); await pathOn(page); }
+    assert.equal(await page.evaluate(() => rec.pa.l), 1, 'one miss out of ' + total + ' still passes');
+    assert.equal(await page.evaluate(id => rec.pa.cr[id] > 0, missed), true, 'the missed word comes along');
+    assert.equal(await page.evaluate(id => pracQueue().some(k => String(k).indexOf(id) >= 0), missed), true, 'and is in the next practice');
+    await waitForSave(page);
+    assert.equal((await saved()).pa.l, 1, 'the level is saved');
+    noErrors(page);
+    await page.context().close();
+  });
+}
+
+test('the Big Boss can be taken right away, and after a try only what was missed is asked again', async () => {
+  await seed();
+  const page = await computer({ lang: 'en' });
+  await openStudent(page);
+  await page.locator('.ph-skip').click();
+  const first = await page.evaluate(() => RUN.q.slice());
+  assert.equal(first.length, 6);
+  for (let i = 0; i < 6; i++) { await pathAnswer(page, i >= 3); await pathOn(page); }
+  assert.equal(await page.evaluate(() => rec.pa.l), 0);
+  assert.equal(await page.evaluate(() => pathStep()), 'fix');
+  await page.evaluate(() => { rec.pa.t.fixed = 1; runStart('boss'); });
+  assert.deepEqual((await page.evaluate(() => RUN.q)).slice().sort(), first.slice(0, 3).sort(), 'only the three he missed');
+  for (let i = 0; i < 3; i++) { await pathAnswer(page, true); await pathOn(page); }
+  assert.equal(await page.evaluate(() => rec.pa.l), 1);
+  noErrors(page);
+  await page.context().close();
+});
+
+test('the path holds every skill once, and every one of them can be asked', async () => {
+  await seed();
+  const page = await computer();
+  await openStudent(page);
+  await page.evaluate(() => { loadChumash(); loadTrop(); });
+  await page.waitForFunction(() => CH && TG && TROPD);
+  const r = await page.evaluate(() => {
+    const seen = {}, twice = [], unknown = [], mute = [];
+    for (let i = 0; i < PATHN; i++) {
+      rec.pa = { l: i }; pathRec();
+      pathIds(i).forEach(id => { if (seen[id]) twice.push(id); seen[id] = 1; if (!SKMAP[id] && !SKILLS.some(s => s.id === id)) unknown.push(id); });
+      pathUnits(i).forEach(u => [0, 1, 2, 3].forEach(s => { if (!pqMake(u.id, s)) mute.push(u.id + ' ' + s); }));
+    }
+    const order = PATHSTAGES.map(s => s.key);
+    /* a boy far ahead in words but new to the shoresh stops where the shoresh joins */
+    rec.pa = {}; VSETS.forEach(st => st.words.forEach(w => { rec.skills['w_' + w.k].m = true; }));
+    return { twice, unknown, mute, order, at: pathGuess(rec) + 1 };
+  });
+  assert.deepEqual([r.twice, r.unknown, r.mute], [[], [], []]);
+  assert.ok(r.order.indexOf('cells') < r.order.indexOf('trop'), 'Person & Tense comes before Stop signs');
+  assert.equal(r.at, 4);
+  noErrors(page);
+  await page.context().close();
+});
+
 test('no leftover merge markers in the site files', () => {
   // a stray "=======" from combining two people's changes once made the
   // browser skip a style rule, and the stop-signs line ran off the screen
@@ -353,13 +454,13 @@ test("the phone's Back button steps back inside the app, and home stops a game",
   const where = () => page.evaluate(() => ({ home: atHome, game: !!G, set: setOpen }));
   const back = async () => { await page.goBack(); await page.waitForTimeout(300); };
   // a tab, then Back: home, still in the app
-  await topTab(page, 1).click();
+  await tabFor(page, 10).click();
   assert.equal(await page.evaluate(() => scrollY), 0, 'a tab opens at its top');
   await back();
   assert.equal((await where()).home, true);
   assert.ok(page.url().startsWith(srv.url), 'still in the app');
   // a game, then Back: the game stops, he is on the games shelf
-  await topTab(page, 5).click();
+  await tabFor(page, 5).click();
   await page.locator('.gtile').first().click();
   await page.waitForTimeout(600);
   assert.equal((await where()).game, true);
@@ -372,7 +473,7 @@ test("the phone's Back button steps back inside the app, and home stops a game",
   // the home button stops a game rather than leaving it running behind
   await page.locator('.gtile').first().click();
   await page.waitForTimeout(600);
-  await page.locator('#homebtn').click();
+  await tabFor(page, -1).click();
   assert.deepEqual(await where(), { home: true, game: false, set: false });
   // on the home screen, Back leaves the app as it always did
   await back();
@@ -403,7 +504,6 @@ test('a new boy meets the "where am I holding" test over everything, can say not
   await page.getByText('Moshe').first().click();
   await page.locator('.plfirst').waitFor();
   assert.equal(await page.locator('#tabs').isVisible(), false, 'no tabs to wander off to');
-  assert.equal(await page.locator('#homebtn').isVisible(), false, 'no home button either');
   assert.equal(await page.evaluate(() => ti), -1, 'the tour waits for the test');
   // he starts it: a question, with a quiet way out still there
   await page.locator('.plfirst .plgo').click();

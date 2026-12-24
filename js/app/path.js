@@ -355,7 +355,7 @@ function runLearn(){
     c.appendChild(el("p","pl-p big "+lang,yi?b.fyi:b.efyi));
     c.appendChild(el("p","pl-p "+lang,yi?b.yi:b.en));
     const g=grid();pqBinWords(b.id).slice(0,3).forEach(w=>cell(g,w.t,yi?w.yi:w.en));
-    c.appendChild(el("p","pl-p "+lang,yi?b.signy:b.signe));
+    c.appendChild(el("p","pl-p "+lang,String(yi?b.signy:b.signe).split(/\.\s/)[0]+"."));
   }
   const last=R.i>=R.pages.length-1;
   const nx=el("button","btn pr-go",last?(yi?"לאָמיר חזרן":"Let's practice"):tr().next);nx.type="button";
@@ -733,7 +733,7 @@ function viewPractice(){
 /* inside one of them: the way back */
 function pracBack(){
   if(PRACV.indexOf(view)<0&&view!==V_RULES)return null;
-  const b=el("button","btn ghost pp-back",(lang==="yi"?"חזרן ›":"‹ Practice"));b.type="button";
+  const b=el("button","btn ghost pp-back","‹ "+tr().tabPrac);b.type="button";
   b.onclick=()=>{view=V_PRAC;lessonOn=false;gSel=null;render();try{window.scrollTo({top:0});}catch(e){}};
   return b;
 }
