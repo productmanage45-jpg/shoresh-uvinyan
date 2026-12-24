@@ -143,7 +143,7 @@ function viewReport(){
   hd.appendChild(el("div","rp-eye",tr().report));
   hd.appendChild(el("div","rp-name",rec.name||""));
   const meta=el("div","rp-meta");
-  meta.appendChild(el("span",null,new Date().toLocaleDateString(yi?"he-IL":"en-US",{year:"numeric",month:"long",day:"numeric"})));
+  const when=el("bdi",null,hebDate(new Date()));when.dir="rtl";meta.appendChild(when);
   const mc=medCount(rec);
   if(mc)meta.appendChild(el("span","rp-pill","★ "+mc+" "+tr().badges));
   hd.appendChild(meta);

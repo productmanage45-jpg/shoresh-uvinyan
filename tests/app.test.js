@@ -522,6 +522,16 @@ for (const lang of ['yi', 'en']) {
       rec.tlv = { words: 6 };
       subView = 'report'; render();
     });
+    /* the date is the Hebrew one, whichever language the report is in */
+    const dates = await page.evaluate(() => ({
+      known: [[2026, 11, 24], [2026, 8, 26], [2027, 2, 1], [2027, 3, 1], [2026, 10, 1], [2029, 8, 10]]
+        .map(x => hebDate(new Date(x[0], x[1], x[2], 12))),
+      now: hebDate(new Date()), screen: document.querySelector('.rp-meta bdi').textContent,
+      pdf: new DOMParser().parseFromString(reportHTML(''), 'text/html').querySelector('.when bdi').textContent }));
+    assert.deepEqual(dates.known, ['י״ד טבת תשפ״ז', 'ט״ו תשרי תשפ״ז', 'כ״ב אדר א׳ תשפ״ז', 'כ״ג אדר ב׳ תשפ״ז',
+      'כ״א חשון תשפ״ז', 'א׳ תשרי תש״צ']);
+    assert.equal(dates.screen, dates.now);
+    assert.equal(dates.pdf, dates.now);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.rp-pdf').click()]);
     assert.match(dl.suggestedFilename(), /\.pdf$/, 'it was saved as something other than a PDF');
     const pdf = fs.readFileSync(await dl.path());
