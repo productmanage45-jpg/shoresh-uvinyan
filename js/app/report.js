@@ -73,6 +73,19 @@ const REPFONTS="@font-face{font-family:'RepHeb';font-style:normal;font-weight:40
    a section that does not fit in what is left of a page starts the next one. */
 const A4W=794, A4H=1123;            /* A4 at 96dpi, in CSS pixels */
 const PT_W=595.28, PT_H=841.89;     /* A4 in PDF points */
+/* The reports carry the Hebrew date only, in both languages: י״ד טבת תשפ״ז */
+function hebNum(n){
+  let s="";
+  [[400,"ת"],[300,"ש"],[200,"ר"],[100,"ק"],[90,"צ"],[80,"פ"],[70,"ע"],[60,"ס"],[50,"נ"],[40,"מ"],[30,"ל"],[20,"כ"],
+   [16,"טז"],[15,"טו"],[10,"י"],[9,"ט"],[8,"ח"],[7,"ז"],[6,"ו"],[5,"ה"],[4,"ד"],[3,"ג"],[2,"ב"],[1,"א"]]
+    .forEach(x=>{while(n>=x[0]){s+=x[1];n-=x[0];}});
+  return s.length>1?s.slice(0,-1)+"״"+s.slice(-1):s+"׳";
+}
+function hebDate(d){
+  const part=k=>new Intl.DateTimeFormat("he-u-ca-hebrew-nu-latn",{[k]:k==="month"?"long":"numeric"})
+    .formatToParts(d).find(x=>x.type===k).value;
+  return hebNum(parseInt(part("day"),10))+" "+part("month").replace("וו","ו")+" "+hebNum(parseInt(part("year"),10)%1000);
+}
 const repEsc=t=>String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const REPTXT=()=>lang==="yi"?{
   lvls:"לעוועלס געענדיגט",of:"פון {n}",ofAll:"פון {n} זאַכן",legDone:"געענדיגט",legHere:"דאָ האַלט ער",
@@ -212,7 +225,7 @@ function reportHTML(logo){
   const T=REPTXT(),r=reportRows(),yi=lang==="yi",esc=repEsc;
   const tracks=repTracks(r.ladders);
   const col=(v,a)=>"rgba("+bandHex(v).join(",")+","+a+")";
-  const date=new Date().toLocaleDateString(yi?"he-IL":"en-US",{year:"numeric",month:"long",day:"numeric"});
+  const date=hebDate(new Date());
   const med=medCount(rec);
   const sum=k=>tracks.reduce((n,t)=>n+t[k],0);
   const stat=(cls,l,n,s)=>'<div class="stat '+cls+'"><div class="l">'+esc(l)+"</div><b>"+n+"</b>"+(s?"<small>"+esc(s)+"</small>":"")+"</div>";
@@ -230,7 +243,7 @@ function reportHTML(logo){
   const any=r.knows.length||r.needs.length;
   const p1='<div class="hero">'+(logo?'<div class="logo"><img src="'+logo+'" alt=""></div>':"")+
     '<div class="who"><div class="eye">'+esc(tr().report)+"</div><h1"+(String(rec.name||"").length>20?' class="long"':"")+">"+esc(rec.name||"")+"</h1></div>"+
-    '<div class="when">'+esc(date)+(med?"<br><b>"+med+" "+esc(tr().badges)+"</b>":"")+"</div></div>"+
+    '<div class="when"><bdi dir="rtl">'+esc(date)+"</bdi>"+(med?"<br><b>"+med+" "+esc(tr().badges)+"</b>":"")+"</div></div>"+
     '<div class="stats">'+stat("",T.lvls,sum("done"),repFill(T.of,{n:sum("of")}))+
       stat("ok",tr().repKnows,r.knows.length,repFill(T.ofAll,{n:SKILLS.length}))+stat("work",tr().repNeeds,r.needs.length,"")+"</div>"+
     "<h2>"+esc(tr().repWhere)+'</h2><div class="tracks">'+tracks.map(track).join("")+
