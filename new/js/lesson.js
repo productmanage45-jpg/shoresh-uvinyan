@@ -32,7 +32,7 @@ function bar(){
 function show(){
   if(R.i>=R.q.length)return finish();
   const q=R.q[R.i];R.sel=null;R.lock=false;R.bad=false;bar();
-  const m=$("#q");m.className="k-"+q.k;m.innerHTML=(q.nw?'<span class="tag">'+T("אַ ניי וואָרט","New word")+"</span>":q.again?'<span class="tag back">'+T("נאָכאַמאָל","Once more")+"</span>":q.back?'<span class="tag back">'+T("פון פריער","From before")+"</span>":"")+(q.say?"<h1>"+esc(q.say)+"</h1>":"")+'<div class="body">'+DRAW[q.k](q)+"</div>";
+  const m=$("#q");m.className="k-"+q.k;m.innerHTML=(q.nw?'<span class="tag">'+T("אַ ניי וואָרט","New word")+"</span>":q.again?'<span class="tag back">'+T("נאָך אַ מאָל","Once more")+"</span>":q.back?'<span class="tag back">'+T("פון פריער","From before")+"</span>":"")+(q.say?"<h1>"+esc(q.say)+"</h1>":"")+'<div class="body">'+DRAW[q.k](q)+"</div>";
   foot(q);if(WIRE[q.k])WIRE[q.k](q,m);
   window.scrollTo(0,0);m.focus({preventScroll:true});
 }

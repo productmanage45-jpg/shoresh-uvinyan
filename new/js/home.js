@@ -1,7 +1,7 @@
 "use strict";
 /* The road, practice, games, and the boy's own page. */
 let TAB="road";
-const TABS=[["road","world-map",["דער וועג","Road"]],["drill","bullseye",["חזרן","Practice"]],["games","video-game",["שפּילן","Games"]],["me","deer",["איך","Me"]]];
+const TABS=[["road","world-map",["דער וועג","Road"]],["drill","bullseye",["חזרה","Practice"]],["games","video-game",["שפּילן","Games"]],["me","deer",["איך","Me"]]];
 function shell(inner,side){
   document.body.className="in-home";document.documentElement.lang=S.lang;document.documentElement.dir=yi()?"rtl":"ltr";setCol(unitOf(Math.min(S.lv,NLEV-1)));
   app().innerHTML='<div class="wrap"><nav class="tabs" aria-label="'+T("הויפּט־זייטן","Main pages")+'"><div class="logo">'+deer({grow:3})+"<b>"+T("הערשל","Hershel")+"</b></div>"+TABS.map(t=>'<button type="button" data-t="'+t[0]+'"'+(t[0]===TAB?' aria-current="page"':"")+">"+(t[1]==="deer"?deer({grow:grow(),wear:S.wear}):ic(t[1]))+"<span>"+T(t[2][0],t[2][1])+"</span></button>").join("")+'</nav><div class="main"><header class="top"><button type="button" class="st" id="tStreak">'+ic("fire",streak()?"":"dim")+"<b>"+streak()+'</b></button><button type="button" class="st" id="tCoin">'+ic("coin")+"<b>"+S.coins+'</b></button><button type="button" class="st" id="tLang">'+(yi()?"English":"אידיש")+'</button><button type="button" class="st gear" id="tSet" aria-label="'+T("סעטינגס","Settings")+'">'+GEAR+"</button></header>"+inner+"</div>"+'<aside class="side">'+(side||sideBox())+"</aside></div>";
@@ -33,7 +33,7 @@ function road(){
   let h='<div class="road">';const wave=[0,1,1.45,1,0,-1,-1.45,-1];let z=0;
   UNITS.forEach(u=>{
     const past=S.lv>=u.to,here=S.lv+1>=u.from&&!past,lock=S.lv+1<u.from;
-    h+='<section class="unit'+(lock?" far":"")+'" style="--c:'+u.c+";--cd:"+u.d+'" id="u'+u.i+'">'+scene(u.i,u.c)+'<div class="ban"><div><small>'+T("טייל "+(u.i+1)+" · לעוועל "+u.from+" ביז "+u.to,"Part "+(u.i+1)+" · levels "+u.from+" to "+u.to)+"</small><h2>"+esc(T(u.y,u.e))+'</h2></div><button type="button" class="gb" data-u="'+u.i+'">'+ic("open-book")+"<span>"+T("דאָס ביכל","Guide")+"</span></button></div>";
+    h+='<section class="unit'+(lock?" far":"")+'" style="--c:'+u.c+";--cd:"+u.d+'" id="u'+u.i+'">'+scene(u.i,u.c)+'<div class="ban"><div><small>'+T("טייל "+(u.i+1)+" · לעוועל "+u.from+" ביז "+u.to,"Part "+(u.i+1)+" · levels "+u.from+" to "+u.to)+"</small><h2>"+esc(T(u.y,u.e))+'</h2></div><button type="button" class="gb" data-u="'+u.i+'">'+ic("open-book")+"<span>"+T("דער ביכל","Guide")+"</span></button></div>";
     if(lock)h+='<button type="button" class="jump" data-j="'+u.i+'">'+T("קענסטו שוין? שפּרינג אַהער","Know this already? Jump here")+"</button>";
     h+='<div class="path">';
     for(let L=u.from-1;L<u.to;L++){
@@ -66,7 +66,7 @@ function openChest(id){
 function nodeSheet(L,n){
   const st=nodeState(L,n),u=unitOf(L);snd("tap");
   const what=n===0?C.levels[L].w.map(k=>Wd(k).t).join(" · "):n===1?(C.levels[L].r?C.levels[L].r.map(rtxt).join("  ·  "):""):n===2?C.levels[L].p.length+" "+T("שטיקלעך פון פסוקים","pieces of pesukim"):T("80% ריכטיג צעברעכט דעם שטיין און עפנט לעוועל "+(L+2),"80% right breaks the rock and opens level "+(L+2));
-  sheet('<div class="nsh" style="--c:'+u.c+";--cd:"+u.d+'"><small>'+T("לעוועל ","Level ")+(L+1)+"</small><h2>"+esc(nodeName(L,n))+"</h2>"+(what?'<p class="'+(n<2?"he":"")+'"'+(n<2?' dir="rtl"':"")+">"+esc(what)+"</p>":"")+(st==="lock"?"<p>"+T("ערשט די פריערדיקע אויפן וועג.","The ones before it on the road come first.")+"</p>"+btn(T("גוט","OK"),"flat","s1"):btn(st==="done"?T("נאָכאַמאָל","Do it again"):n===3?T("אויפן שטיין!","Take on the rock!"):T("הויב אָן","Start"),"go","s1")+(st==="now"&&n<3?btn(T("גלייך צום ביג באָס","Skip to the Big Boss"),"flat","s2"):""))+"</div>");
+  sheet('<div class="nsh" style="--c:'+u.c+";--cd:"+u.d+'"><small>'+T("לעוועל ","Level ")+(L+1)+"</small><h2>"+esc(nodeName(L,n))+"</h2>"+(what?'<p class="'+(n<2?"he":"")+'"'+(n<2?' dir="rtl"':"")+">"+esc(what)+"</p>":"")+(st==="lock"?"<p>"+T("ערשט די פריערדיקע אויפן וועג.","The ones before it on the road come first.")+"</p>"+btn(T("גוט","OK"),"flat","s1"):btn(st==="done"?T("נאָך אַ מאָל","Do it again"):n===3?T("אויפן שטיין!","Take on the rock!"):T("הויב אָן","Start"),"go","s1")+(st==="now"&&n<3?btn(T("גלייך צום ביג באָס","Skip to the Big Boss"),"flat","s2"):""))+"</div>");
   $("#s1").onclick=()=>{closeSheet();if(st!=="lock")play(L,n);};if($("#s2"))$("#s2").onclick=()=>{closeSheet();play(L,3);};
 }
 function play(L,n,only){
@@ -77,19 +77,19 @@ function reward(n,then){const a=addXp(n);if(a.first)return streakScreen(then);th
 function lesEnd(L,n,r){
   const xp=10+(r.wrong===0?5:0);S.coins+=5;if(L===S.lv&&n===S.nd)S.nd=n+1;save();snd("win");confetti(r.wrong?35:80);
   const nx=()=>{TAB="road";L===S.lv&&S.nd<4?play(L,S.nd):home();};
-  endScreen({r:r,xp:xp,title:r.wrong===0?T("אָן קיין איין טעות!","Not a single mistake!"):T("געמאַכט!","You did it!"),text:L===S.lv?T("ווייטער: ","Next: ")+nodeName(L,Math.min(3,n+1)):"",go:T("גיי ווייטער","Keep going"),on:()=>reward(xp,nx),alt:T("צום וועג","To the road"),onAlt:()=>reward(xp,home)});
+  endScreen({r:r,xp:xp,title:r.wrong===0?T("נישט קיין איין טעות!","Not a single mistake!"):T("געמאַכט!","You did it!"),text:L===S.lv?T("ווייטער: ","Next: ")+nodeName(L,Math.min(3,n+1)):"",go:T("גיי ווייטער","Keep going"),on:()=>reward(xp,nx),alt:T("צום וועג","To the road"),onAlt:()=>reward(xp,home)});
 }
 function bossEnd(L,r){
   const u=unitOf(L);r.pct=Math.min(1,r.hits/Math.max(1,r.asked));
   if(r.pct>=RULE.pass-1e-9){
     const first=L===S.lv;S.coins+=first?15:5;passLevel(L);snd("win");confetti(110);const fin=first&&L+1===u.to;
     endScreen({r:r,xp:20,art:'<div class="duo">'+rock(1,{c:u.d})+deer({mood:"cheer",grow:grow(),wear:S.wear,cls:"jump"})+"</div>",title:fin?T("אַ גאַנצער טייל פון וועג!","A whole part of the road!"):T("דער שטיין איז צעבראָכן!","The rock is broken!"),
-      text:fin&&u.i<6?T("הערשל האָט אַ נייע בלאַט. ווייטער קומט: "+UNITS[u.i+1].y,"Hershel grew a new leaf. Next comes: "+UNITS[u.i+1].e):r.miss.length?T("וואָס דו האָסט נישט געטראָפן קומט מיט אויפן וועג.","What you missed comes along on the road."):"",
+      text:fin&&u.i<6?T("הערשל האָט אַ נייער בלאַט. ווייטער קומט: "+UNITS[u.i+1].y,"Hershel grew a new leaf. Next comes: "+UNITS[u.i+1].e):r.miss.length?T("וואָס דו האָסט נישט געטראָפן קומט מיט אויפן וועג.","What you missed comes along on the road."):"",
       go:first&&L+1<NLEV?T("צו לעוועל "+(L+2),"On to level "+(L+2)):T("ווייטער","Continue"),on:()=>reward(20,()=>{TAB="road";home();})});
   }else{
     const miss=r.miss.slice(),was=r.hits;save();
     endScreen({r:r,xp:5,art:'<div class="duo">'+rock(was/r.asked/RULE.pass*.95,{c:u.d})+deer({mood:"think",grow:grow(),wear:S.wear})+"</div>",title:T("דער שטיין האָט שוין שפּאַלטן!","The rock is already cracked!"),text:T("דו דאַרפסט נאָר די וואָס דו האָסט נישט געטראָפן.","You only need the ones you missed."),
-      go:T("נאָכאַמאָל, נאָר די","Try just those"),on:()=>reward(5,()=>start({kind:"boss",L:L,q:lesBoss(L,miss),unit:u,hits:was,asked:r.asked,done:x=>bossEnd(L,x)})),
+      go:T("נאָך אַ מאָל, נאָר די","Try just those"),on:()=>reward(5,()=>start({kind:"boss",L:L,q:lesBoss(L,miss),unit:u,hits:was,asked:r.asked,done:x=>bossEnd(L,x)})),
       alt:T("ערשט חזרן","Practice them first"),onAlt:()=>reward(5,()=>drill(miss))});
   }
 }
@@ -129,12 +129,12 @@ function drill(ids){
 }
 function secIds(k){return Object.keys(LEVOF).filter(id=>id[0]===k&&(LEVOF[id]<S.lv||met(id)));}
 function drillPage(){
-  const w=weak();let h='<div class="page"><div class="hero"><div><h1>'+T("חזרן","Practice")+"</h1><p>"+(w.length?T(w.length===1?"איין זאַך קען ווערן שטאַרקער.":w.length+" זאַכן קענען ווערן שטאַרקער.",w.length===1?"One thing can get stronger.":w.length+" things can get stronger."):T("אַלץ איז שטאַרק. דו קענסט חזרן וואָס דו ווילסט.","Everything is strong. Practice whatever you like."))+"</p>"+btn(w.length?T("הויב אָן","Start"):T("אַ געמישטע חזרה","A mixed round"),"go","dg")+"</div>"+deer({mood:"cheer",grow:grow(),wear:S.wear})+'</div><div class="secs">';
+  const w=weak();let h='<div class="page"><div class="hero"><div><h1>'+T("חזרה","Practice")+"</h1><p>"+(w.length?T(w.length===1?"איין זאַך קען ווערן שטאַרקער.":w.length+" זאַכן קענען ווערן שטאַרקער.",w.length===1?"One thing can get stronger.":w.length+" things can get stronger."):T("אַלץ איז שטאַרק. דו קענסט חזרן וואָס דו ווילסט.","Everything is strong. Practice whatever you like."))+"</p>"+btn(w.length?T("הויב אָן","Start"):T("אַ געמישטע חזרה","A mixed round"),"go","dg")+"</div>"+deer({mood:"cheer",grow:grow(),wear:S.wear})+'</div><div class="secs">';
   UNITS.slice(0,6).forEach(u=>{const a=secIds(u.k),all=Object.keys(LEVOF).filter(id=>id[0]===u.k),m=all.filter(known).length,open=a.length>2;
     h+='<button type="button" class="sec'+(open?"":" lock")+'" data-k="'+u.k+'" style="--c:'+u.c+";--cd:"+u.d+'"'+(open?"":" disabled")+">"+ic(["speech-balloon","deciduous-tree","puzzle-piece","busts-in-silhouette","stop-sign","building-construction"][u.i])+"<strong>"+esc([T("ווערטער","Words"),T("שורש","Shoresh"),T("אותיות וואָס קומען צו","Added letters"),T("ווער און ווען","Who and when"),T("סטאָפּ־צייכנס","Stop signs"),T("בנינים","Binyanim")][u.i])+"</strong>"+(open?'<span class="bar"><i style="width:'+(100*m/all.length)+'%"></i></span><small>'+m+" / "+all.length+"</small>":"<small>"+T("קומט ביי לעוועל "+u.from,"Joins at level "+u.from)+"</small>")+"</button>";});
   h+='</div><h2>'+T("מיינע ווערטער","My words")+'</h2><div class="wl">';
   const ws=secIds("w").sort((a,b)=>LEVOF[a]-LEVOF[b]);
-  h+=ws.length?ws.map(id=>{const x=Wd(id.slice(2));return "<div>"+(x.p?ic(x.p):'<i class="nop"></i>')+he(x.t)+"<span>"+esc(mean(x))+'</span><em aria-label="'+Math.min(4,it(id).k)+'/4">'+[1,2,3,4].map(n=>'<i class="'+(it(id).k>=n?"on":"")+'"></i>').join("")+"</em></div>";}).join(""):"<p>"+T("נאָכן ערשטן לעקציע שטייען דאָ דיינע ווערטער.".replace("נאָכן ערשטן לעקציע","נאָך דער ערשטער לעקציע"),"After the first lesson your words are here.")+"</p>";
+  h+=ws.length?ws.map(id=>{const x=Wd(id.slice(2));return "<div>"+(x.p?ic(x.p):'<i class="nop"></i>')+he(x.t)+"<span>"+esc(mean(x))+'</span><em aria-label="'+Math.min(4,it(id).k)+'/4">'+[1,2,3,4].map(n=>'<i class="'+(it(id).k>=n?"on":"")+'"></i>').join("")+"</em></div>";}).join(""):"<p>"+T("לערן דעם ערשטן שטיקל, און דיינע ווערטער וועלן שטיין דאָ.","After the first lesson your words are here.")+"</p>";
   shell(h+"</div></div>");
   const go=()=>w.length?drill(w):drill(shuffle(Object.keys(LEVOF).filter(id=>LEVOF[id]<=S.lv)).slice(0,12));
   $("#dg").onclick=go;app().querySelectorAll(".sec").forEach(b=>b.onclick=()=>{const a=secIds(b.dataset.k);drill(shuffle(a).sort((x,y)=>Math.min(4,it(x).k)-Math.min(4,it(y).k)).slice(0,12));});
@@ -142,8 +142,8 @@ function drillPage(){
 
 /* ---- games ---- */
 const gWords=()=>{let a=secIds("w").map(x=>x.slice(2));if(a.length<18)a=uniq(a.concat([].concat.apply([],C.levels.slice(0,3).map(v=>v.w))));return a;};
-const GAMES=[{k:"race",i:"stopwatch",c:"#ee7b12",d:"#b95a05",y:"לויף",e:"Match race",ty:"זעכציק סעקונדעס. וויפל פּאָרן קענסטו טרעפן?",te:"Sixty seconds. How many pairs can you match?"},
- {k:"mem",i:"brain",c:"#7a55e8",d:"#5835bd",y:"געדענק",e:"Memory",ty:"דריי איבער צוויי קאַרטלעך און געפין די פּאָרן.",te:"Turn over two cards at a time and find the pairs."},
+const GAMES=[{k:"race",i:"stopwatch",c:"#ee7b12",d:"#b95a05",y:"לויף",e:"Match race",ty:"זעכציק סעקונדעס. וויפל פּאָר קענסטו טרעפן?",te:"Sixty seconds. How many pairs can you match?"},
+ {k:"mem",i:"brain",c:"#7a55e8",d:"#5835bd",y:"געדענק",e:"Memory",ty:"דריי איבער צוויי קאַרטלעך און געפין די פּאָר.",te:"Turn over two cards at a time and find the pairs."},
  {k:"hunt",i:"deciduous-tree",c:"#2fa84a",d:"#1f7f35",y:"שורש־יעגער",e:"Shoresh hunt",ty:"טאַפּ אויף אַלע ווערטער פון איין שורש.",te:"Tap every word that comes from one shoresh.",at:3}];
 function gamesPage(){
   shell('<div class="page"><h1>'+T("שפּילן","Games")+'</h1><div class="gms">'+GAMES.map(g=>{const l=g.at&&S.lv<g.at;return '<button type="button" class="gm" data-k="'+g.k+'" style="--c:'+g.c+";--cd:"+g.d+'"'+(l?" disabled":"")+">"+ic(g.i)+"<strong>"+esc(T(g.y,g.e))+"</strong><p>"+esc(l?T("קומט ביי לעוועל "+(g.at+1),"Opens at level "+(g.at+1)):T(g.ty,g.te))+"</p>"+(S.best[g.k]?"<small>"+T("דיין בעסטע: ","Your best: ")+S.best[g.k]+"</small>":"")+"</button>";}).join("")+"</div></div>");
@@ -153,7 +153,7 @@ let gT=0;
 function gFrame(g){clearInterval(gT);document.body.className="in-lesson";setCol({c:g.c,d:g.d});app().innerHTML='<div class="les game"><header class="ltop"><button type="button" class="x" id="quit" aria-label="'+T("צוריק","Back")+'">'+X+'</button><strong class="gsc" id="gs"></strong><span class="row on" id="gt"></span></header><main id="q"></main></div>';$("#quit").onclick=()=>{clearInterval(gT);home();};}
 function gEnd(g,score,txt,again){
   clearInterval(gT);const best=score>(S.best[g.k]||0);if(best)S.best[g.k]=score;const c=Math.min(15,3+Math.round(score/3));S.coins+=c;save();snd("win");confetti(50);document.body.className="in-end";
-  app().innerHTML='<div class="end">'+deer({mood:"cheer",grow:grow(),wear:S.wear,cls:"jump"})+"<h1>"+esc(txt)+"</h1><p>"+(best?T("דיין בעסטע ביז יעצט! ","Your best so far! "):"")+"+"+c+" "+T("מטבעות","coins")+'</p><div class="acts">'+btn(T("נאָכאַמאָל","Play again"),"go","e1")+btn(T("צוריק","Back"),"flat","e2")+"</div></div>";
+  app().innerHTML='<div class="end">'+deer({mood:"cheer",grow:grow(),wear:S.wear,cls:"jump"})+"<h1>"+esc(txt)+"</h1><p>"+(best?T("דיין בעסטע ביז יעצט! ","Your best so far! "):"")+"+"+c+" "+T("מטבעות","coins")+'</p><div class="acts">'+btn(T("נאָך אַ מאָל","Play again"),"go","e1")+btn(T("צוריק","Back"),"flat","e2")+"</div></div>";
   $("#e1").onclick=again;$("#e2").onclick=home;
 }
 function gRace(){
@@ -162,12 +162,12 @@ function gRace(){
   for(let i=0;i<slots;i++)A1.push(draw1());B1=shuffle(A1);
   const m=$("#q");m.innerHTML='<div class="match"><div>'+A1.map((k,i)=>'<button type="button" class="opt m" data-s="a" data-i="'+i+'"></button>').join("")+"</div><div>"+B1.map((k,i)=>'<button type="button" class="opt m" data-s="b" data-i="'+i+'"></button>').join("")+"</div></div>";
   const paint=()=>m.querySelectorAll(".m").forEach(b=>{const k=(b.dataset.s==="a"?A1:B1)[+b.dataset.i];b.dataset.k=k||"";b.style.visibility=k?"":"hidden";b.innerHTML=k?(b.dataset.s==="a"?he(Wd(k).t):'<span class="tx">'+esc(mean(Wd(k)))+"</span>"):"";});paint();
-  const head=()=>{$("#gs").textContent=n+" "+T("פּאָרן","pairs");$("#gt").textContent=left+T(" סעק׳"," s");};head();
+  const head=()=>{$("#gs").textContent=n+" "+T("פּאָר","pairs");$("#gt").textContent=left+T(" סעק׳"," s");};head();
   m.querySelectorAll(".m").forEach(b=>b.onclick=()=>{if(!b.dataset.k)return;if(!a||a.dataset.s===b.dataset.s){if(a)a.classList.remove("sel");a=b;b.classList.add("sel");return;}
     const x=a;a=null;x.classList.remove("sel");if(x.dataset.k===b.dataset.k){n++;mark(["w:"+x.dataset.k],true);snd("ok");const k=x.dataset.k,ai=A1.indexOf(k),bi=B1.indexOf(k);A1[ai]=null;B1[bi]=null;paint();head();
       setTimeout(()=>{const e=[A1.indexOf(null)],f=B1.map((v,i)=>v===null?i:-1).filter(i=>i>=0);if(e[0]<0||!f.length||!$("#gs"))return;const nk=draw1();A1[e[0]]=nk;B1[pick(f)]=nk;paint();},450);}
     else{snd("no");[x,b].forEach(z=>{z.classList.add("shake");setTimeout(()=>z.classList.remove("shake"),400);});}});
-  gT=setInterval(()=>{if(!$("#gs"))return clearInterval(gT);left--;head();if(left<=0)gEnd(g,n,T(n+" פּאָרן!",n+" pairs!"),gRace);},1000);
+  gT=setInterval(()=>{if(!$("#gs"))return clearInterval(gT);left--;head();if(left<=0)gEnd(g,n,T(n+" פּאָר!",n+" pairs!"),gRace);},1000);
 }
 function gMem(){
   const g=GAMES[1];gFrame(g);const ks=[];shuffle(gWords()).forEach(k=>{if(ks.length<6&&!ks.some(x=>Wd(x).y===Wd(k).y||Wd(x).e===Wd(k).e))ks.push(k);});
@@ -175,7 +175,7 @@ function gMem(){
   $("#q").innerHTML='<div class="mem">'+cards.map((c,i)=>'<button type="button" class="mc" data-i="'+i+'" aria-label="'+T("קאַרטל","Card")+" "+(i+1)+'"><span class="in"></span></button>').join("")+"</div>";
   const head=()=>{$("#gs").textContent=T((6-left)+" פון 6",(6-left)+" of 6");$("#gt").textContent=T(tries+" מאָל",tries+" tries");};head();
   document.querySelectorAll(".mc").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,c=cards[i];if(open.length>1||b.classList.contains("up"))return;snd("tap");b.classList.add("up");b.firstChild.innerHTML=c[1]?'<span class="tx">'+esc(mean(Wd(c[0])))+"</span>":he(Wd(c[0]).t);open.push(b);
-    if(open.length===2){tries++;const same=cards[+open[0].dataset.i][0]===c[0],o=open;if(same){snd("ok");left--;o.forEach(x=>x.classList.add("hit"));open=[];mark(["w:"+c[0]],true);if(!left)setTimeout(()=>gEnd(g,Math.max(1,30-tries),T("אַלע פּאָרן אין "+tries+" מאָל!","All the pairs in "+tries+" tries!"),gMem),700);}
+    if(open.length===2){tries++;const same=cards[+open[0].dataset.i][0]===c[0],o=open;if(same){snd("ok");left--;o.forEach(x=>x.classList.add("hit"));open=[];mark(["w:"+c[0]],true);if(!left)setTimeout(()=>gEnd(g,Math.max(1,30-tries),T("אַלע פּאָר אין "+tries+" מאָל!","All the pairs in "+tries+" tries!"),gMem),700);}
       else setTimeout(()=>{o.forEach(x=>{x.classList.remove("up");x.firstChild.innerHTML="";});open=[];},900);head();}});
 }
 function gHunt(){
@@ -189,7 +189,7 @@ function gHunt(){
 }
 
 /* ---- his own page ---- */
-const SHOP=[["scarf",40,"רויטער שאַל","Red scarf"],["tie",60,"פּראָפּקע","Bow tie"],["glasses",80,"ברילן","Glasses"],["stick",100,"שטעקן","Walking stick"],["pack",140,"רוקזאַק","Backpack"],["gold",180,"גאָלדענער שאַל","Gold scarf"],["lamp",220,"לאַמטערן","Lantern"],["medal",300,"מעדאַל","Medal"]];
+const SHOP=[["scarf",40,"רויטער שאַל","Red scarf"],["tie",60,"באָו־טיי","Bow tie"],["glasses",80,"ברילן","Glasses"],["stick",100,"שטעקן","Walking stick"],["pack",140,"רוקזאַק","Backpack"],["gold",180,"גאָלדענער שאַל","Gold scarf"],["lamp",220,"לאַמטערן","Lantern"],["medal",300,"מעדאַל","Medal"]];
 function mePage(){
   const W=Object.keys(LEVOF).filter(id=>id[0]==="w"&&known(id)).length,Rr=Object.keys(LEVOF).filter(id=>id[0]==="r"&&known(id)).length;
   const med=UNITS.map(u=>({on:S.lv>=u.to,c:u.c,d:u.d,i:"trophy",t:T(u.y,u.e)})).concat([3,7,30].map(n=>({on:S.st>=n||(S.best.st||0)>=n,c:"#ee7b12",d:"#b95a05",i:"fire",t:T(n+" טעג נאָכאַנאַנד",n+" days in a row")})),[25,100,200,300].map(n=>({on:W>=n,c:"#1c8be6",d:"#1268b3",i:"speech-balloon",t:T(n+" ווערטער",n+" words")})));

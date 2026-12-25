@@ -32,9 +32,9 @@ function wNew(k){
   }
   return {k:"new",ids:["w:"+k],w:w};
 }
-function wMc(k){const w=Wd(k);return mc({ids:["w:"+k],say:T("וואָס מיינט דאָס וואָרט?","What does this word mean?"),big:w.t,sol:he(w.t)+" · "+esc(mean(w))},{tx:mean(w)},foils(w,wordPool(k),3).map(x=>({tx:mean(x)})));}
+function wMc(k){const w=Wd(k);return mc({ids:["w:"+k],say:T("וואָס מיינט דער וואָרט?","What does this word mean?"),big:w.t,sol:he(w.t)+" · "+esc(mean(w))},{tx:mean(w)},foils(w,wordPool(k),3).map(x=>({tx:mean(x)})));}
 function wRev(k){const w=Wd(k),f=foils(w,wordPool(k),3).map(x=>({he:x.t}));
-  return mc({ids:["w:"+k],look:"grid",say:w.p?T("וועלכעס וואָרט איז דאָס?","Which word is this?"):T("ווי זאָגט חומש „"+mean(w)+"“?","How does Chumash say “"+mean(w)+"”?"),pic:w.p,sub:w.p?mean(w):"",sol:he(w.t)+" · "+esc(mean(w))},{he:w.t},f);}
+  return mc({ids:["w:"+k],look:"grid",say:w.p?T("וועלכער וואָרט איז דאָס?","Which word is this?"):T("ווי זאָגט חומש „"+mean(w)+"“?","How does Chumash say “"+mean(w)+"”?"),pic:w.p,sub:w.p?mean(w):"",sol:he(w.t)+" · "+esc(mean(w))},{he:w.t},f);}
 function wTf(k){const w=Wd(k),yes=Math.random()<.5,x=yes?w:foils(w,wordPool(k),1)[0];
   return {k:"mc",look:"tf",ids:["w:"+k],say:T("איז עס ריכטיג?","Is this right?"),big:w.t,eq:mean(x),opts:[{tx:T("יאָ","Yes"),ok:yes?1:0,cls:"yes"},{tx:T("ניין","No"),ok:yes?0:1,cls:"no"}],sol:he(w.t)+" · "+esc(mean(w))};}
 function wMatch(ks){const u=[];ks.forEach(k=>{if(u.length<5&&!u.some(x=>Wd(x).y===Wd(k).y||Wd(x).e===Wd(k).e))u.push(k);});
@@ -56,7 +56,7 @@ function rMean(r){const o=C.roots[r],f=foils(o,rPool(r).map(x=>C.roots[x]),3);
   return mc({ids:["r:"+r],say:T("וואָס מיינט דער שורש?","What does this shoresh mean?"),big:rtxt(r),sol:he(rtxt(r))+" · "+esc(mean(o))},{tx:mean(o)},f.map(x=>({tx:mean(x)})));}
 function rFam(r){const x=pick(rWords(r));if(!x)return rMean(r);const f=[];
   rPool(r).forEach(z=>{const y=pick(rWords(z));if(y&&f.length<3)f.push({he:y[0]});});
-  return mc({ids:["r:"+r],look:"grid",say:T("וועלכעס וואָרט קומט פון דעם שורש?","Which word comes from this shoresh?"),big:rtxt(r),sub:C.roots[r][yi()?"y":"e"],sol:he(x[0])+" · "+esc(x[yi()?1:2])},{he:x[0]},f);}
+  return mc({ids:["r:"+r],look:"grid",say:T("וועלכער וואָרט קומט פון דעם שורש?","Which word comes from this shoresh?"),big:rtxt(r),sub:C.roots[r][yi()?"y":"e"],sol:he(x[0])+" · "+esc(x[yi()?1:2])},{he:x[0]},f);}
 const rAny=r=>pick([rTap,rTap,rPick,rMean,rFam])(r);
 
 /* ------------ letters that are added ------------ */
@@ -76,11 +76,11 @@ function aWord(a){const x=pick(A(a).x),right={y:0,e:0},me=aSay(a,x),f=[];
   const p=aLit(a,x),i=yi()?1:2;
   shuffle(aKnown(a,A(a).g)).forEach(z=>{const y=A(z).x[0],q=[0,0,0];const parts=x[i].slice();parts[p]=y[i][p];const s=A(a).g==="pre"||PLAIN.indexOf(x[1][0])>=0?parts.join(" "):parts[1]+" "+parts[0];if(f.length<2&&s!==me&&f.indexOf(s)<0)f.push(s);});
   shuffle(A(a).x).forEach(y=>{const s=aSay(a,y);if(f.length<3&&s!==me&&f.indexOf(s)<0)f.push(s);});
-  return mc({ids:["a:"+a],say:T("וואָס מיינט דאָס גאַנצע וואָרט?","What does the whole word mean?"),big:x[0].join(""),sol:he(x[0].join(""))+" · "+esc(me)},{tx:me},f.map(s=>({tx:s})));}
+  return mc({ids:["a:"+a],say:T("וואָס מיינט דער גאַנצער וואָרט?","What does the whole word mean?"),big:x[0].join(""),sol:he(x[0].join(""))+" · "+esc(me)},{tx:me},f.map(s=>({tx:s})));}
 function aBuild(a){const x=pick(A(a).x),p=aLit(a,x),t=x[0].slice();
   const more=shuffle(aKnown(a,A(a).g)).map(z=>A(z).x[0][0][p]).filter(z=>t.indexOf(z)<0).slice(0,2);
   const w2=pick(A(a).x.filter(y=>y[0][1-p]!==t[1-p]));if(w2)more.push(w2[0][1-p]);
-  return {k:"build",glue:1,ids:["a:"+a],say:T("בוי דאָס וואָרט","Build the word"),ask:aSay(a,x),want:t,bank:shuffle(t.concat(uniq(more))),he:1,sol:he(t.join(""))+" · "+esc(aSay(a,x))};}
+  return {k:"build",glue:1,ids:["a:"+a],say:T("בוי דעם וואָרט","Build the word"),ask:aSay(a,x),want:t,bank:shuffle(t.concat(uniq(more))),he:1,sol:he(t.join(""))+" · "+esc(aSay(a,x))};}
 const aAny=a=>pick([aTap,aMean,aWord,aBuild,aBuild])(a);
 
 /* ------------ who and when ------------ */
@@ -98,7 +98,7 @@ function cWW(c){const q=cp(c),v=pick(C.verbs),f=v.f[q.g][q.t][q.p],all=cAll(v,f)
     when:["avar","hove","asid"].map(t=>({b:WHEN[t],ok:t===q.t?1:0})),sol:he(f)+" · "+esc(T(q.t==="hove"?WHEN.hove[1]:WHO[q.g][q.p][1]+", "+WHEN[q.t][1],q.t==="hove"?WHEN.hove[2]:WHO[q.g][q.p][2]+", "+WHEN[q.t][2]))};}
 function cForm(c){const q=cp(c),v=pick(C.verbs),f=v.f[q.g][q.t][q.p],o=[],i=yi()?1:2;
   for(const g in v.f)for(const t in v.f[g])v.f[g][t].forEach((x,p)=>{if(x!==f&&(g===q.g||g==="zy")&&!(q.t==="hove"&&t==="hove"&&g===q.g)&&cAll(v,x).indexOf(q.g+q.t+q.p)<0)o.push(x);});
-  return mc({ids:["c:"+c],look:"grid",say:T("וועלכעס וואָרט פּאַסט?","Which word fits?"),chips:[WHO[q.g][q.p][0],WHEN[q.t][i]],sub:T(v.y,v.e),sol:he(WHO[q.g][q.p][0]+" "+f)},{he:f},uniq(shuffle(o)).slice(0,3).map(x=>({he:x})));}
+  return mc({ids:["c:"+c],look:"grid",say:T("וועלכער וואָרט פּאַסט?","Which word fits?"),chips:[WHO[q.g][q.p][0],WHEN[q.t][i]],sub:T(v.y,v.e),sol:he(WHO[q.g][q.p][0]+" "+f)},{he:f},uniq(shuffle(o)).slice(0,3).map(x=>({he:x})));}
 function cBins(cs){const ts=["avar","hove","asid"],have=uniq(cs.map(c=>cp(c).t));const v=pick(C.verbs),cards=[];
   shuffle(ts.concat(ts)).forEach(t=>{const c=pick(cs.filter(x=>cp(x).t===t).concat(have.indexOf(t)<0?["c_zy_"+t+"_2"]:[]));const q=cp(c),vv=pick(C.verbs),f=vv.f[q.g][q.t][q.p];if(!cards.some(x=>x.he===f))cards.push({he:f,b:ts.indexOf(t),id:"c:"+c});});
   return {k:"bins",ids:uniq(cards.map(x=>x.id)),say:T("ווען איז עס?","When is it?"),bins:ts.map(t=>({t:T(WHEN[t][1],WHEN[t][2]),s:WHEN[t][0]})),cards:cards};}
@@ -118,7 +118,7 @@ function tName(s){const o=shuffle(Object.keys(SG).filter(x=>x!==s&&x!=="sl"&&x!=
 function tNew(s){const l=lines(l=>cnt(l,s)>=1)[0];return {k:"sign",ids:["t:t_"+s],s:s,l:l};}
 function tStrong(){for(let n=0;n<40;n++){const l=pick(C.trop),a=l[1].map((w,i)=>[rank(w[1]),i]).filter(x=>x[0]>0&&x[0]<9);const x=pick(a),y=pick(a);
     if(!x||x[0]===y[0])continue;const w=x[0]<y[0]?x:y,z=w===x?y:x;
-    return mc({ids:["t:t_imp"],look:"grid",say:T("וועלכעס שטעלט אָפּ שטאַרקער?","Which one is the stronger stop?"),sol:he(l[1][w[1]][0])+" · "+esc(sName(l[1][w[1]][1][0]))},{he:l[1][w[1]][0]},[{he:l[1][z[1]][0]}]);}
+    return mc({ids:["t:t_imp"],look:"grid",say:T("וועלכער שטעלט אָפּ שטאַרקער?","Which one is the stronger stop?"),sol:he(l[1][w[1]][0])+" · "+esc(sName(l[1][w[1]][1][0]))},{he:l[1][w[1]][0]},[{he:l[1][z[1]][0]}]);}
   return tName("et");}
 function tSplit(){const l=pick(lines(l=>l[1].length>=6&&cnt(l,"et")===1)),e=l[1].findIndex(w=>w[1].indexOf("et")>=0);
   const half=(a,b)=>{let r=9,at=-1;for(let i=a;i<b;i++){const k=rank(l[1][i][1]);if(k<r){r=k;at=i;}}return at;};
@@ -136,7 +136,7 @@ function bPick(b){const w=pick(C.bp[b]);return mc({ids:["b:"+b],say:T("וועל�
 function bForm(b){const m=shuffle(C.bm.filter(r=>r.rows.some(x=>x.b===b)))[0];if(!m)return bPick(b);const r=m.rows.find(x=>x.b===b);
   return mc({ids:["b:"+b],look:"grid",say:T("ווי זאָגט מען „"+r.yi+"“?","How do you say “"+r.en+"”?"),chips:[rtxt(m.sh)],sol:he(r.t)+" · "+esc(T(r.yi,r.en))},{he:r.t},m.rows.filter(x=>x!==r).map(x=>({he:x.t})));}
 function bWord(b){const w=pick(C.bp[b]),o=C.bp[b].concat.apply([],bKnown(b).map(x=>C.bp[x.id]||[]));
-  return mc({ids:["b:"+b],look:"grid",say:T("וועלכעס וואָרט איז אין דעם בנין?","Which word is in this binyan?"),big:Bn(b).he,sub:mean(Bn(b)),sol:he(w[0])+" · "+esc(w[yi()?1:2])},{he:w[0]},shuffle(o.filter(x=>C.bp[b].indexOf(x)<0)).slice(0,3).map(x=>({he:x[0]})));}
+  return mc({ids:["b:"+b],look:"grid",say:T("וועלכער וואָרט איז אין דעם בנין?","Which word is in this binyan?"),big:Bn(b).he,sub:mean(Bn(b)),sol:he(w[0])+" · "+esc(w[yi()?1:2])},{he:w[0]},shuffle(o.filter(x=>C.bp[b].indexOf(x)<0)).slice(0,3).map(x=>({he:x[0]})));}
 function bBins(b){const o=pick(bKnown(b));if(!o)return bPick(b);const mk=(z,i)=>shuffle(C.bp[z]).slice(0,3).map(x=>({he:x[0],b:i,id:"b:"+z}));
   return {k:"bins",ids:["b:"+b,"b:"+o.id],say:T("צו וועלכן בנין געהערט עס?","Which binyan does it belong to?"),bins:[Bn(b),o].map(x=>({t:x.he,h:1,s:mean(x)})),cards:shuffle(mk(b,0).concat(mk(o.id,1)))};}
 const bAny=b=>pick([bPick,bForm,bWord])(b);
