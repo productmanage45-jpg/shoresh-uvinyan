@@ -109,7 +109,7 @@ for s in D['sh']:
 HN=re.compile('יהוה|אלהי|שדי|אלוה|יה$')
 tl=[]
 for ref,ws in J('trop-lines.json'):
-    t=[re.sub(r',\d+,[s.]*(,\d+)?','',w[0]) for w in ws]
+    t=[re.sub(r',\d+,[a-z.]*(,\d+)?','',w[0]) for w in ws]
     if any(HN.search(con(x)) for x in t) or any(w[1] is None or w[2] for w in ws):continue
     ids=[w[1] for w in ws]
     if not any('et' in i for i in ids):continue

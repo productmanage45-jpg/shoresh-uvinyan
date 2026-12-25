@@ -63,10 +63,10 @@ const DRAW={
  aff(q){const o=A(q.a);return '<span class="tag">'+(o.g==="pre"?T("פאָרנט פון וואָרט","In front of the word"):T("אין סוף פון וואָרט","At the end of the word"))+"</span>"+say('<span class="he xxl" dir="rtl"><b>'+esc(o.t)+"</b></span><strong>"+esc(mean(o))+"</strong>")+
    '<div class="exs">'+q.x.map(x=>"<div>"+'<span class="he" dir="rtl">'+x[0].map((p,i)=>i===aLit(q.a,x)?"<b>"+esc(p)+"</b>":esc(p)).join("")+"</span><span>"+esc(aSay(q.a,x))+"</span></div>").join("")+"</div>";},
  cell(q){const w=WHEN[q.t];return '<span class="tag">'+esc(T(w[1],w[2]))+"</span>"+say('<span class="he xl" dir="rtl">'+w[0]+"</span><strong>"+esc(T(q.v.y,q.v.e))+"</strong>")+
-   '<div class="exs">'+[0,1,2].map(p=>"<div>"+he(WHO[q.g][p][0]+" "+q.v.f[q.g][q.t][p])+"<span>"+esc(WHO[q.g][p][yi()?1:2])+"</span></div>").join("")+"</div>";},
+   '<div class="exs">'+[0,1,2].map(p=>"<div>"+cutAdd(q.v.f[q.g][q.t][p],q.v.sh,q.t==="asid",WHO[q.g][p][0])+"<span>"+(q.t!=="hove"&&added(q.v.f[q.g][q.t][p],q.v.sh,q.t==="asid").some(Boolean)?'<b class="pf">'+esc(WHO[q.g][p][yi()?1:2])+"</b>":esc(WHO[q.g][p][yi()?1:2]))+"</span></div>").join("")+"</div>";},
  sign(q){const s=SG[q.s];return '<span class="tag">'+T(["","דער שטאַרקסטער סטאָפּ","אַ שטאַרקער סטאָפּ","אַ שוואַכערער סטאָפּ","דער שוואַכסטער סטאָפּ"][s[2]],["","The strongest stop","A strong stop","A weaker stop","The weakest stop"][s[2]])+"</span>"+say('<span class="he xxl" dir="rtl">ב<b>'+s[3]+"</b></span><strong>"+esc(sName(q.s))+"</strong>")+line(q.l,q.s);},
  bin(q){const b=q.b;return '<span class="tag">'+T("אַ נייער בנין","New binyan")+"</span>"+say('<span class="he xl" dir="rtl">'+esc(b.he)+"</span><strong>"+esc(mean(b))+"</strong>")+
-   '<div class="three">'+[["avar",b.a],["hove",b.h],["asid",b.f]].map(x=>"<div>"+he(x[1])+"<small>"+esc(T(WHEN[x[0]][1],WHEN[x[0]][2]))+"</small></div>").join("")+'</div><div class="exs">'+q.x.map(x=>"<div>"+he(x[0])+"<span>"+esc(x[yi()?1:2])+"</span></div>").join("")+"</div>";},
+   '<div class="three">'+[["avar",b.a],["hove",b.h],["asid",b.f]].map(x=>"<div>"+cutAdd(x[1],"פ-ע-ל",x[0]==="asid")+"<small>"+esc(T(WHEN[x[0]][1],WHEN[x[0]][2]))+"</small></div>").join("")+'</div><div class="exs">'+q.x.map(x=>"<div>"+cutAdd(x[0],x[3])+"<span>"+esc(x[yi()?1:2])+"</span></div>").join("")+"</div>";},
  tap(q){return (q.sub||q.hint?'<p class="sub">'+esc(q.sub||"")+"</p>":"")+'<div class="tiles" dir="rtl">'+q.L.map((l,i)=>'<button type="button" class="til he" data-i="'+i+'">'+esc(l)+"</button>").join("")+"</div>";},
  build(q){return say("<strong>"+esc(q.ask)+"</strong>"+(q.ref?"<small>"+esc(q.ref)+"</small>":""),"think")+'<div class="slot'+(q.glue?" glue":"")+'" id="slot" dir="rtl"></div><div class="bank" id="bank" dir="rtl">'+q.bank.map((b,i)=>'<button type="button" class="word he" data-i="'+i+'">'+esc(b)+"</button>").join("")+"</div>";},
  poss(q){return '<div class="pos" dir="rtl">'+q.p.w.map((w,i)=>{const n=q.need.indexOf(i);return '<div class="pw'+(n<0?" off":"")+'">'+he(w[0])+(n<0?'<span class="gl">'+(esc(pg(w))||"&nbsp;")+"</span>":'<button type="button" class="gap" data-n="'+n+'"></button>')+"</div>";}).join("")+'</div><p class="ref">'+esc(q.p.r)+'</p><div class="bank" id="bank">'+q.bank.map((b,i)=>'<button type="button" class="word" data-i="'+i+'">'+esc(b)+"</button>").join("")+"</div>";},
@@ -75,11 +75,19 @@ const DRAW={
  bins(q){return '<div class="card1" id="card1"></div><div class="bins n'+q.bins.length+'">'+q.bins.map((b,i)=>'<button type="button" class="bin '+(b.c||"")+'" data-i="'+i+'">'+(b.i?ic(b.i):b.c==="go"?'<svg class="ic" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#35b34a"/><path d="'+(yi()?"M20 9L12 16L20 23":"M12 9L20 16L12 23")+'" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>':"")+"<strong"+(b.h?' class="he" dir="rtl"':"")+">"+esc(b.t)+"</strong>"+(b.s?"<small>"+esc(b.s)+"</small>":"")+"</button>").join("")+"</div>";},
  line(q){return (q.sign&&q.sign!=="et"?'<div class="signc he" dir="rtl">ב<b>'+SG[q.sign][3]+"</b></div>":"")+line(q.l,null,1);}
 };
-/* teaching examples: "p" colors the letter in front and its meaning, "n" shows a letter that is not added */
-const exRow=x=>{const m=x[3],tr=esc(x[yi()?1:2]);if(!m)return "<div>"+he(x[0])+"<span>"+tr+"</span></div>";
-  const L=letters(x[0]),c=strip(L[0]),w='<span class="he" dir="rtl" lang="he"><b'+(m==="n"?' class="np"':"")+">"+esc(L[0])+"</b>"+esc(L.slice(1).join(""))+"</span>";
-  const t=m==="p"?tr.replace(/^(\S+?)(,?\s)/,'<b class="pf">$1</b>$2'):tr.replace(new RegExp("(^|\\s)("+c+"׳?)(?=\\s|$)"),'$1<b class="np">$2</b>');
-  return "<div>"+w+"<span>"+t+"</span></div>";};
+/* teaching examples: {..} is the letter being taught and its meaning, [..] a letter that is gone or was never added */
+const hue=(t,c)=>esc(t).replace(/\{(.+?)\}/g,'<b class="'+c+'">$1</b>').replace(/\[(.+?)\]/g,'<b class="np">$1</b>');
+const exRow=x=>'<div><span class="he" dir="rtl" lang="he"'+(x[0].length>30?' style="white-space:normal;text-align:start"':' style="flex:none"')+">"+hue(x[0],"on")+"</span><span>"+hue(x[yi()?1:2],"pf")+"</span></div>";
+/* the letters of a word that are not its shoresh. first: the letter in front is always added */
+const FIN={"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"};
+function added(t,sh,first){
+  const L=letters(t).map(l=>FIN[l[0]]||l[0]),r=sh.split("-").map(x=>FIN[x[0]]||x[0]),same=(l,j)=>l===r[j]||(j===2&&r[2]==="ה"&&l==="י");let best=[],top=-1;
+  let end=L.length;if(end>r.length&&L[end-1]==="ו"&&r[2]!=="ו")end--;
+  for(let m=7;m>0;m--){const at=[];let p=end,sc=0;for(let j=2;j>=0&&at;j--){if(!(m>>j&1))continue;do p--;while(p>=(first?1:0)&&!same(L[p],j));if(p<(first?1:0)){sc=-9;break;}at.push(p);sc+=L[p]!==r[j]?1:"אהוינ".indexOf(r[j])<0?3:2;}
+    if(sc>top){top=sc;best=at;}}
+  return L.map((_,i)=>best.indexOf(i)<0);
+}
+const cutAdd=(t,sh,first,pre)=>{const a=added(t,sh,first);return '<span class="he" dir="rtl" lang="he">'+(pre?esc(pre)+" ":"")+letters(t).map((l,i)=>a[i]?"<b>"+esc(l)+"</b>":esc(l)).join("")+"</span>";};
 const cutr=x=>'<span class="he" dir="rtl">'+letters(x[0]).map((l,i)=>x[3][i]==="r"?"<b>"+esc(l)+"</b>":esc(l)).join("")+"</span>";
 const rich=s=>esc(s).replace(/[֐-׿׳״ ]*[ְ-ֻׁׂ][֐-׿]*/g,m=>m);
 const line=(l,s,b)=>'<div class="lin" dir="rtl">'+l[1].map((w,i)=>'<button type="button" class="lw he'+(s&&w[1].indexOf(s)>=0?" hot":"")+'" data-i="'+i+'"'+(b?"":" disabled")+">"+esc(w[0])+"</button>").join("")+'</div><p class="ref">'+esc(l[0])+"</p>";
