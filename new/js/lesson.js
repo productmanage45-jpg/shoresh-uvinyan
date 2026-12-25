@@ -57,7 +57,7 @@ const DRAW={
   if(q.chips)h+='<div class="chips">'+q.chips.map(chip).join('<i>+</i>')+(q.sub?'<i>+</i><span class="chip">'+esc(q.sub)+"</span>":"")+"</div>";
   return h+'<div class="opts '+(q.look||"list")+(q.opts.length===2?" two":"")+'">'+q.opts.map((o,i)=>'<button type="button" class="opt '+(o.cls||"")+'" data-i="'+i+'">'+(o.pic?ic(o.pic):"")+(o.he?he(o.he):"")+(o.tx?'<span class="tx">'+esc(o.tx)+"</span>":"")+'<kbd>'+(i+1)+"</kbd></button>").join("")+"</div>";},
  new(q){const w=q.w;return '<span class="tag">'+T("אַ ניי וואָרט","New word")+"</span>"+say('<span class="he xxl" dir="rtl">'+esc(w.t)+'</span><strong>'+esc(mean(w))+"</strong>");},
- teach(q){const t=q.t;return say("<h2>"+esc(T(t.yt,t.et))+"</h2><p>"+rich(T(t.y,t.e))+"</p>","cheer")+(t.ex?'<div class="exs">'+t.ex.map(x=>"<div>"+he(x[0])+"<span>"+esc(x[yi()?1:2])+"</span></div>").join("")+"</div>":"");},
+ teach(q){const t=q.t;return say("<h2>"+esc(T(t.yt,t.et))+"</h2><p>"+rich(T(t.y,t.e))+"</p>","cheer")+(t.ex?'<div class="exs">'+t.ex.map(exRow).join("")+"</div>":"");},
  root(q){return '<span class="tag">'+T("אַ נייער שורש","New shoresh")+"</span>"+say('<span class="he xxl let" dir="rtl">'+rtxt(q.r).split(" ").map(c=>"<b>"+c+"</b>").join("")+"</span><strong>"+esc(mean(q.o))+"</strong>")+
    '<div class="exs">'+q.x.map(x=>"<div>"+cutr(x)+"<span>"+esc(x[yi()?1:2])+"</span></div>").join("")+"</div>";},
  aff(q){const o=A(q.a);return '<span class="tag">'+(o.g==="pre"?T("פאָרנט פון וואָרט","In front of the word"):T("אין סוף פון וואָרט","At the end of the word"))+"</span>"+say('<span class="he xxl" dir="rtl"><b>'+esc(o.t)+"</b></span><strong>"+esc(mean(o))+"</strong>")+
@@ -75,6 +75,11 @@ const DRAW={
  bins(q){return '<div class="card1" id="card1"></div><div class="bins n'+q.bins.length+'">'+q.bins.map((b,i)=>'<button type="button" class="bin '+(b.c||"")+'" data-i="'+i+'">'+(b.i?ic(b.i):b.c==="go"?'<svg class="ic" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#35b34a"/><path d="'+(yi()?"M20 9L12 16L20 23":"M12 9L20 16L12 23")+'" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>':"")+"<strong"+(b.h?' class="he" dir="rtl"':"")+">"+esc(b.t)+"</strong>"+(b.s?"<small>"+esc(b.s)+"</small>":"")+"</button>").join("")+"</div>";},
  line(q){return (q.sign&&q.sign!=="et"?'<div class="signc he" dir="rtl">ב<b>'+SG[q.sign][3]+"</b></div>":"")+line(q.l,null,1);}
 };
+/* teaching examples: "p" colors the letter in front and its meaning, "n" shows a letter that is not added */
+const exRow=x=>{const m=x[3],tr=esc(x[yi()?1:2]);if(!m)return "<div>"+he(x[0])+"<span>"+tr+"</span></div>";
+  const L=letters(x[0]),c=strip(L[0]),w='<span class="he" dir="rtl" lang="he"><b'+(m==="n"?' class="np"':"")+">"+esc(L[0])+"</b>"+esc(L.slice(1).join(""))+"</span>";
+  const t=m==="p"?tr.replace(/^(\S+?)(,?\s)/,'<b class="pf">$1</b>$2'):tr.replace(new RegExp("(^|\\s)("+c+"׳?)(?=\\s|$)"),'$1<b class="np">$2</b>');
+  return "<div>"+w+"<span>"+t+"</span></div>";};
 const cutr=x=>'<span class="he" dir="rtl">'+letters(x[0]).map((l,i)=>x[3][i]==="r"?"<b>"+esc(l)+"</b>":esc(l)).join("")+"</span>";
 const rich=s=>esc(s).replace(/[֐-׿׳״ ]*[ְ-ֻׁׂ][֐-׿]*/g,m=>m);
 const line=(l,s,b)=>'<div class="lin" dir="rtl">'+l[1].map((w,i)=>'<button type="button" class="lw he'+(s&&w[1].indexOf(s)>=0?" hot":"")+'" data-i="'+i+'"'+(b?"":" disabled")+">"+esc(w[0])+"</button>").join("")+'</div><p class="ref">'+esc(l[0])+"</p>";

@@ -170,4 +170,6 @@ small{font-size:14px;color:var(--dim)}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:80}.conf i{position:absolute;top:-20px;width:11px;height:15px;border-radius:3px;animation:fall 2s linear forwards}@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .ltr{direction:ltr;unicode-bidi:isolate}
-.list .opt .he,.bin strong.he{flex:none;white-space:nowrap}.three .he,.exs .he{white-space:nowrap}
+.list .opt .he,.bin strong.he{flex:none;white-space:nowrap}
+.exs .pf{color:var(--c);font-weight:600}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .exs .pf{color:var(--gold)}}
+.exs b.np,.exs .he b.np,:root .exs .he b.np{color:var(--no);font-weight:inherit}.three .he,.exs .he{white-space:nowrap}
